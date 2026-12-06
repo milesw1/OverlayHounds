@@ -106,10 +106,21 @@ function getSafeAssetPath(filename) {
 }
 
 function writeJsonAtomic(filePath, dataObj) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const rand = crypto.randomBytes(4).toString('hex');
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${rand}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(dataObj, null, 2), 'utf8');
-  fs.renameSync(tmpPath, filePath);
+  try {
+    fs.writeFileSync(tmpPath, JSON.stringify(dataObj, null, 2), 'utf8');
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // Ignore temp cleanup errors
+    }
+    throw err;
+  }
 }
 
 function loadRoomFromDisk(roomId) {
@@ -697,18 +708,21 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
 
   broadcastToRoom(room, 'presence', { ...presence, serverTime: Date.now() });
 
-  clientEntry.heartbeat = setInterval(() => {
-    const ok = sendSseEvent(res, 'heartbeat', { t: Date.now(), ...countRoomPresence(room) });
-    if (!ok && removeSseClient(room, clientEntry)) {
-      broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
-    }
-  }, 15000);
-
-  req.on('close', () => {
+  const onDisconnect = () => {
     if (removeSseClient(room, clientEntry)) {
       broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
     }
-  });
+  };
+
+  clientEntry.heartbeat = setInterval(() => {
+    const ok = sendSseEvent(res, 'heartbeat', { t: Date.now(), ...countRoomPresence(room) });
+    if (!ok) onDisconnect();
+  }, 15000);
+
+  res.on('close', onDisconnect);
+  res.on('error', onDisconnect);
+  req.on('aborted', onDisconnect);
+  req.on('error', onDisconnect);
 });
 
 app.put(
@@ -1014,8 +1028,21 @@ const server = app.listen(PORT, HOST, () => {
   console.log(`Hockey Broadcast Studio v10 listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
 });
 
+let shuttingDown = false;
 function handleGracefulShutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
   flushAllPendingRoomSaves();
+  for (const room of rooms.values()) {
+    for (const client of Array.from(room.clients)) {
+      removeSseClient(room, client);
+      try {
+        if (client.res && !client.res.writableEnded) client.res.end();
+      } catch {
+        // Ignore socket close error during shutdown
+      }
+    }
+  }
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 1500).unref();
 }

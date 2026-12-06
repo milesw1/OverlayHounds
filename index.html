@@ -616,8 +616,10 @@
     .list-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; font-size: 12px; min-width: 0; }
     .list-item-row > span:first-child { min-width: 0; flex: 1 1 140px; }
     .inline-edit-box { background: #0f1624; border: 1px solid var(--accent-blue); border-radius: 8px; padding: 9px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .coords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
     .coord-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .coord-field span { font-size: 9px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .coord-field input { padding: 6px; }
 
     .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 
@@ -1513,7 +1515,7 @@
         <div id="custom-pad-edit-wrap"></div>
         <div id="custom-pads-list" style="max-height:130px;overflow-y:auto;margin-bottom:10px;"></div>
 
-        <div class="form-row"><label>Fine-Tune 1920&times;1080 Positions (X, Y, Scale %)</label><div class="form-grid-2" id="numeric-coords-grid"></div></div>
+        <div class="form-row"><label>Fine-Tune 1920&times;1080 Positions (X, Y, Scale %)</label><div class="coords-grid" id="numeric-coords-grid"></div></div>
       </section>
     </main>
   </div>
@@ -1783,20 +1785,29 @@
     function openMediaDB() {
       if (mediaDbPromise) return mediaDbPromise;
       mediaDbPromise = new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-        };
-        req.onsuccess = () => {
-          const db = req.result;
-          db.onclose = () => { mediaDbPromise = null; };
-          resolve(db);
-        };
-        req.onerror = () => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            db.onclose = () => { mediaDbPromise = null; };
+            resolve(db);
+          };
+          req.onerror = () => {
+            mediaDbPromise = null;
+            reject(req.error);
+          };
+          req.onblocked = () => {
+            mediaDbPromise = null;
+            reject(new Error('IndexedDB blocked'));
+          };
+        } catch (err) {
           mediaDbPromise = null;
-          reject(req.error);
-        };
+          reject(err);
+        }
       });
       return mediaDbPromise;
     }
@@ -1977,6 +1988,7 @@
     let debouncedSyncTimer = null;
     let assetsSearchTimer = null;
     let liveStreamCleanupFns = [];
+    let syncSessionSeq = 0;
     let rescaleStageCanvas = () => {};
     let overlayClockBaseSec = 900;
     let overlayClockBaseLocalMs = 0;
@@ -3447,7 +3459,7 @@
       state.clockRunning = !!running;
       overlayClockBaseSec = adjustedSec;
       overlayClockBaseLocalMs = Date.now();
-      renderClockDisplay(adjustedSec);
+      renderClockDisplay(adjustedSec, true);
       renderGameControls();
       renderKeeperUI();
 
@@ -3481,7 +3493,7 @@
       overlayClockBaseLocalMs = clockLastWallMs;
       state.clockSyncedAt = clockLastWallMs;
       lastRenderedWholeSec = null;
-      renderClockDisplay(state.clockRemainingSec);
+      renderClockDisplay(state.clockRemainingSec, true);
       saveState(); publishClockTick(); publishState();
     }
 
@@ -3491,7 +3503,7 @@
       state.clockRemainingSec = state.periodMinutes * 60;
       state.clockSyncedAt = Date.now();
       lastRenderedWholeSec = null;
-      renderClockDisplay(state.clockRemainingSec);
+      renderClockDisplay(state.clockRemainingSec, true);
       renderGameControls(); renderKeeperUI(); saveState(); publishClockTick(); publishState();
     }
 
@@ -5630,12 +5642,15 @@
       }
       const room = sanitizeRoomId(state.fixedRoomName || 'soo-greyhounds-red');
       if (!room) return;
+      const mySession = ++syncSessionSeq;
 
       setLiveStatusUI(false, 'Connecting...');
       try {
         const res = await fetch(`./api/rooms/${encodeURIComponent(room)}/state?t=${Date.now()}`, { cache: 'no-store' });
+        if (mySession !== syncSessionSeq) return;
         if (res.ok) {
           const data = await res.json();
+          if (mySession !== syncSessionSeq) return;
           liveViewerCount = Number(data.viewers) || 0;
           liveKeeperCount = Number(data.keepers) || 0;
           lastReceivedSeq = Number(data.seq) || 0;
@@ -5647,13 +5662,15 @@
           } else if (!adminPinRequired || adminAuthToken) {
             await publishState();
           }
+          if (mySession !== syncSessionSeq) return;
           setLiveStatusUI(true, (adminPinRequired && !adminAuthToken) ? 'PIN REQUIRED' : 'CONNECTED');
         }
       } catch (e) {
+        if (mySession !== syncSessionSeq) return;
         setLiveStatusUI(false, 'Server Sync Offline');
       }
 
-      startBuiltInServerStream('studio');
+      if (mySession === syncSessionSeq) startBuiltInServerStream('studio');
     }
 
     async function initKeeperSync() {
@@ -5957,6 +5974,7 @@
           fetchSnapshotFallback();
         }
         if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+          if (liveReconnectTimer) { clearTimeout(liveReconnectTimer); liveReconnectTimer = null; }
           liveReconnectAttempts = 0;
           connectSSE();
         }
