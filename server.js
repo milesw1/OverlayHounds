@@ -106,7 +106,8 @@ function getSafeAssetPath(filename) {
 }
 
 function writeJsonAtomic(filePath, dataObj) {
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  const rand = crypto.randomBytes(4).toString('hex');
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${rand}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(dataObj, null, 2), 'utf8');
   fs.renameSync(tmpPath, filePath);
 }
@@ -132,25 +133,38 @@ function loadRoomFromDisk(roomId) {
 }
 
 const diskSaveTimers = new Map();
+function flushRoomToDiskNow(roomId, room) {
+  try {
+    const filePath = getRoomSnapshotPath(roomId);
+    writeJsonAtomic(filePath, {
+      state: room.state,
+      clock: room.clock,
+      seq: room.seq,
+      updatedAt: room.updatedAt,
+      pinHash: room.pinHash,
+      pinSalt: room.pinSalt,
+    });
+  } catch {
+    // Best-effort flat-file snapshot persistence
+  }
+}
+
 function scheduleRoomDiskSave(roomId, room) {
   if (diskSaveTimers.has(roomId)) clearTimeout(diskSaveTimers.get(roomId));
   const timer = setTimeout(() => {
     diskSaveTimers.delete(roomId);
-    try {
-      const filePath = getRoomSnapshotPath(roomId);
-      writeJsonAtomic(filePath, {
-        state: room.state,
-        clock: room.clock,
-        seq: room.seq,
-        updatedAt: room.updatedAt,
-        pinHash: room.pinHash,
-        pinSalt: room.pinSalt,
-      });
-    } catch {
-      // Best-effort flat-file snapshot persistence
-    }
+    flushRoomToDiskNow(roomId, room);
   }, 300);
   diskSaveTimers.set(roomId, timer);
+}
+
+function flushAllPendingRoomSaves() {
+  for (const [roomId, timer] of diskSaveTimers.entries()) {
+    clearTimeout(timer);
+    diskSaveTimers.delete(roomId);
+    const room = rooms.get(roomId);
+    if (room) flushRoomToDiskNow(roomId, room);
+  }
 }
 
 function loadTeamPresetsFromDisk() {
@@ -182,7 +196,7 @@ function sanitizeTeamPresets(rawList) {
     const rawLogo = typeof item.logoPath === 'string' ? item.logoPath.trim().slice(0, 260) : '';
     const safeLogo = (!rawLogo || rawLogo.includes('..') || rawLogo.startsWith('//'))
       ? ''
-      : (/^(\.\/assets\/|\/assets\/)[a-zA-Z0-9._-]+$/.test(rawLogo) || /^https:\/\//i.test(rawLogo) ? rawLogo : '');
+      : (/^(\.\/assets\/|\/assets\/)[a-zA-Z0-9._\/-]+$/.test(rawLogo) || /^https:\/\//i.test(rawLogo) ? rawLogo : '');
     out.push({ id, shortName, fullName, color, logoPath: safeLogo });
   }
   return out;
@@ -243,25 +257,72 @@ function countRoomPresence(room) {
   return { viewers, studios, keepers };
 }
 
-function sendSseEvent(res, eventName, dataObj) {
+function formatSseFrame(eventName, dataObj) {
+  return `event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`;
+}
+
+function writeSseFrame(res, frame) {
+  if (!res || res.writableEnded || res.destroyed) return false;
   try {
-    res.write(`event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`);
+    res.write(frame);
+    return true;
   } catch {
-    // Broken pipe handled on 'close'
+    return false;
   }
 }
 
+function sendSseEvent(res, eventName, dataObj) {
+  return writeSseFrame(res, formatSseFrame(eventName, dataObj));
+}
+
+function removeSseClient(room, clientEntry) {
+  if (clientEntry.heartbeat) {
+    clearInterval(clientEntry.heartbeat);
+    clientEntry.heartbeat = null;
+  }
+  if (room.clients.delete(clientEntry)) {
+    totalSseClients = Math.max(0, totalSseClients - 1);
+    return true;
+  }
+  return false;
+}
+
 function broadcastToRoom(room, eventName, dataObj, excludeClientId = '') {
+  if (!room.clients.size) return;
+  const frame = formatSseFrame(eventName, dataObj);
+  const deadClients = [];
   for (const client of room.clients) {
     if (excludeClientId && client.clientId && client.clientId === excludeClientId) continue;
-    sendSseEvent(client.res, eventName, dataObj);
+    if (!writeSseFrame(client.res, frame)) deadClients.push(client);
+  }
+  if (deadClients.length) {
+    let removed = false;
+    for (const dead of deadClients) {
+      if (removeSseClient(room, dead)) removed = true;
+    }
+    if (removed && eventName !== 'presence') {
+      broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
+    }
   }
 }
 
 function broadcastToAllStudios(eventName, dataObj) {
+  const frame = formatSseFrame(eventName, dataObj);
   for (const room of rooms.values()) {
+    const deadClients = [];
     for (const client of room.clients) {
-      if (client.role === 'studio') sendSseEvent(client.res, eventName, dataObj);
+      if (client.role === 'studio' && !writeSseFrame(client.res, frame)) {
+        deadClients.push(client);
+      }
+    }
+    if (deadClients.length) {
+      let removed = false;
+      for (const dead of deadClients) {
+        if (removeSseClient(room, dead)) removed = true;
+      }
+      if (removed) {
+        broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
+      }
     }
   }
 }
@@ -460,22 +521,40 @@ function scanAssetsDirectory(dirPath, sourceTag, deletable) {
   return items;
 }
 
-function listAssetsOnDisk() {
+let cachedAssetsList = null;
+let cachedAssetsAt = 0;
+const ASSETS_CACHE_TTL_MS = 2000;
+
+function invalidateAssetsCache() {
+  cachedAssetsList = null;
+  cachedAssetsAt = 0;
+}
+
+function listAssetsOnDisk(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedAssetsList && now - cachedAssetsAt < ASSETS_CACHE_TTL_MS) {
+    return cachedAssetsList;
+  }
   const primary = scanAssetsDirectory(UPLOADED_ASSETS_DIR, USING_VOLUME ? 'volume' : 'local', true);
   if (!USING_VOLUME) {
     primary.sort((a, b) => b.updatedAt - a.updatedAt);
+    cachedAssetsList = primary;
+    cachedAssetsAt = now;
     return primary;
   }
   const seen = new Set(primary.map((a) => a.name));
   const bundled = scanAssetsDirectory(BUNDLED_ASSETS_DIR, 'bundled', false).filter((a) => !seen.has(a.name));
   const merged = [...primary, ...bundled];
   merged.sort((a, b) => b.updatedAt - a.updatedAt);
+  cachedAssetsList = merged;
+  cachedAssetsAt = now;
   return merged;
 }
 
 function syncAssetsManifestFile() {
   try {
-    const assets = listAssetsOnDisk();
+    invalidateAssetsCache();
+    const assets = listAssetsOnDisk(true);
     writeJsonAtomic(ASSETS_MANIFEST_FILE, { updatedAt: Date.now(), assets });
     return assets;
   } catch {
@@ -600,7 +679,7 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders();
 
-  const clientEntry = { res, role, clientId };
+  const clientEntry = { res, role, clientId, heartbeat: null };
   room.clients.add(clientEntry);
   totalSseClients += 1;
 
@@ -618,14 +697,15 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
 
   broadcastToRoom(room, 'presence', { ...presence, serverTime: Date.now() });
 
-  const heartbeat = setInterval(() => {
-    sendSseEvent(res, 'heartbeat', { t: Date.now(), ...countRoomPresence(room) });
+  clientEntry.heartbeat = setInterval(() => {
+    const ok = sendSseEvent(res, 'heartbeat', { t: Date.now(), ...countRoomPresence(room) });
+    if (!ok && removeSseClient(room, clientEntry)) {
+      broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
+    }
   }, 15000);
 
   req.on('close', () => {
-    clearInterval(heartbeat);
-    if (room.clients.delete(clientEntry)) {
-      totalSseClients = Math.max(0, totalSseClients - 1);
+    if (removeSseClient(room, clientEntry)) {
       broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
     }
   });
@@ -928,8 +1008,16 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
+const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? 'persistent volume' : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
   console.log(`Hockey Broadcast Studio v10 listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
 });
+
+function handleGracefulShutdown() {
+  flushAllPendingRoomSaves();
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1500).unref();
+}
+process.on('SIGTERM', handleGracefulShutdown);
+process.on('SIGINT', handleGracefulShutdown);

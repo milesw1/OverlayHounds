@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
   <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio v10</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,8 @@
       color: var(--text);
       font-family: var(--font-ui);
       overflow: hidden;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
     }
 
     /* =========================================================
@@ -137,7 +139,8 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      width: 100vw;
+      height: 100dvh;
+      width: 100%;
       overflow: hidden;
     }
 
@@ -148,20 +151,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
       gap: 10px;
       flex-wrap: wrap;
+      flex-shrink: 0;
       z-index: 40;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-weight: 800;
       font-size: 14px;
       letter-spacing: 0.02em;
-      white-space: nowrap;
+      flex-wrap: wrap;
+      min-width: 0;
     }
     .version-stamp { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0; color: #fde68a; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.32); border-radius: 999px; padding: 4px 7px; }
     .brand-dot {
@@ -235,9 +240,9 @@
     #view-game {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1.42fr) minmax(360px, 1fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(370px, 1fr);
       gap: 12px;
-      padding: 12px;
+      padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       overflow: hidden;
       min-height: 0;
     }
@@ -248,7 +253,11 @@
       flex-direction: column;
       gap: 8px;
       min-height: 0;
-      justify-content: center;
+      min-width: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      justify-content: flex-start;
     }
 
     .stage-toolbar {
@@ -262,13 +271,17 @@
       font-size: 12px;
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
+      margin-top: auto;
     }
 
     .stage-aspect-box {
       position: relative;
+      flex: 0 0 auto;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: calc(100vh - 185px);
+      max-height: calc(100vh - 195px);
+      max-height: calc(100dvh - 195px);
       margin: 0 auto;
       background: #06090f;
       border: 1px solid var(--border-hi);
@@ -286,6 +299,8 @@
       border-radius: 8px;
       padding: 6px 10px;
       flex-wrap: wrap;
+      flex-shrink: 0;
+      margin-bottom: auto;
     }
     .clean-url-strip label {
       font-size: 11px;
@@ -296,7 +311,7 @@
       white-space: nowrap;
     }
     .clean-url-strip input {
-      flex: 1;
+      flex: 1 1 180px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: #cbd5e1;
@@ -304,31 +319,7 @@
       font-size: 11px;
       padding: 5px 8px;
       border-radius: 5px;
-      min-width: 140px;
-    }
-
-    /* =========================================================
-       MOBILE / IPHONE RESPONSIVE FIX
-       ========================================================= */
-    @media (max-width: 960px) {
-      html:not(.overlay-mode),
-      body:not(.overlay-mode) {
-        height: auto;
-        min-height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-      #studio-app { height: auto; min-height: 100dvh; overflow: visible; }
-      .topbar { padding: 10px; gap: 8px; }
-      .brand { font-size: 13px; }
-      .top-actions { width: 100%; justify-content: flex-start; }
-      .top-actions .btn { font-size: 11px; padding: 6px 8px; }
-      #view-game { grid-template-columns: 1fr; overflow: visible; padding: 10px; gap: 10px; }
-      .stage-aspect-box { max-height: none; width: 100%; }
-      .producer-column { overflow: visible; padding-right: 0; }
-      .teams-grid { grid-template-columns: 1fr; }
-      #view-setup { grid-template-columns: 1fr; overflow: visible; padding: 10px; }
-      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      min-width: 0;
     }
 
     /* =========================================================
@@ -378,7 +369,7 @@
       touch-action: none;
     }
     .draggable-graphic:active { cursor: grabbing; }
-    .draggable-graphic.locked { cursor: default; }
+    .draggable-graphic.locked { cursor: default; touch-action: auto; }
 
     .drag-outline {
       position: absolute;
@@ -397,7 +388,8 @@
     #bottom-bar-layer.snap-target-highlight {
       box-shadow: inset 0 2px 0 rgba(244, 63, 94, 0.95), 0 -4px 14px rgba(244, 63, 94, 0.35);
     }
-    .draggable-graphic.locked .resize-handle { display: none !important; }
+    .draggable-graphic.locked .resize-handle,
+    .draggable-graphic.inactive .resize-handle { display: none !important; }
 
     .resize-handle {
       position: absolute;
@@ -541,17 +533,30 @@
     /* =========================================================
        RIGHT PRODUCER DECK & SETUP
        ========================================================= */
-    .producer-column { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding-right: 2px; }
-    .panel-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
-    .panel-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .producer-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    .panel-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; min-width: 0; }
+    .producer-column > .panel-card { flex-shrink: 0; }
+    .panel-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .team-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 7px; }
-    .team-header { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 13px; }
-    .team-score-big { font-family: var(--font-tv); font-size: 30px; font-weight: 900; line-height: 1; }
+    .team-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .team-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; min-width: 0; }
+    .team-header > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .team-score-big { font-family: var(--font-tv); font-size: 30px; font-weight: 900; line-height: 1; flex-shrink: 0; }
     .goal-btn-row { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
     .btn-goal { background: #dc2626; border: 1px solid #f87171; color: #fff; font-weight: 800; font-size: 13px; padding: 9px 8px; border-radius: 7px; cursor: pointer; }
     .btn-goal:active { transform: scale(0.97); }
-    .mini-stats-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; }
+    .mini-stats-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; flex-wrap: wrap; }
     .pill-toggle { padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-dim); font-weight: 800; font-size: 10px; cursor: pointer; }
     .pill-toggle.active-pp { background: #f59e0b; color: #090d16; border-color: #fbbf24; }
     .pill-toggle.active-en { background: #ef4444; color: #fff; border-color: #f87171; }
@@ -561,52 +566,107 @@
     .period-pill.active { background: var(--accent-blue); color: #fff; border-color: #60a5fa; }
     .clock-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .clock-readout { font-family: var(--font-mono); font-size: 18px; font-weight: 800; padding: 4px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; min-width: 78px; text-align: center; }
+    .alert-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .alert-row > input { min-width: 0; }
+    .alert-badge-input { width: 96px; flex: 0 0 96px; }
+    .alert-controls-row { display: flex; gap: 6px; align-items: center; }
+    .alert-controls-row > input { flex: 1 1 140px; min-width: 0; }
+    .alert-color-select { width: 96px; flex: 0 0 96px; }
+    .input-action-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .input-action-row > input { flex: 1 1 160px; min-width: 0; }
+    .dual-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pads-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-    .pad-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: 0.14s; position: relative; }
+    .pad-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: 0.14s; position: relative; min-width: 0; }
     .pad-btn:hover { border-color: var(--border-hi); background: #1d263b; }
     .pad-btn.live-now { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); box-shadow: 0 0 0 1px #ef4444; }
-    .pad-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .pad-label { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pad-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .pad-label { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-width: 0; }
     .pad-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; flex-shrink: 0; }
     .pad-badge.static { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .pad-badge.yt { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
     .pad-sub { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    #view-setup { flex: 1; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; align-content: stretch; align-items: stretch; }
-    #view-setup > .panel-card { display: flex; flex-direction: column; min-height: 0; }
+    #view-setup {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      grid-auto-rows: max-content;
+      gap: 14px;
+      align-content: start;
+      align-items: start;
+    }
+    #view-setup > .panel-card { display: flex; flex-direction: column; min-height: auto; }
     .preset-library-card { min-height: 0; }
-    .preset-library-card #team-presets-list { flex: 1; min-height: 100px; max-height: none !important; overflow-y: auto; }
+    .preset-library-card #team-presets-list { min-height: 100px; max-height: 360px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .scroll-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     #view-setup.hidden { display: none; }
-    .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; min-width: 0; }
     .form-row label { font-size: 11px; font-weight: 700; color: var(--text-dim); }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    input[type="text"], input[type="number"], input[type="password"], select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text); font-family: var(--font-ui); font-size: 12px; padding: 7px 9px; border-radius: 6px; }
+    .form-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    input[type="text"], input[type="number"], input[type="password"], select { width: 100%; min-width: 0; background: var(--bg-input); border: 1px solid var(--border); color: var(--text); font-family: var(--font-ui); font-size: 12px; padding: 7px 9px; border-radius: 6px; }
     input[type="color"] { width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input); cursor: pointer; }
     .logo-preview-box { width: 56px; height: 56px; border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .logo-preview-box img { max-width: 48px; max-height: 48px; object-fit: contain; }
-    .list-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; font-size: 12px; }
+    .list-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; font-size: 12px; min-width: 0; }
+    .list-item-row > span:first-child { min-width: 0; flex: 1 1 140px; }
     .inline-edit-box { background: #0f1624; border: 1px solid var(--accent-blue); border-radius: 8px; padding: 9px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .coord-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .coord-field span { font-size: 9px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
 
     .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      overscroll-behavior: contain;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 12px; max-width: 520px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; }
-    .modal-card.modal-wide { max-width: 780px; display: flex; flex-direction: column; max-height: 88vh; overflow: hidden; }
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      padding: 16px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .modal-card.modal-wide {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+      max-height: 88dvh;
+      overflow: hidden;
+    }
 
     .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .chip-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-dim); font-size: 10px; font-weight: 700; padding: 4px 7px; border-radius: 999px; cursor: pointer; }
+    .chip-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-dim); font-size: 10px; font-weight: 700; padding: 5px 8px; border-radius: 999px; cursor: pointer; }
     .chip-btn:hover { border-color: var(--accent-amber); color: var(--text); }
 
     /* =========================================================
        /ASSETS/ MEDIA LIBRARY MODAL
        ========================================================= */
-    .assets-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .assets-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; flex-shrink: 0; }
     .assets-filter-group { display: flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
     .assets-filter-btn { border: none; background: transparent; color: var(--text-dim); font-family: var(--font-ui); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
     .assets-filter-btn.active { background: var(--accent-blue); color: #fff; }
-    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; overflow-y: auto; padding-right: 4px; flex: 1; min-height: 180px; }
+    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; flex: 1; min-height: 0; }
     .asset-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.14s, transform 0.12s; }
     .asset-card:hover { border-color: var(--accent-blue); }
     .asset-thumb { height: 104px; background: repeating-conic-gradient(#121826 0% 25%, #0c1018 0% 50%) 50% / 14px 14px; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative; cursor: pointer; }
@@ -620,23 +680,25 @@
     /* =========================================================
        SAVED TEAMS LIBRARY
        ========================================================= */
-    .team-preset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; }
-    .team-preset-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .team-preset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; }
+    .team-preset-info { display: flex; align-items: center; gap: 8px; min-width: 140px; flex: 1 1 150px; }
     .team-preset-swatch { width: 6px; height: 32px; border-radius: 3px; flex-shrink: 0; }
     .team-preset-logo { width: 32px; height: 32px; border-radius: 6px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .team-preset-logo img { max-width: 28px; max-height: 28px; object-fit: contain; }
     .team-preset-text { min-width: 0; }
     .team-preset-short { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .team-preset-full { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-preset-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
 
     /* =========================================================
        MATCH EXPORT MODAL
        ========================================================= */
-    .box-score-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; margin-bottom: 12px; }
-    .box-score-table th, .box-score-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    #match-export-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 12px; }
+    .box-score-table { width: 100%; min-width: 300px; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+    .box-score-table th, .box-score-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; white-space: nowrap; }
     .box-score-table th { background: var(--bg-input); color: var(--text-dim); font-size: 10px; text-transform: uppercase; }
     .box-score-table td:first-child, .box-score-table th:first-child { text-align: left; font-family: var(--font-ui); font-weight: 800; }
-    .match-log-list { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .match-log-list { max-height: 210px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .match-log-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; }
 
     /* =========================================================
@@ -648,6 +710,7 @@
       height: auto;
       min-height: 100%;
       overflow-y: auto;
+      overflow-x: clip;
       -webkit-overflow-scrolling: touch;
       background: #070a10;
     }
@@ -655,36 +718,171 @@
     body.keeper-mode #keeper-app {
       display: flex;
       flex-direction: column;
+      min-height: 100vh;
       min-height: 100dvh;
-      max-width: 560px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 10px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       gap: 10px;
     }
-    .keeper-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-    .keeper-score-banner { background: linear-gradient(180deg, #151d2e 0%, #0d1320 100%); border: 1px solid var(--border-hi); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+    .keeper-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .keeper-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 800; letter-spacing: 0.03em; }
+    .keeper-score-banner { background: linear-gradient(180deg, #151d2e 0%, #0d1320 100%); border: 1px solid var(--border-hi); border-radius: 12px; padding: 12px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; text-align: center; }
     .keeper-banner-team { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-    .keeper-banner-name { font-family: var(--font-tv); font-size: 20px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .keeper-banner-score { font-family: var(--font-tv); font-size: 54px; font-weight: 900; line-height: 0.92; color: #fff; }
-    .keeper-banner-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
-    .keeper-banner-center { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 6px; }
+    .keeper-banner-name { font-family: var(--font-tv); font-size: clamp(16px, 4.6vw, 22px); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .keeper-banner-score { font-family: var(--font-tv); font-size: clamp(42px, 12vw, 56px); font-weight: 900; line-height: 0.92; color: #fff; }
+    .keeper-banner-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .keeper-banner-center { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px; }
     .keeper-period-badge { font-family: var(--font-tv); font-size: 18px; font-weight: 900; color: #38bdf8; letter-spacing: 0.08em; }
-    .keeper-clock-big { font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: #fff; background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; min-width: 96px; }
-    .keeper-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .keeper-team-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .keeper-goal-btn { width: 100%; min-height: 68px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.22); color: #fff; font-family: var(--font-tv); font-size: 28px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+    .keeper-clock-big { font-family: var(--font-mono); font-size: clamp(22px, 6.2vw, 28px); font-weight: 800; color: #fff; background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; min-width: 84px; }
+    .keeper-teams-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .keeper-team-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .keeper-goal-btn { width: 100%; min-height: 66px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.22); color: #fff; font-family: var(--font-tv); font-size: 28px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 8px 20px rgba(0,0,0,0.35); padding: 6px; }
     .keeper-goal-btn:active { transform: scale(0.97); }
-    .keeper-goal-btn small { font-family: var(--font-ui); font-size: 10px; font-weight: 800; opacity: 0.85; margin-top: 3px; letter-spacing: 0.05em; }
-    .keeper-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .keeper-touch-btn { min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-family: var(--font-ui); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .keeper-goal-btn small { font-family: var(--font-ui); font-size: 10px; font-weight: 800; opacity: 0.85; margin-top: 3px; letter-spacing: 0.05em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .keeper-row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .keeper-touch-btn { min-height: 44px; min-width: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-family: var(--font-ui); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 6px; white-space: nowrap; }
     .keeper-touch-btn:active { transform: scale(0.97); }
+    .keeper-touch-btn.subtle { background: #101624; color: var(--text-dim); font-size: 12px; min-height: 40px; }
     .keeper-touch-btn.active-pp { background: #f59e0b; color: #090d16; border-color: #fbbf24; }
     .keeper-touch-btn.active-en { background: #ef4444; color: #fff; border-color: #f87171; }
     .keeper-clock-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .keeper-start-btn { width: 100%; min-height: 54px; border-radius: 10px; font-size: 17px; font-weight: 800; justify-content: center; }
-    .keeper-clock-nudge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .keeper-periods { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .keeper-periods .period-pill { padding: 10px 2px; font-size: 12px; text-align: center; }
+    .keeper-clock-nudge { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .keeper-clock-nudge .keeper-touch-btn { font-size: 12px; padding: 0 4px; }
+    .keeper-periods { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .keeper-periods .period-pill { padding: 10px 2px; font-size: 12px; text-align: center; min-width: 0; }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS (IPAD & IPHONE — PLACED LAST SO
+       CASCADE NEVER OVERRIDES MOBILE/TABLET LAYOUTS)
+       ========================================================= */
+    @media (max-width: 1180px) {
+      #view-game {
+        grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+        gap: 10px;
+        padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+      }
+      .topbar { gap: 8px; }
+      .top-actions .btn { font-size: 11px; padding: 6px 8px; }
+      #view-setup {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+        padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      }
+    }
+
+    @media (max-width: 1024px) and (orientation: portrait), (max-width: 960px), (max-height: 620px) {
+      html:not(.overlay-mode),
+      body:not(.overlay-mode) {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
+      #studio-app {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      .topbar {
+        padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 10px calc(10px + env(safe-area-inset-left, 0px));
+        gap: 8px;
+      }
+      .brand { font-size: 13px; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .top-actions .btn { font-size: 11px; padding: 6px 9px; }
+      #view-game {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+        padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+        gap: 10px;
+      }
+      .stage-column { overflow: visible; }
+      .stage-toolbar { margin-top: 0; }
+      .clean-url-strip { margin-bottom: 0; }
+      .stage-aspect-box {
+        max-height: 68dvh;
+        width: 100%;
+      }
+      .producer-column {
+        overflow: visible;
+        padding-right: 0;
+        padding-bottom: 0;
+      }
+      #view-setup {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+        padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs { width: 100%; }
+      .nav-tab { flex: 1; text-align: center; padding: 8px 10px; }
+      .top-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .top-actions .btn { justify-content: center; text-align: center; white-space: normal; line-height: 1.2; padding: 8px 6px; }
+      .stage-toolbar { padding: 8px; }
+      .clean-url-strip input { flex: 1 1 100%; }
+      .teams-grid { grid-template-columns: 1fr; }
+      .form-grid-2, .form-grid-3, .dual-input-row { grid-template-columns: 1fr; }
+      .alert-row, .alert-controls-row { flex-wrap: wrap; }
+      .alert-badge-input { width: 100%; flex: 1 1 100%; }
+      .alert-controls-row > input { flex: 1 1 100%; }
+      .alert-color-select { flex: 1 1 110px; width: auto; }
+      .team-preset-actions { width: 100%; justify-content: flex-end; }
+      .assets-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+      .modal-card { padding: 14px; }
+      #studio-toast {
+        left: calc(12px + env(safe-area-inset-left, 0px));
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 429px) {
+      .keeper-periods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .keeper-clock-nudge { gap: 4px; }
+      .keeper-clock-nudge .keeper-touch-btn { font-size: 11px; }
+      .keeper-team-card { padding: 8px; gap: 6px; }
+      .keeper-goal-btn { min-height: 62px; font-size: 24px; }
+      .keeper-touch-btn { font-size: 12px; }
+    }
+
+    @media (max-width: 360px) {
+      .pads-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-height: 500px) {
+      .topbar { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 6px; gap: 6px; }
+      .top-actions .btn { padding: 5px 8px; min-height: 32px; }
+      .modal-card.modal-wide { overflow-y: auto; }
+      .assets-grid { overflow: visible; flex: none; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      input[type="text"],
+      input[type="number"],
+      input[type="password"],
+      select {
+        font-size: 16px;
+        min-height: 40px;
+      }
+      .btn { min-height: 36px; }
+      .btn-xs { min-height: 32px; padding: 5px 9px; font-size: 11px; }
+      .period-pill, .pill-toggle { min-height: 34px; padding: 5px 9px; }
+      .draggable-graphic:not(.locked):not(.inactive) .resize-handle {
+        opacity: 0.85;
+        width: 30px;
+        height: 30px;
+        right: -15px;
+        bottom: -15px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -695,10 +893,10 @@
   <!-- Rinkside Phone Scorekeeper Mode (?mode=keeper) -->
   <div id="keeper-app">
     <header class="keeper-topbar">
-      <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-        <span class="brand-dot"></span>
+      <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
+        <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div style="font-size:12px;font-weight:800;letter-spacing:0.03em;">RINKSIDE SCOREKEEPER <span class="version-stamp">V10 · 2026-11-25</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V10 · 2026-11-25</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -739,16 +937,14 @@
           <small id="keeper-home-goal-sub">SOO RED</small>
         </button>
         <div class="keeper-row-2">
-          <button class="keeper-touch-btn" onclick="adjustScore('home', -1)">Score -1</button>
           <button class="keeper-touch-btn" onclick="adjustSog('home', 1)">+1 SOG</button>
+          <button class="keeper-touch-btn" onclick="adjustSog('home', -1)">SOG -1</button>
         </div>
         <div class="keeper-row-2">
-          <button class="keeper-touch-btn" onclick="adjustSog('home', -1)">SOG -1</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-            <button class="keeper-touch-btn" id="keeper-home-pp" onclick="toggleFlag('home', 'pp')">PP</button>
-            <button class="keeper-touch-btn" id="keeper-home-en" onclick="toggleFlag('home', 'en')">EN</button>
-          </div>
+          <button class="keeper-touch-btn" id="keeper-home-pp" onclick="toggleFlag('home', 'pp')">PP</button>
+          <button class="keeper-touch-btn" id="keeper-home-en" onclick="toggleFlag('home', 'en')">EN</button>
         </div>
+        <button class="keeper-touch-btn subtle" onclick="adjustScore('home', -1)">Score -1</button>
       </div>
 
       <div class="keeper-team-card" id="keeper-away-card">
@@ -757,16 +953,14 @@
           <small id="keeper-away-goal-sub">GUEST</small>
         </button>
         <div class="keeper-row-2">
-          <button class="keeper-touch-btn" onclick="adjustScore('away', -1)">Score -1</button>
           <button class="keeper-touch-btn" onclick="adjustSog('away', 1)">+1 SOG</button>
+          <button class="keeper-touch-btn" onclick="adjustSog('away', -1)">SOG -1</button>
         </div>
         <div class="keeper-row-2">
-          <button class="keeper-touch-btn" onclick="adjustSog('away', -1)">SOG -1</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-            <button class="keeper-touch-btn" id="keeper-away-pp" onclick="toggleFlag('away', 'pp')">PP</button>
-            <button class="keeper-touch-btn" id="keeper-away-en" onclick="toggleFlag('away', 'en')">EN</button>
-          </div>
+          <button class="keeper-touch-btn" id="keeper-away-pp" onclick="toggleFlag('away', 'pp')">PP</button>
+          <button class="keeper-touch-btn" id="keeper-away-en" onclick="toggleFlag('away', 'en')">EN</button>
         </div>
+        <button class="keeper-touch-btn subtle" onclick="adjustScore('away', -1)">Score -1</button>
       </div>
     </section>
 
@@ -1031,13 +1225,13 @@
             <span>Upper-Right Custom Message Strip</span>
             <span id="alert-live-status" style="color:var(--text-dim);">HIDDEN</span>
           </div>
-          <div style="display:flex;gap:6px;margin-bottom:6px;">
-            <input type="text" id="alert-badge-input" placeholder="Badge (e.g. NOTICE)" style="width:95px;flex-shrink:0;" oninput="updateAlertField('badge', this.value)" />
+          <div class="alert-row">
+            <input type="text" id="alert-badge-input" class="alert-badge-input" placeholder="Badge (e.g. NOTICE)" oninput="updateAlertField('badge', this.value)" />
             <input type="text" id="alert-title-input" placeholder="Message (e.g. POOR CONNECTION - POOR QUALITY POSSIBLE)" oninput="updateAlertField('title', this.value)" />
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input type="text" id="alert-sub-input" placeholder="Optional subtext (e.g. Arena Wi-Fi fluctuating)" style="flex:1;" oninput="updateAlertField('subtitle', this.value)" />
-            <select id="alert-color-select" style="width:92px;" onchange="updateAlertField('color', this.value)">
+          <div class="alert-controls-row">
+            <input type="text" id="alert-sub-input" placeholder="Optional subtext (e.g. Arena Wi-Fi fluctuating)" oninput="updateAlertField('subtitle', this.value)" />
+            <select id="alert-color-select" class="alert-color-select" onchange="updateAlertField('color', this.value)">
               <option value="#d97706">Amber</option>
               <option value="#dc2626">Red</option>
               <option value="#2563eb">Blue</option>
@@ -1053,7 +1247,7 @@
         </div>
 
         <!-- One-Tap Overlay, Full-Screen Slates & YouTube Video Pads -->
-        <div class="panel-card" style="flex:1;min-height:140px;overflow-y:auto;">
+        <div class="panel-card">
           <div class="panel-title">
             <span>One-Tap Graphics, Full-Screen Slates &amp; Videos</span>
             <span id="live-overlay-badge" style="color:var(--text-dim);">READY</span>
@@ -1075,14 +1269,14 @@
         </div>
         <div class="form-row">
           <label>Permanent Fixed Room Name (Flat-File Saved on Server)</label>
-          <div style="display:flex;gap:6px;">
+          <div class="input-action-row">
             <input type="text" id="set-fixed-room" maxlength="32" placeholder="e.g. soo-greyhounds-red" />
             <button class="btn btn-blue" onclick="applySyncFromSetup()">Save &amp; Sync</button>
           </div>
         </div>
         <div class="form-row">
           <label>Optional Room Producer PIN (Protects Writes; Moblin Stays Read-Only)</label>
-          <div style="display:flex;gap:6px;">
+          <div class="input-action-row">
             <input type="password" id="set-room-pin" maxlength="32" autocomplete="off" placeholder="Optional write PIN (leave blank for open)" />
             <button class="btn btn-xs" onclick="saveRoomPinFromUI('set-room-pin')">Set PIN</button>
           </div>
@@ -1093,14 +1287,14 @@
         </div>
         <div class="form-row">
           <label>Permanent Moblin Browser Widget URL (1920 &times; 1080)</label>
-          <div style="display:flex;gap:6px;">
+          <div class="input-action-row">
             <input type="text" id="setup-clean-url" readonly onclick="this.select()" style="font-family:var(--font-mono);font-size:11px;" />
             <button class="btn btn-green" onclick="copyCleanViewUrl()">Copy</button>
           </div>
         </div>
         <div class="form-row">
           <label>Rinkside Phone Scorekeeper URL (Second Helper Controller)</label>
-          <div style="display:flex;gap:6px;">
+          <div class="input-action-row">
             <input type="text" id="setup-keeper-url" readonly onclick="this.select()" style="font-family:var(--font-mono);font-size:11px;" />
             <button class="btn btn-blue" onclick="copyKeeperUrl()">Copy</button>
             <a class="btn btn-xs" id="link-open-keeper-setup" href="?mode=keeper" target="_blank" rel="noopener">Open &#8599;</a>
@@ -1129,7 +1323,7 @@
             <div class="form-row"><label>Home Color</label><input type="color" id="set-home-color" onchange="updateTeamConfig('home', 'color', this.value)" /></div>
             <div class="form-row">
               <label>Home Logo (/assets/ Path)</label>
-              <div style="display:flex;gap:5px;">
+              <div class="input-action-row">
                 <input type="text" id="set-home-logopath" placeholder="./assets/home.png" onchange="updateTeamConfig('home', 'logoPath', this.value.trim())" />
                 <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'home', accept: 'image', title: 'Select Home Team Logo' })">Browse</button>
               </div>
@@ -1148,7 +1342,7 @@
             <div class="form-row"><label>Away Color</label><input type="color" id="set-away-color" onchange="updateTeamConfig('away', 'color', this.value)" /></div>
             <div class="form-row">
               <label>Away Logo (/assets/ Path)</label>
-              <div style="display:flex;gap:5px;">
+              <div class="input-action-row">
                 <input type="text" id="set-away-logopath" placeholder="./assets/away.png" onchange="updateTeamConfig('away', 'logoPath', this.value.trim())" />
                 <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'away', accept: 'image', title: 'Select Away Team Logo' })">Browse</button>
               </div>
@@ -1245,7 +1439,7 @@
         </div>
         <div class="form-row">
           <label>Add or Edit Bottom Ticker Message</label>
-          <div style="display:flex;gap:6px;">
+          <div class="input-action-row">
             <input type="text" id="new-ticker-msg" placeholder="e.g. U10 AA SOO JR. GREYHOUNDS • NEXT GAME 4:30 PM" />
             <button class="btn btn-blue" id="btn-save-ticker" onclick="saveTickerMessage()">+ Add</button>
           </div>
@@ -1264,7 +1458,7 @@
         <div class="form-row" style="margin-top:8px;">
           <label>Add Sponsor (Text, /assets/ Library, or Upload)</label>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;gap:6px;">
+            <div class="dual-input-row">
               <input type="text" id="new-sponsor-name" placeholder="Sponsor Name" />
               <input type="text" id="new-sponsor-path" placeholder="./assets/sponsor1.png (optional)" />
             </div>
@@ -1303,7 +1497,7 @@
         <div class="form-row" style="margin-top:8px;">
           <label>Add Custom Media Pad (/assets/ Library or Upload)</label>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;gap:6px;">
+            <div class="dual-input-row">
               <input type="text" id="custom-pad-title" placeholder="Pad Label (e.g. Hype Intro)" />
               <input type="text" id="custom-pad-path" placeholder="./assets/hype.webm (optional)" />
             </div>
@@ -1336,7 +1530,7 @@
       </p>
       <div class="form-row">
         <label>Permanent Fixed Room Name</label>
-        <div style="display:flex;gap:6px;">
+        <div class="input-action-row">
           <input type="text" id="modal-fixed-room" maxlength="32" placeholder="e.g. soo-greyhounds-red" />
           <button class="btn btn-blue" onclick="applySyncFromModal()">Save &amp; Sync</button>
         </div>
@@ -1347,7 +1541,7 @@
       </div>
       <div class="form-row">
         <label>Optional Producer PIN (Required only if room is PIN-locked)</label>
-        <div style="display:flex;gap:6px;">
+        <div class="input-action-row">
           <input type="password" id="modal-room-pin" maxlength="32" autocomplete="off" placeholder="Enter PIN to unlock or protect writes" />
           <button class="btn btn-xs" onclick="applySessionPinFromModal()">Use PIN</button>
           <button class="btn btn-xs" onclick="saveRoomPinFromUI('modal-room-pin')">Set/Clear</button>
@@ -1359,14 +1553,14 @@
       </div>
       <div class="form-row">
         <label>Moblin Browser Widget URL (1920 &times; 1080)</label>
-        <div style="display:flex;gap:6px;">
+        <div class="input-action-row">
           <input type="text" id="modal-moblin-url" readonly onclick="this.select()" style="font-family:var(--font-mono);font-size:11px;" />
           <button class="btn btn-green" onclick="copyCleanViewUrl()">Copy</button>
         </div>
       </div>
       <div class="form-row" style="margin-bottom:0;">
         <label>Rinkside Phone Scorekeeper URL (Big Touch Controls)</label>
-        <div style="display:flex;gap:6px;">
+        <div class="input-action-row">
           <input type="text" id="modal-keeper-url" readonly onclick="this.select()" style="font-family:var(--font-mono);font-size:11px;" />
           <button class="btn btn-blue" onclick="copyKeeperUrl()">Copy</button>
           <a class="btn btn-xs" id="link-open-keeper-modal" href="?mode=keeper" target="_blank" rel="noopener">Open &#8599;</a>
@@ -1413,7 +1607,7 @@
           <button class="assets-filter-btn" data-asset-filter="image" onclick="setAssetsFilter('image')">Images</button>
           <button class="assets-filter-btn" data-asset-filter="video" onclick="setAssetsFilter('video')">Videos</button>
         </div>
-        <input type="text" id="assets-search-input" placeholder="Search filename..." style="flex:1;min-width:140px;" oninput="renderAssetsGrid()" />
+        <input type="text" id="assets-search-input" placeholder="Search filename..." style="flex:1;min-width:140px;" oninput="scheduleAssetsGridRender()" />
         <label class="btn btn-green" style="cursor:pointer;">+ Upload to /assets/<input type="file" id="assets-modal-upload-input" accept="image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4" multiple style="display:none;" onchange="handleAssetsModalUpload(event)" /></label>
         <button class="btn" onclick="refreshServerAssets(true)">Refresh</button>
       </div>
@@ -1440,13 +1634,16 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="goal-scorer-modal" onclick="if(event.target===this) scoreUnattributedGoal()">
+  <div class="modal-backdrop" id="goal-scorer-modal" onclick="if(event.target===this) closeGoalScorerPicker()">
     <div class="modal-card" style="max-width:540px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <div><h3 style="font-size:16px;font-weight:800;">Who scored?</h3><div id="goal-scorer-subtitle" style="font-size:11px;color:var(--text-dim);margin-top:3px;"></div></div>
-        <button class="btn" onclick="scoreUnattributedGoal()">Skip</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-blue" onclick="scoreUnattributedGoal()">Skip</button>
+          <button class="btn" onclick="closeGoalScorerPicker()">Cancel</button>
+        </div>
       </div>
-      <div id="goal-scorer-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;max-height:55vh;overflow-y:auto;"></div>
+      <div id="goal-scorer-list" class="scroll-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;max-height:55dvh;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1579,18 +1776,29 @@
        ========================================================= */
     const DB_NAME = 'HockeyBroadcastStudioDB_v2';
     const STORE_NAME = 'mediaAssets';
+    const MAX_CLIENT_UPLOAD_BYTES = 8 * 1024 * 1024;
     const mediaBlobCache = new Map();
+    let mediaDbPromise = null;
 
     function openMediaDB() {
-      return new Promise((resolve, reject) => {
+      if (mediaDbPromise) return mediaDbPromise;
+      mediaDbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onclose = () => { mediaDbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => {
+          mediaDbPromise = null;
+          reject(req.error);
+        };
       });
+      return mediaDbPromise;
     }
 
     async function saveMediaAsset(key, dataUrl) {
@@ -1765,6 +1973,11 @@
     let clockLastWallMs = 0;
     let lastClockPublishMs = 0;
     let lastRenderedWholeSec = null;
+    let lastRenderedClockText = '';
+    let debouncedSyncTimer = null;
+    let assetsSearchTimer = null;
+    let liveStreamCleanupFns = [];
+    let rescaleStageCanvas = () => {};
     let overlayClockBaseSec = 900;
     let overlayClockBaseLocalMs = 0;
     let overlayClockIntervalId = null;
@@ -2080,6 +2293,15 @@
       } catch (e) {}
     }
 
+    function scheduleDebouncedStateSync(delayMs = 220) {
+      if (debouncedSyncTimer) clearTimeout(debouncedSyncTimer);
+      debouncedSyncTimer = setTimeout(() => {
+        debouncedSyncTimer = null;
+        saveState();
+        publishState();
+      }, delayMs);
+    }
+
     async function detectServerBackend() {
       try {
         const res = await fetch(`./api/health?t=${Date.now()}`, { cache: 'no-store' });
@@ -2272,10 +2494,22 @@
       if (!box) return;
       const rescale = () => {
         const rect = box.getBoundingClientRect();
-        if (rect.width > 0) canvas.style.transform = `scale(${rect.width / 1920})`;
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const scale = Math.min(rect.width / 1920, rect.height / 1080);
+        const offsetX = Math.round((rect.width - 1920 * scale) / 2);
+        const offsetY = Math.round((rect.height - 1080 * scale) / 2);
+        canvas.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
       };
+      rescaleStageCanvas = rescale;
       new ResizeObserver(rescale).observe(box);
       window.addEventListener('resize', rescale);
+      window.addEventListener('orientationchange', () => {
+        rescale();
+        setTimeout(rescale, 180);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', rescale);
+      }
       rescale();
     }
 
@@ -2379,6 +2613,7 @@
         bottombar: 'BOTTOM BAR'
       };
       let interaction = null;
+      let dragRafId = 0;
 
       const clearSnapVisuals = () => {
         if (snapV) { snapV.style.display = 'none'; snapV.classList.remove('is-asset'); }
@@ -2542,11 +2777,15 @@
 
       const finishInteraction = () => {
         if (!interaction) return;
+        if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = 0; }
+        applyElementPositions();
         document.querySelectorAll('.draggable-graphic').forEach((el) => el.classList.remove('is-dragging'));
         clearSnapVisuals();
         if (readout) readout.textContent = '1920\u00d71080';
         interaction = null;
-        saveState(); renderNumericCoords(); publishState();
+        saveState();
+        if (!document.getElementById('view-setup')?.classList.contains('hidden')) renderNumericCoords();
+        publishState();
       };
 
       document.querySelectorAll('.draggable-graphic').forEach((el) => {
@@ -2555,12 +2794,16 @@
           const target = el.dataset.target;
           if (target === 'banner' && !state.activeBanner) return;
           if (target === 'alert' && !state.customAlert.visible) return;
+          const boxRect = box.getBoundingClientRect();
+          const stageScale = Math.min(boxRect.width / 1920, boxRect.height / 1080);
+          if (!stageScale || stageScale <= 0) return;
           e.preventDefault(); e.stopPropagation();
           const isResize = e.target.classList.contains('resize-handle');
           const pos = state.positions[target];
           interaction = {
             mode: isResize ? 'resize' : 'drag',
             target,
+            stageScale,
             startX: e.clientX,
             startY: e.clientY,
             origX: pos.x,
@@ -2577,9 +2820,8 @@
 
       window.addEventListener('pointermove', (e) => {
         if (!interaction) return;
-        const boxRect = box.getBoundingClientRect();
-        if (!boxRect.width) return;
-        const stageScale = boxRect.width / 1920;
+        const stageScale = interaction.stageScale;
+        if (!stageScale) return;
         const dx = (e.clientX - interaction.startX) / stageScale;
         const dy = (e.clientY - interaction.startY) / stageScale;
         const pos = state.positions[interaction.target];
@@ -2650,7 +2892,12 @@
           const baseTxt = `${interaction.target.toUpperCase()}: X ${pos.x}, Y ${pos.y} (${Math.round(pos.scale * 100)}%)`;
           readout.textContent = snapTags.length ? `${baseTxt} \u2022 SNAP: ${snapTags.join(' + ')}` : baseTxt;
         }
-        applyElementPositions();
+        if (!dragRafId) {
+          dragRafId = requestAnimationFrame(() => {
+            dragRafId = 0;
+            applyElementPositions();
+          });
+        }
       });
 
       window.addEventListener('pointerup', finishInteraction);
@@ -2792,7 +3039,8 @@
       } else {
         r.scoringLog.forEach((ev, idx) => {
           const clk = ev.clock ? ` (${ev.clock})` : '';
-          lines.push(`  ${idx + 1}. [${ev.period}${clk}] ${ev.teamFull || ev.teamShort} GOAL — ${r.home.shortName} ${ev.homeScore} - ${r.away.shortName} ${ev.awayScore}`);
+          const scorerTxt = ev.scorerName ? ` (#${ev.scorerNumber} ${ev.scorerName})` : '';
+          lines.push(`  ${idx + 1}. [${ev.period}${clk}] ${ev.teamFull || ev.teamShort} GOAL${scorerTxt} — ${r.home.shortName} ${ev.homeScore} - ${r.away.shortName} ${ev.awayScore}`);
         });
       }
       return lines.join('\n');
@@ -2954,6 +3202,7 @@
           photo.appendChild(img);
         } else photo.textContent = `#${player.number}`;
         const name = document.createElement('span');
+        name.style.cssText = 'min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;';
         name.innerHTML = `<strong>#${escapeHTML(player.number)}</strong><br>${escapeHTML(player.name)}`;
         btn.append(photo, name);
         btn.addEventListener('click', () => {
@@ -3001,7 +3250,9 @@
         timestamp: new Date().toISOString()
       });
 
-      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI();
+      saveState();
+      if (!isKeeperMode) { renderScorebug(); renderGameControls(); renderActiveTakeover(); }
+      else { renderKeeperUI(); }
       ['bug', 'bbar'].forEach((prefix) => {
         const cell = document.getElementById(`${prefix}-${side}-score`);
         if (cell) { cell.classList.add('flash'); setTimeout(() => cell.classList.remove('flash'), 650); }
@@ -3086,8 +3337,8 @@
 
     function updateAlertField(field, val) {
       state.customAlert[field] = field === 'color' ? sanitizeHexColor(val, '#d97706') : val;
-      saveState();
-      if (state.customAlert.visible) { renderCustomAlert(); publishState(); }
+      if (state.customAlert.visible) renderCustomAlert();
+      scheduleDebouncedStateSync(220);
     }
     function toggleCustomAlert() {
       state.customAlert.visible = !state.customAlert.visible;
@@ -3103,16 +3354,23 @@
       return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
     }
 
-    function renderClockDisplay(sec) {
+    function renderClockDisplay(sec, force = false) {
       const formatted = formatClock(sec);
+      if (!force && formatted === lastRenderedClockText) return;
+      lastRenderedClockText = formatted;
+      if (isKeeperMode) {
+        const keeperClock = document.getElementById('keeper-clock-readout');
+        if (keeperClock) keeperClock.textContent = formatted;
+        return;
+      }
       const bugTime = document.getElementById('bug-time');
       const bbarTime = document.getElementById('bbar-time');
-      const ctrlClock = document.getElementById('ctrl-clock-time');
-      const keeperClock = document.getElementById('keeper-clock-readout');
       if (bugTime) bugTime.textContent = formatted;
       if (bbarTime) bbarTime.textContent = formatted;
-      if (ctrlClock) ctrlClock.textContent = formatted;
-      if (keeperClock) keeperClock.textContent = formatted;
+      if (!isOverlayMode) {
+        const ctrlClock = document.getElementById('ctrl-clock-time');
+        if (ctrlClock) ctrlClock.textContent = formatted;
+      }
     }
 
     function stopClockInternal() {
@@ -3131,7 +3389,8 @@
         }
         stopClockInternal();
         state.clockSyncedAt = now;
-        renderClockDisplay(state.clockRemainingSec);
+        renderClockDisplay(state.clockRemainingSec, true);
+        saveState();
       } else {
         if (overlayClockIntervalId) { clearInterval(overlayClockIntervalId); overlayClockIntervalId = null; }
         if (state.clockRemainingSec <= 0) state.clockRemainingSec = state.periodMinutes * 60;
@@ -3298,9 +3557,10 @@
         bannerTimeout = setTimeout(() => clearBanner(), bannerObj.durationSec * 1000);
       }
     }
-    function clearBanner() {
+    function clearBanner(skipPublish = false) {
       if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
       if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
+      if (!state.activeBanner) return false;
       const inner = document.getElementById('banner-inner');
       const node = document.getElementById('banner-node');
       if (inner) inner.classList.remove('visible');
@@ -3310,8 +3570,10 @@
         lastBannerSig = '';
         if (inner) inner.innerHTML = '';
         if (node) node.classList.add('inactive');
-        renderTriggerPads(); publishState();
-      }, state.settings.fadeMs || 300);
+        if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
+        if (!skipPublish) publishState();
+      }, isKeeperMode ? 0 : (state.settings.fadeMs || 300));
+      return true;
     }
 
     function triggerTakeover(tkObj) {
@@ -3324,9 +3586,10 @@
         takeoverTimeout = setTimeout(() => clearTakeover(), tkObj.durationSec * 1000);
       }
     }
-    function clearTakeover() {
+    function clearTakeover(skipPublish = false) {
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
+      if (!state.activeTakeover) return false;
       const layer = document.getElementById('takeover-layer');
       if (layer) layer.classList.remove('visible');
       clearTakeoverFadeTimeout = setTimeout(() => {
@@ -3336,16 +3599,43 @@
         lastTakeoverType = '';
         lastTakeoverId = '';
         if (layer) { layer.classList.remove('active'); layer.innerHTML = ''; }
-        renderTriggerPads(); publishState();
-      }, state.settings.fadeMs || 300);
+        if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
+        if (!skipPublish) publishState();
+      }, isKeeperMode ? 0 : (state.settings.fadeMs || 300));
+      return true;
     }
-    function clearAllLiveOverlays() { clearBanner(); clearTakeover(); }
+    function clearAllLiveOverlays() {
+      const hadBanner = !!state.activeBanner;
+      const hadTakeover = !!state.activeTakeover;
+      if (!hadBanner && !hadTakeover) return;
+      if (hadBanner && hadTakeover) {
+        clearBanner(true);
+        clearTakeover(false);
+      } else {
+        clearBanner();
+        clearTakeover();
+      }
+    }
 
     /* =========================================================
        RENDERING FUNCTIONS (SAFE DOM + ZERO-FLICKER DIFFING)
        ========================================================= */
     function renderAll() {
       document.documentElement.style.setProperty('--fade-ms', `${state.settings.fadeMs}ms`);
+      if (isKeeperMode) {
+        renderKeeperUI();
+        renderUndoButtons();
+        return;
+      }
+      applyScorebugModeVisibility();
+      applyElementPositions();
+      renderScorebug();
+      renderBottomTicker();
+      renderSponsorLoop();
+      renderActiveBanner();
+      renderCustomAlert();
+      renderActiveTakeover();
+      if (isOverlayMode) return;
       const lockBtn = document.getElementById('btn-lock-layout');
       if (lockBtn) { lockBtn.textContent = state.layoutLocked ? 'Layout: Locked' : 'Layout: Unlocked'; lockBtn.classList.toggle('btn-amber', state.layoutLocked); }
       const snapBtn = document.getElementById('btn-snap-toggle');
@@ -3356,7 +3646,14 @@
       }
       const spBtn = document.getElementById('btn-sponsor-toggle');
       if (spBtn) { spBtn.textContent = state.sponsorLoop.enabled ? 'Sponsor Loop: ON' : 'Sponsor Loop: OFF'; spBtn.classList.toggle('btn-green', state.sponsorLoop.enabled); }
-      applyScorebugModeVisibility(); applyElementPositions(); renderScorebug(); renderBottomTicker(); renderSponsorLoop(); renderActiveBanner(); renderCustomAlert(); renderActiveTakeover(); renderGameControls(); renderKeeperUI(); renderUndoButtons(); renderTriggerPads(); renderSetupForm(); renderHomeRosterList();
+      renderGameControls();
+      renderUndoButtons();
+      renderTriggerPads();
+      const setupView = document.getElementById('view-setup');
+      if (setupView && !setupView.classList.contains('hidden')) {
+        renderSetupForm();
+        renderHomeRosterList();
+      }
     }
 
     function renderKeeperUI() {
@@ -3398,13 +3695,18 @@
 
       const pillsEl = document.getElementById('keeper-period-pills');
       if (pillsEl) {
-        pillsEl.textContent = '';
-        PERIOD_LIST.forEach((p) => {
-          const btn = document.createElement('button');
-          btn.className = `period-pill${state.period === p ? ' active' : ''}`;
-          btn.textContent = p;
-          btn.addEventListener('click', () => setPeriod(p));
-          pillsEl.appendChild(btn);
+        if (!pillsEl.children.length) {
+          PERIOD_LIST.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.className = 'period-pill';
+            btn.dataset.period = p;
+            btn.textContent = p;
+            btn.addEventListener('click', () => setPeriod(p));
+            pillsEl.appendChild(btn);
+          });
+        }
+        Array.from(pillsEl.children).forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.period === state.period);
         });
       }
     }
@@ -3470,6 +3772,7 @@
     }
 
     function renderScorebug() {
+      if (isKeeperMode) return;
       const timeFormatted = formatClock(state.clockRemainingSec);
       const showClk = !!state.showClock;
       const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
@@ -3670,6 +3973,7 @@
     }
 
     function renderActiveTakeover() {
+      if (isKeeperMode) return;
       const layer = document.getElementById('takeover-layer');
       if (!layer) return;
       const tk = state.activeTakeover;
@@ -3728,6 +4032,7 @@
     }
 
     function renderGameControls() {
+      if (isOverlayMode || isKeeperMode) return;
       const elHomeLabel = document.getElementById('ctrl-home-label');
       if (!elHomeLabel) return;
       elHomeLabel.textContent = state.home.shortName;
@@ -3754,7 +4059,21 @@
         clockBtn.classList.toggle('btn-green', !state.clockRunning);
       }
       const pillsEl = document.getElementById('period-pills');
-      if (pillsEl) pillsEl.innerHTML = ['1ST', '2ND', '3RD', 'OT', 'SO', 'INT', 'FINAL'].map((p) => `<button class="period-pill ${state.period === p ? 'active' : ''}" onclick="setPeriod('${p}')">${p}</button>`).join('');
+      if (pillsEl) {
+        if (!pillsEl.children.length) {
+          PERIOD_LIST.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.className = 'period-pill';
+            btn.dataset.period = p;
+            btn.textContent = p;
+            btn.addEventListener('click', () => setPeriod(p));
+            pillsEl.appendChild(btn);
+          });
+        }
+        Array.from(pillsEl.children).forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.period === state.period);
+        });
+      }
 
       const a = state.customAlert;
       const ab = document.getElementById('alert-badge-input'); if (ab && document.activeElement !== ab) ab.value = a.badge || '';
@@ -3773,6 +4092,7 @@
     }
 
     function renderTriggerPads() {
+      if (isOverlayMode || isKeeperMode) return;
       const grid = document.getElementById('trigger-pads-grid');
       const liveBadge = document.getElementById('live-overlay-badge');
       if (!grid) return;
@@ -3800,7 +4120,12 @@
       document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-game').classList.toggle('hidden', tab !== 'game');
       document.getElementById('view-setup').classList.toggle('hidden', tab !== 'setup');
-      if (tab === 'setup') renderSetupForm();
+      if (tab === 'setup') {
+        renderSetupForm();
+        renderHomeRosterList();
+      } else {
+        requestAnimationFrame(() => rescaleStageCanvas());
+      }
     }
 
     function setInputIfNotFocused(id, val) {
@@ -3968,7 +4293,9 @@
         const lbl = document.getElementById('set-ticker-height-val');
         if (lbl) lbl.textContent = `${state.ticker[key]}px`;
       } else state.ticker[key] = val;
-      saveState(); renderScorebug(); renderBottomTicker(); publishState();
+      renderScorebug(); renderBottomTicker();
+      if (key === 'tag' || key === 'heightPx') scheduleDebouncedStateSync(220);
+      else { saveState(); publishState(); }
     }
     function saveTickerMessage() {
       const inp = document.getElementById('new-ticker-msg');
@@ -4001,7 +4328,7 @@
 
     /* --- Sponsors --- */
     function toggleSponsorLoop() { state.sponsorLoop.enabled = !state.sponsorLoop.enabled; saveState(); renderAll(); publishState(); }
-    function updateSponsorConfig(key, val) { state.sponsorLoop[key] = key === 'intervalSec' ? clampNum(val, 3, 120, 8) : val; saveState(); renderSponsorLoop(); startSponsorTimer(); publishState(); }
+    function updateSponsorConfig(key, val) { state.sponsorLoop[key] = key === 'intervalSec' ? clampNum(val, 3, 120, 8) : val; renderSponsorLoop(); if (key === 'intervalSec') startSponsorTimer(); if (key === 'tag') scheduleDebouncedStateSync(220); else { saveState(); publishState(); } }
     function addTextOrPathSponsor() {
       const nameInp = document.getElementById('new-sponsor-name');
       const pathInp = document.getElementById('new-sponsor-path');
@@ -4015,6 +4342,10 @@
     }
     function handleSponsorUpload(e) {
       Array.from(e.target.files || []).forEach((file, i) => {
+        if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+          showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = async () => {
           if (!isSafeMediaUrl(reader.result)) return showStudioToast('Unsupported sponsor image format.', 'error');
@@ -4063,6 +4394,10 @@
     }
     function replaceSponsorLogo(e, idx) {
       const file = e.target.files && e.target.files[0]; if (!file || !state.sponsorLoop.items[idx]) return;
+      if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+        e.target.value = '';
+        return showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+      }
       const reader = new FileReader();
       reader.onload = async () => {
         if (!isSafeMediaUrl(reader.result)) return showStudioToast('Unsupported image format.', 'error');
@@ -4115,6 +4450,10 @@
     }
     function handleCustomPadUpload(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
+      if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+        e.target.value = '';
+        return showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+      }
       const titleInput = document.getElementById('custom-pad-title');
       const mode = document.getElementById('custom-pad-mode').value;
       const holdVal = document.getElementById('custom-pad-hold').value;
@@ -4196,7 +4535,12 @@
       if (field === 'color') val = sanitizeHexColor(val, side === 'home' ? '#c8102e' : '#1d4ed8');
       if (field === 'logoPath' && val && !isSafeMediaUrl(val)) return showStudioToast('Invalid logo path or URL.', 'error');
       state[side][field] = val;
-      saveState(); renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveTakeover(); renderSetupForm(); publishState();
+      renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveTakeover();
+      if (field === 'logoPath' || field === 'color' || field === 'shortName') {
+        renderTeamLogoInto(`prev-${side}-logo`, state[side], 38);
+      }
+      if (field === 'shortName' || field === 'fullName') scheduleDebouncedStateSync(220);
+      else { saveState(); publishState(); }
     }
 
     function parseCsvRows(text) {
@@ -4331,6 +4675,7 @@
           saveState(); renderAll(); publishState();
           showStudioToast(uploaded ? `Saved ${uploaded.name} to /assets/ for ${side.toUpperCase()}` : `${side.toUpperCase()} logo saved locally`, 'success');
         };
+        img.onerror = () => showStudioToast('Could not read image file.', 'error');
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
@@ -4435,6 +4780,14 @@
         btn.classList.toggle('active', btn.dataset.assetFilter === kind);
       });
       renderAssetsGrid();
+    }
+
+    function scheduleAssetsGridRender() {
+      if (assetsSearchTimer) clearTimeout(assetsSearchTimer);
+      assetsSearchTimer = setTimeout(() => {
+        assetsSearchTimer = null;
+        renderAssetsGrid();
+      }, 120);
     }
 
     function assignAssetToTarget(asset, ctx) {
@@ -4557,6 +4910,10 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       files.forEach((file) => {
+        if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+          showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = async () => {
           if (!isSafeMediaUrl(reader.result)) {
@@ -4872,7 +5229,7 @@
       state[side].fullName = p.fullName || p.shortName;
       state[side].color = sanitizeHexColor(p.color, side === 'home' ? '#c8102e' : '#1d4ed8');
       state[side].logoPath = p.logoPath || '';
-      if (!p.logoPath && side === 'away') state[side].logoKey = '';
+      state[side].logoKey = (side === 'home' && p.logoPath === './assets/home.png') ? 'home_logo' : '';
       saveState();
       renderAll();
       publishState();
@@ -4946,9 +5303,7 @@
         info.appendChild(txt);
 
         const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '4px';
-        btns.style.flexShrink = '0';
+        btns.className = 'team-preset-actions';
 
         const mkBtn = (label, cls, fn) => {
           const b = document.createElement('button');
@@ -4978,7 +5333,7 @@
         { key: 'alert', label: 'Upper-Right Alert' }
       ].map((t) => {
         const p = state.positions[t.key];
-        return `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:7px;"><div style="font-size:11px;font-weight:800;margin-bottom:5px;">${t.label}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;"><input type="number" value="${p.x}" onchange="setNumericCoord('${t.key}','x',this.value)" title="X" /><input type="number" value="${p.y}" onchange="setNumericCoord('${t.key}','y',this.value)" title="Y" /><input type="number" value="${Math.round(p.scale * 100)}" min="45" max="240" onchange="setNumericCoord('${t.key}','scale',this.value/100)" title="Scale %" /></div></div>`;
+        return `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:7px;min-width:0;"><div style="font-size:11px;font-weight:800;margin-bottom:5px;">${t.label}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;"><div class="coord-field"><span>X</span><input type="number" value="${p.x}" onchange="setNumericCoord('${t.key}','x',this.value)" aria-label="${t.label} X" /></div><div class="coord-field"><span>Y</span><input type="number" value="${p.y}" onchange="setNumericCoord('${t.key}','y',this.value)" aria-label="${t.label} Y" /></div><div class="coord-field"><span>Scale %</span><input type="number" value="${Math.round(p.scale * 100)}" min="45" max="240" onchange="setNumericCoord('${t.key}','scale',this.value/100)" aria-label="${t.label} Scale Percent" /></div></div></div>`;
       }).join('');
     }
     function setNumericCoord(key, prop, val) {
@@ -5070,6 +5425,10 @@
       if (liveReconnectTimer) { clearTimeout(liveReconnectTimer); liveReconnectTimer = null; }
       if (liveHeartbeatWatchdog) { clearTimeout(liveHeartbeatWatchdog); liveHeartbeatWatchdog = null; }
       if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
+      while (liveStreamCleanupFns.length) {
+        const fn = liveStreamCleanupFns.pop();
+        try { fn(); } catch (e) {}
+      }
     }
 
     function applySyncSettings(rawRoom, rawBaseUrl) {
@@ -5423,6 +5782,11 @@
       if (typeof incoming._seq === 'number' && incoming._seq < lastReceivedSeq) return;
       if (typeof incoming._seq === 'number') lastReceivedSeq = incoming._seq;
 
+      if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
+      if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
+      if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
+      if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
+
       state = mergeConfigIntoState(state, incoming, { fromRemote: true });
       state.activeBanner = incoming.activeBanner || null;
       state.activeTakeover = incoming.activeTakeover || null;
@@ -5588,20 +5952,26 @@
 
       connectSSE();
 
-      if (role === 'overlay' || role === 'keeper') {
-        const resyncNow = () => {
+      const resyncNow = () => {
+        if (role === 'overlay' || role === 'keeper') {
           fetchSnapshotFallback();
-          if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
-            liveReconnectAttempts = 0;
-            connectSSE();
-          }
-        };
-        window.addEventListener('online', resyncNow);
-        window.addEventListener('pageshow', resyncNow);
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') resyncNow();
-        });
-      }
+        }
+        if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+          liveReconnectAttempts = 0;
+          connectSSE();
+        }
+      };
+      const onVisibilityChange = () => {
+        if (document.visibilityState === 'visible') resyncNow();
+      };
+      window.addEventListener('online', resyncNow);
+      window.addEventListener('pageshow', resyncNow);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      liveStreamCleanupFns.push(
+        () => window.removeEventListener('online', resyncNow),
+        () => window.removeEventListener('pageshow', resyncNow),
+        () => document.removeEventListener('visibilitychange', onVisibilityChange)
+      );
     }
 
     async function initLiveReceiver() {
