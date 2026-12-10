@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11d</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11e</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -531,7 +531,7 @@
     .tsn-goal-player-num { color: #facc15; margin-right: 8px; }
     .tsn-goal-meta { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #94a3b8; margin-top: 5px; letter-spacing: 0.04em; white-space: nowrap; }
     .tsn-goal-watermark { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 96px; height: 96px; object-fit: contain; opacity: 0.14; pointer-events: none; z-index: 1; }
-    .takeover-goal-top { position: relative; z-index: 5; font-size: 96px; font-weight: 900; font-style: italic; line-height: 0.9; letter-spacing: 0.1em; color: #ffffff; text-transform: uppercase; text-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 38px rgba(250, 204, 21, 0.35); margin-bottom: -16px; }
+    .takeover-goal-top { position: relative; z-index: 5; font-size: 78px; font-weight: 900; font-style: italic; line-height: 0.95; letter-spacing: 0.06em; color: #ffffff; text-transform: uppercase; text-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 38px rgba(250, 204, 21, 0.35); margin-bottom: -12px; }
     .takeover-player-stage { position: relative; z-index: 2; width: 780px; height: 670px; display: flex; align-items: center; justify-content: center; margin-top: 0; margin-bottom: -115px; pointer-events: none; }
     .takeover-player-photo { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: center center; filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.9)); animation: tsnCutoutRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .takeover-player-text { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: 14px 48px 10px; background: radial-gradient(ellipse at 50% 55%, rgba(9, 13, 22, 0.86) 0%, rgba(9, 13, 22, 0.52) 60%, transparent 100%); border-radius: 24px; }
@@ -943,7 +943,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11d · 2026-12-10</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11e · 2026-12-10</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1041,7 +1041,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11d · UPDATED 2026-12-10</span>
+        <span class="version-stamp">V11e · UPDATED 2026-12-10</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1979,7 +1979,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11d)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11e)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -4066,7 +4066,7 @@
             : `<div class="tsn-player-fallback" style="background:linear-gradient(180deg, ${tmColor} 0%, #0f172a 100%);">#${escapeHTML(scorer.number)}</div>`;
           const smallCrest = logoSrc ? `<img src="${escapeHTML(logoSrc)}" alt="" />` : '';
           const watermarkCrest = logoSrc ? `<img class="tsn-goal-watermark" src="${escapeHTML(logoSrc)}" alt="" />` : '';
-          html = `<div class="tsn-goal-overlay"><div class="tsn-goal-bar"><div class="tsn-goal-sheen"></div><div class="tsn-goal-accent" style="background:${tmColor};"></div><div class="tsn-cutout-stage"><div class="tsn-cutout-glow" style="background:radial-gradient(circle at 50% 65%, ${tmColor}, transparent 72%);"></div>${cutoutHtml}</div><div class="tsn-goal-content"><div class="tsn-goal-kicker"><span class="tsn-goal-pill" style="background:${tmColor};">GOALLLL</span><span class="tsn-goal-team-badge">${smallCrest}<span>${escapeHTML(tm.fullName)}</span></span></div><div class="tsn-goal-player-row"><span class="tsn-goal-player-num">#${escapeHTML(scorer.number)}</span>${escapeHTML(scorer.name)}</div><div class="tsn-goal-meta">${escapeHTML(state.home.shortName)} ${state.home.score} &ndash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div>${watermarkCrest}<div class="tsn-goal-accent" style="background:${tmColor};"></div></div></div>`;
+          html = `<div class="tsn-goal-overlay"><div class="tsn-goal-bar"><div class="tsn-goal-sheen"></div><div class="tsn-goal-accent" style="background:${tmColor};"></div><div class="tsn-cutout-stage"><div class="tsn-cutout-glow" style="background:radial-gradient(circle at 50% 65%, ${tmColor}, transparent 72%);"></div>${cutoutHtml}</div><div class="tsn-goal-content"><div class="tsn-goal-kicker"><span class="tsn-goal-pill" style="background:${tmColor};">GOAL!</span><span class="tsn-goal-team-badge">${smallCrest}<span>${escapeHTML(tm.fullName)}</span></span></div><div class="tsn-goal-player-row"><span class="tsn-goal-player-num">#${escapeHTML(scorer.number)}</span>${escapeHTML(scorer.name)}</div><div class="tsn-goal-meta">${escapeHTML(state.home.shortName)} ${state.home.score} &ndash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div>${watermarkCrest}<div class="tsn-goal-accent" style="background:${tmColor};"></div></div></div>`;
         } else {
           const playerPhotoHtml = scorer ? (playerPhoto
             ? `<img class="goal-player-photo" src="${escapeHTML(playerPhoto)}" alt="" />`
@@ -4166,7 +4166,7 @@
           ? `<div class="takeover-player-stage"><img class="takeover-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(scorer.name)}" /></div>`
           : (homeSrc ? `<img class="takeover-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '');
         const crestInline = homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px;" />` : '';
-        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};"><div class="takeover-goal-top">GOALLLL</div>${photoHtml}<div class="takeover-player-text"><div class="takeover-kicker" style="margin-top:0;">${crestInline}${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div></div>`;
+        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};"><div class="takeover-goal-top">JR. GREYHOUNDS RED GOAL</div>${photoHtml}<div class="takeover-player-text"><div class="takeover-kicker" style="margin-top:0;">${crestInline}${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div></div>`;
       } else {
         const s = tk.slateData || (state.fullScreenSlates || []).find((x) => x.id === tk.id) || DEFAULT_FULLSCREEN_SLATES[0];
         const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
