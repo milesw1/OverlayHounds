@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio v11</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11a</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -510,15 +510,18 @@
     .goal-player-photo { width: 58px; height: 58px; object-fit: cover; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); margin-left: 14px; flex-shrink: 0; background: #1e293b; }
     .goal-player-name { font-size: 27px; }
     .goal-player-number { color: #facc15; }
-    .tsn-goal-overlay { position: relative; display: inline-flex; align-items: flex-end; min-width: 640px; height: 112px; margin-top: 58px; font-family: var(--font-tv); overflow: visible; }
-    .tsn-goal-bar { position: relative; display: flex; align-items: stretch; width: 100%; height: 112px; background: linear-gradient(100deg, #090e1a 0%, #141f35 55%, #0b111e 100%); border-radius: 8px; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(255, 255, 255, 0.2); overflow: hidden; }
-    .tsn-goal-bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.22) 50%, transparent 75%); transform: translateX(-100%); animation: sheenSweep 1.3s ease-out 0.15s forwards; pointer-events: none; z-index: 3; }
+    .tsn-goal-overlay { position: relative; display: inline-flex; align-items: flex-end; min-width: 640px; height: 112px; margin-top: 46px; font-family: var(--font-tv); overflow: visible; }
+    .tsn-goal-bar { position: relative; display: flex; align-items: stretch; width: 100%; height: 112px; background: linear-gradient(100deg, #090e1a 0%, #141f35 55%, #0b111e 100%); border-radius: 8px; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(255, 255, 255, 0.2); overflow: visible; }
+    .tsn-goal-sheen { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; pointer-events: none; z-index: 3; }
+    .tsn-goal-sheen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.22) 50%, transparent 75%); transform: translateX(-100%); animation: sheenSweep 1.3s ease-out 0.15s forwards; pointer-events: none; }
     .tsn-goal-accent { width: 8px; height: 100%; flex-shrink: 0; }
-    .tsn-cutout-stage { position: relative; width: 158px; height: 170px; margin-top: -58px; margin-left: 10px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; z-index: 4; pointer-events: none; }
+    .tsn-goal-accent:first-child { border-radius: 8px 0 0 8px; }
+    .tsn-goal-accent:last-child { border-radius: 0 8px 8px 0; }
+    .tsn-cutout-stage { position: relative; width: 158px; height: 158px; margin-top: -46px; margin-left: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; z-index: 4; pointer-events: none; }
     .tsn-cutout-glow { position: absolute; left: 8px; right: 8px; bottom: 0; height: 112px; border-radius: 8px 8px 0 0; opacity: 0.48; pointer-events: none; }
-    .tsn-player-cutout { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9)); animation: tsnCutoutRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 2; }
-    .tsn-player-fallback { position: relative; width: 108px; height: 92px; margin-bottom: 10px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; font-style: italic; color: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); z-index: 2; }
-    @keyframes tsnCutoutRise { from { opacity: 0; transform: translateY(22px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .tsn-player-cutout { position: relative; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: center center; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9)); animation: tsnCutoutRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 2; }
+    .tsn-player-fallback { position: relative; width: 108px; height: 92px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; font-style: italic; color: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); z-index: 2; }
+    @keyframes tsnCutoutRise { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .tsn-goal-content { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 10px 26px 10px 16px; position: relative; z-index: 2; }
     .tsn-goal-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
     .tsn-goal-pill { padding: 2px 14px; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.08em; color: #ffffff; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0% 100%); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); flex-shrink: 0; }
@@ -528,6 +531,8 @@
     .tsn-goal-player-num { color: #facc15; margin-right: 8px; }
     .tsn-goal-meta { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #94a3b8; margin-top: 5px; letter-spacing: 0.04em; white-space: nowrap; }
     .tsn-goal-watermark { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 96px; height: 96px; object-fit: contain; opacity: 0.14; pointer-events: none; z-index: 1; }
+    .takeover-player-stage { z-index: 2; width: 520px; height: 500px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .takeover-player-photo { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: center center; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85)); animation: tsnCutoutRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .player-photo-checker { background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 10px 10px; }
 
     .espn-info-strip { display: inline-flex; align-items: center; height: 64px; background: linear-gradient(180deg, #161d2b 0%, #0b0f18 100%); border-radius: 6px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16); font-family: var(--font-tv); }
@@ -917,7 +922,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11 · 2026-12-10</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11a · 2026-12-10</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1015,7 +1020,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11 · UPDATED 2026-12-10</span>
+        <span class="version-stamp">V11a · UPDATED 2026-12-10</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1385,9 +1390,13 @@
               <label class="btn btn-blue btn-xs" style="cursor:pointer;">Import CSV<input type="file" accept=".csv,text/csv" style="display:none;" onchange="importHomeRosterCsv(event)" /></label>
             </div>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);cursor:pointer;margin-bottom:7px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);cursor:pointer;margin-bottom:5px;">
             <input type="checkbox" id="chk-hounds-player-overlay" onchange="toggleHoundsPlayerOverlay(this.checked)" />
-            <span>TSN/ESPN Player Cutout Goal Overlay <span style="color:var(--text-dim);font-weight:600;">(Optional · Hounds Only)</span></span>
+            <span>TSN/ESPN Player Cutout Goal Banner <span style="color:var(--text-dim);font-weight:600;">(Optional · Hounds Only)</span></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);cursor:pointer;margin-bottom:7px;">
+            <input type="checkbox" id="chk-hounds-player-takeover" onchange="toggleHoundsPlayerTakeover(this.checked)" />
+            <span>Full-Screen Player Goal Takeover when photo exists <span style="color:var(--text-dim);font-weight:600;">(Optional · Hounds Only)</span></span>
           </label>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding:7px;background:var(--bg-card);border:1px solid var(--border);border-radius:7px;">
             <div id="new-player-photo-preview" class="logo-preview-box player-photo-checker" style="width:40px;height:40px;" title="Transparent PNG cutout preview"></div>
@@ -1929,7 +1938,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11a)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -1968,7 +1977,7 @@
       layoutLocked: false,
       snapEnabled: true,
       positions: JSON.parse(JSON.stringify(DEFAULT_POSITIONS)),
-      settings: { fadeMs: 300, goalBannerSec: 6, infoBannerSec: 6, houndsPlayerOverlay: true },
+      settings: { fadeMs: 300, goalBannerSec: 6, infoBannerSec: 6, houndsPlayerOverlay: true, houndsPlayerTakeover: true },
       ticker: {
         tag: 'HOCKEY LIVE',
         speedSec: 26,
@@ -2303,7 +2312,8 @@
           fadeMs: clampNum(override.settings?.fadeMs ?? base.settings?.fadeMs, 0, 2000, 300),
           goalBannerSec: clampNum(override.settings?.goalBannerSec ?? base.settings?.goalBannerSec, 2, 30, 6),
           infoBannerSec: clampNum(override.settings?.infoBannerSec ?? base.settings?.infoBannerSec, 2, 30, 6),
-          houndsPlayerOverlay: override.settings?.houndsPlayerOverlay !== undefined ? !!override.settings.houndsPlayerOverlay : (base.settings?.houndsPlayerOverlay !== undefined ? !!base.settings.houndsPlayerOverlay : true)
+          houndsPlayerOverlay: override.settings?.houndsPlayerOverlay !== undefined ? !!override.settings.houndsPlayerOverlay : (base.settings?.houndsPlayerOverlay !== undefined ? !!base.settings.houndsPlayerOverlay : true),
+          houndsPlayerTakeover: override.settings?.houndsPlayerTakeover !== undefined ? !!override.settings.houndsPlayerTakeover : (base.settings?.houndsPlayerTakeover !== undefined ? !!base.settings.houndsPlayerTakeover : true)
         },
         ticker: mergedTicker,
         sponsorLoop: mergedSponsor,
@@ -3245,7 +3255,7 @@
         if (pSrc) {
           photo.classList.add('player-photo-checker');
           const img = document.createElement('img');
-          img.src = pSrc; img.alt = ''; img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:bottom center;';
+          img.src = pSrc; img.alt = ''; img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center center;';
           photo.appendChild(img);
         } else photo.textContent = `#${player.number}`;
         const name = document.createElement('span');
@@ -3304,6 +3314,10 @@
         const cell = document.getElementById(`${prefix}-${side}-score`);
         if (cell) { cell.classList.add('flash'); setTimeout(() => cell.classList.remove('flash'), 650); }
       });
+      const hasScorerPhoto = side === 'home' && scorer && !!resolveAssetSrc(scorer.photo, scorer.photoKey);
+      if (hasScorerPhoto && state.settings?.houndsPlayerTakeover !== false) {
+        triggerTakeover({ id: 'goal-home-player-takeover', type: 'playerGoal', side: 'home', scorer: { ...scorer }, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+      }
       triggerBanner({ id: `goal-${side}`, type: 'goal', side, scorer: scorer ? { ...scorer } : null, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
     }
 
@@ -3997,7 +4011,7 @@
             : `<div class="tsn-player-fallback" style="background:linear-gradient(180deg, ${tmColor} 0%, #0f172a 100%);">#${escapeHTML(scorer.number)}</div>`;
           const smallCrest = logoSrc ? `<img src="${escapeHTML(logoSrc)}" alt="" />` : '';
           const watermarkCrest = logoSrc ? `<img class="tsn-goal-watermark" src="${escapeHTML(logoSrc)}" alt="" />` : '';
-          html = `<div class="tsn-goal-overlay"><div class="tsn-goal-bar"><div class="tsn-goal-accent" style="background:${tmColor};"></div><div class="tsn-cutout-stage"><div class="tsn-cutout-glow" style="background:radial-gradient(circle at 50% 65%, ${tmColor}, transparent 72%);"></div>${cutoutHtml}</div><div class="tsn-goal-content"><div class="tsn-goal-kicker"><span class="tsn-goal-pill" style="background:${tmColor};">GOAL!</span><span class="tsn-goal-team-badge">${smallCrest}<span>${escapeHTML(tm.fullName)}</span></span></div><div class="tsn-goal-player-row"><span class="tsn-goal-player-num">#${escapeHTML(scorer.number)}</span>${escapeHTML(scorer.name)}</div><div class="tsn-goal-meta">${escapeHTML(state.home.shortName)} ${state.home.score} &ndash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div>${watermarkCrest}<div class="tsn-goal-accent" style="background:${tmColor};"></div></div></div>`;
+          html = `<div class="tsn-goal-overlay"><div class="tsn-goal-bar"><div class="tsn-goal-sheen"></div><div class="tsn-goal-accent" style="background:${tmColor};"></div><div class="tsn-cutout-stage"><div class="tsn-cutout-glow" style="background:radial-gradient(circle at 50% 65%, ${tmColor}, transparent 72%);"></div>${cutoutHtml}</div><div class="tsn-goal-content"><div class="tsn-goal-kicker"><span class="tsn-goal-pill" style="background:${tmColor};">GOAL!</span><span class="tsn-goal-team-badge">${smallCrest}<span>${escapeHTML(tm.fullName)}</span></span></div><div class="tsn-goal-player-row"><span class="tsn-goal-player-num">#${escapeHTML(scorer.number)}</span>${escapeHTML(scorer.name)}</div><div class="tsn-goal-meta">${escapeHTML(state.home.shortName)} ${state.home.score} &ndash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div>${watermarkCrest}<div class="tsn-goal-accent" style="background:${tmColor};"></div></div></div>`;
         } else {
           const playerPhotoHtml = scorer ? (playerPhoto
             ? `<img class="goal-player-photo" src="${escapeHTML(playerPhoto)}" alt="" />`
@@ -4059,6 +4073,20 @@
         layer.innerHTML = mUrl
           ? (tk.isVideo ? `<video class="takeover-media" src="${escapeHTML(mUrl)}" autoplay loop muted playsinline></video>` : `<img class="takeover-media" src="${escapeHTML(mUrl)}" alt="" />`)
           : '';
+      } else if (tk.type === 'playerGoal' && tk.scorer) {
+        const scorer = tk.scorer;
+        const playerPhoto = resolveAssetSrc(scorer.photo, scorer.photoKey);
+        const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+        const color = sanitizeHexColor(state.home.color, '#c8102e');
+        const clockPart = state.showClock ? ` (${formatClock(state.clockRemainingSec)})` : '';
+        const sig = `pg|${tk._nonce || ''}|${scorer.id}|${playerPhoto}|${state.home.score}|${state.away.score}|${state.period}|${color}`;
+        if (sig === lastTakeoverSig) return;
+        lastTakeoverSig = sig; lastTakeoverType = 'playerGoal'; lastTakeoverId = tk.id;
+        const photoHtml = playerPhoto
+          ? `<div class="takeover-player-stage"><img class="takeover-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(scorer.name)}" /></div>`
+          : (homeSrc ? `<img class="takeover-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '');
+        const crestInline = homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px;" />` : '';
+        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};">${photoHtml}<div class="takeover-kicker">${crestInline}GOAL! &bull; ${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div>`;
       } else {
         const s = tk.slateData || (state.fullScreenSlates || []).find((x) => x.id === tk.id) || DEFAULT_FULLSCREEN_SLATES[0];
         const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
@@ -4222,6 +4250,8 @@
       document.getElementById('chk-sponsor-backing').checked = !!state.sponsorLoop.backing;
       const chkHounds = document.getElementById('chk-hounds-player-overlay');
       if (chkHounds) chkHounds.checked = state.settings.houndsPlayerOverlay !== false;
+      const chkTakeover = document.getElementById('chk-hounds-player-takeover');
+      if (chkTakeover) chkTakeover.checked = state.settings.houndsPlayerTakeover !== false;
 
       updateCleanViewUrls();
       renderTeamPresetsList();
@@ -4677,7 +4707,13 @@
     function toggleHoundsPlayerOverlay(enabled) {
       state.settings.houndsPlayerOverlay = !!enabled;
       saveState(); renderActiveBanner(); publishState();
-      showStudioToast(`Hounds Player Goal Overlay ${enabled ? 'enabled' : 'disabled'}`, 'success');
+      showStudioToast(`Hounds Player Goal Banner ${enabled ? 'enabled' : 'disabled'}`, 'success');
+    }
+
+    function toggleHoundsPlayerTakeover(enabled) {
+      state.settings.houndsPlayerTakeover = !!enabled;
+      saveState(); renderActiveTakeover(); publishState();
+      showStudioToast(`Full-Screen Player Goal Takeover ${enabled ? 'enabled' : 'disabled'}`, 'success');
     }
 
     function renderNewPlayerPhotoPreview() {
@@ -4688,7 +4724,7 @@
       if (src) {
         const img = document.createElement('img');
         img.src = src; img.alt = '';
-        img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:bottom center;';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center center;';
         box.appendChild(img);
       }
     }
@@ -4791,6 +4827,10 @@
     function previewHoundsPlayerGoal(index) {
       const player = state.home.players?.[index];
       if (!player) return;
+      const hasPhoto = !!resolveAssetSrc(player.photo, player.photoKey);
+      if (hasPhoto && state.settings?.houndsPlayerTakeover !== false) {
+        triggerTakeover({ id: 'goal-home-player-takeover', type: 'playerGoal', side: 'home', scorer: { ...player }, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+      }
       triggerBanner({ id: 'goal-home', type: 'goal', side: 'home', scorer: { ...player }, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
       showStudioToast(`Previewing goal overlay for #${player.number} ${player.name}`, 'success');
     }
@@ -4825,7 +4865,7 @@
         if (thumbSrc) {
           const img = document.createElement('img'); img.src = thumbSrc; img.alt = '';
           img.className = 'player-photo-checker';
-          img.style.cssText = 'width:34px;height:34px;object-fit:contain;object-position:bottom center;border-radius:6px;border:1px solid var(--border);flex-shrink:0;';
+          img.style.cssText = 'width:34px;height:34px;object-fit:contain;object-position:center center;border-radius:6px;border:1px solid var(--border);flex-shrink:0;';
           label.appendChild(img);
         }
         const text = document.createElement('span'); text.textContent = `#${player.number} ${player.name}`; label.appendChild(text);

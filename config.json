@@ -59,7 +59,8 @@
     "fadeMs": 300,
     "goalBannerSec": 6,
     "infoBannerSec": 6,
-    "houndsPlayerOverlay": true
+    "houndsPlayerOverlay": true,
+    "houndsPlayerTakeover": true
   },
   "ticker": {
     "tag": "HOCKEY LIVE",
