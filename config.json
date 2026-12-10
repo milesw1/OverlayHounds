@@ -8,7 +8,19 @@
     "fullName": "SOO JR. GREYHOUNDS RED",
     "color": "#c8102e",
     "logoPath": "./assets/home.png",
-    "players": []
+    "players": [],
+    "startingLineup": {
+      "forwards": [
+        "",
+        "",
+        ""
+      ],
+      "defense": [
+        "",
+        ""
+      ],
+      "goalie": ""
+    }
   },
   "away": {
     "shortName": "GUEST",
