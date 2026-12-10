@@ -101,8 +101,9 @@ function getSafePathInDir(baseDir, filename) {
   return resolved;
 }
 
-function getSafeAssetPath(filename) {
-  return getSafePathInDir(UPLOADED_ASSETS_DIR, filename);
+function getSafeAssetPath(filename, folder = "") {
+  const base = folder === "player" ? PLAYER_ASSETS_DIR : UPLOADED_ASSETS_DIR;
+  return getSafePathInDir(base, filename);
 }
 
 function writeJsonAtomic(filePath, dataObj) {
@@ -500,11 +501,12 @@ function detectVerifiedMedia(buf) {
   return null;
 }
 
-function scanAssetsDirectory(dirPath, sourceTag, deletable) {
+function scanAssetsDirectory(dirPath, sourceTag, deletable, subFolder = '') {
   const items = [];
   try {
     if (!fs.existsSync(dirPath)) return items;
     const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    const prefix = subFolder ? `${subFolder}/` : '';
     for (const entry of entries) {
       if (!entry.isFile()) continue;
       if (!ASSET_NAME_RE.test(entry.name)) continue;
@@ -515,9 +517,11 @@ function scanAssetsDirectory(dirPath, sourceTag, deletable) {
       const fullPath = getSafePathInDir(dirPath, entry.name);
       if (!fullPath) continue;
       const stat = fs.statSync(fullPath);
+      const relName = `${prefix}${entry.name}`;
       items.push({
-        name: entry.name,
-        url: `./assets/${entry.name}`,
+        name: relName,
+        url: `./assets/${relName}`,
+        folder: subFolder || '',
         kind: isVideo ? 'video' : 'image',
         mime: EXT_TO_MIME[ext] || 'application/octet-stream',
         size: stat.size,
@@ -546,7 +550,10 @@ function listAssetsOnDisk(forceRefresh = false) {
   if (!forceRefresh && cachedAssetsList && now - cachedAssetsAt < ASSETS_CACHE_TTL_MS) {
     return cachedAssetsList;
   }
-  const primary = scanAssetsDirectory(UPLOADED_ASSETS_DIR, USING_VOLUME ? 'volume' : 'local', true);
+  const primary = [
+    ...scanAssetsDirectory(UPLOADED_ASSETS_DIR, USING_VOLUME ? 'volume' : 'local', true),
+    ...scanAssetsDirectory(PLAYER_ASSETS_DIR, USING_VOLUME ? 'volume' : 'local', true, 'player'),
+  ];
   if (!USING_VOLUME) {
     primary.sort((a, b) => b.updatedAt - a.updatedAt);
     cachedAssetsList = primary;
@@ -554,7 +561,10 @@ function listAssetsOnDisk(forceRefresh = false) {
     return primary;
   }
   const seen = new Set(primary.map((a) => a.name));
-  const bundled = scanAssetsDirectory(BUNDLED_ASSETS_DIR, 'bundled', false).filter((a) => !seen.has(a.name));
+  const bundled = [
+    ...scanAssetsDirectory(BUNDLED_ASSETS_DIR, 'bundled', false),
+    ...scanAssetsDirectory(path.resolve(BUNDLED_ASSETS_DIR, 'player'), 'bundled', false, 'player'),
+  ].filter((a) => !seen.has(a.name));
   const merged = [...primary, ...bundled];
   merged.sort((a, b) => b.updatedAt - a.updatedAt);
   cachedAssetsList = merged;
@@ -642,7 +652,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v10',
+    version: 'v11',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     adminPinRequired: ADMIN_PIN_ENABLED,
@@ -898,11 +908,15 @@ app.post(
       .replace(/^-|-$/g, '')
       .slice(0, 48) || `asset-${Date.now()}`;
 
+    const folder = req.body?.folder === 'player' ? 'player' : '';
+    if (folder === 'player' && !fs.existsSync(PLAYER_ASSETS_DIR)) {
+      fs.mkdirSync(PLAYER_ASSETS_DIR, { recursive: true });
+    }
     let finalName = `${baseStem}${verified.ext}`;
-    let fullPath = getSafeAssetPath(finalName);
+    let fullPath = getSafeAssetPath(finalName, folder);
     if (fullPath && fs.existsSync(fullPath) && req.body?.overwrite !== true) {
       finalName = `${baseStem}-${Date.now().toString(36).slice(-4)}${verified.ext}`;
-      fullPath = getSafeAssetPath(finalName);
+      fullPath = getSafeAssetPath(finalName, folder);
     }
     if (!fullPath) {
       return res.status(400).json({ error: 'Invalid asset filename.' });
@@ -911,9 +925,11 @@ app.post(
     try {
       fs.writeFileSync(fullPath, buf);
       const stat = fs.statSync(fullPath);
+      const relName = folder ? `${folder}/${finalName}` : finalName;
       const asset = {
-        name: finalName,
-        url: `./assets/${finalName}`,
+        name: relName,
+        url: `./assets/${relName}`,
+        folder,
         kind: verified.kind,
         mime: verified.mime,
         size: stat.size,
@@ -933,11 +949,14 @@ app.post(
 app.delete('/api/assets/:filename', writeRateLimit, (req, res) => {
   const auth = authorizeWriteRequest(req);
   if (!auth.ok) return res.status(auth.status).json(auth.body);
-  const filename = String(req.params.filename || '').trim();
-  const fullPath = getSafeAssetPath(filename);
+  const rawName = String(req.params.filename || '').trim();
+  const folder = rawName.startsWith('player/') ? 'player' : '';
+  const filename = folder ? rawName.slice(7) : rawName;
+  const fullPath = getSafeAssetPath(filename, folder);
   if (!fullPath) return res.status(400).json({ error: 'Invalid filename' });
   if (!fs.existsSync(fullPath)) {
-    const bundledPath = USING_VOLUME ? getSafePathInDir(BUNDLED_ASSETS_DIR, filename) : null;
+    const bundledBase = folder === 'player' ? path.resolve(BUNDLED_ASSETS_DIR, 'player') : BUNDLED_ASSETS_DIR;
+    const bundledPath = USING_VOLUME ? getSafePathInDir(bundledBase, filename) : null;
     if (bundledPath && fs.existsSync(bundledPath)) {
       return res.status(400).json({ error: 'Built-in GitHub /assets/ files cannot be deleted here — remove them from your repository instead.' });
     }
@@ -1025,7 +1044,7 @@ app.get('*', (_req, res) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? 'persistent volume' : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v10 listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11 listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
 });
 
 let shuttingDown = false;

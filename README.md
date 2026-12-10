@@ -1,8 +1,11 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (v10)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (v11)
+
+## V11 Update
+1. **Optional TSN/ESPN Hounds Player Cutout Goal Overlay**: Upload transparent PNG cutouts for Hounds players in Setup (saved to `/assets/player/`), toggle the optional broadcast cutout overlay on/off (Home / Hounds only), and preview player goal graphics before puck drop.
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V10 · UPDATED 2026-11-25` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11 · UPDATED 2026-12-10` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.
