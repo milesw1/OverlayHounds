@@ -652,7 +652,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v11c',
+    version: 'v11d',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     adminPinRequired: ADMIN_PIN_ENABLED,
@@ -1044,7 +1044,7 @@ app.get('*', (_req, res) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? 'persistent volume' : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v11c listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11d listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
 });
 
 let shuttingDown = false;
