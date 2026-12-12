@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11e</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11e1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -465,7 +465,8 @@
     .bbar-team { display: flex; align-items: center; padding: 0 calc(11px * var(--bbar-scale)); gap: calc(8px * var(--bbar-scale)); position: relative; }
     .bbar-team-accent { width: calc(5px * var(--bbar-scale)); height: 100%; position: absolute; top: 0; bottom: 0; }
     .bbar-team.home .bbar-team-accent { left: 0; }
-    .bbar-team.away .bbar-team-accent { right: 0; }
+    .bbar-team.away { padding-left: calc(14px * var(--bbar-scale)); }
+    .bbar-team.away .bbar-team-accent { left: 0; }
     .bbar-logo { width: calc(36px * var(--bbar-scale)); height: calc(36px * var(--bbar-scale)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .bbar-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .bbar-name { font-size: calc(22px * var(--bbar-scale)); line-height: 1.0; font-weight: 900; letter-spacing: 0.03em; color: #ffffff; text-transform: uppercase; }
@@ -943,7 +944,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11e · 2026-12-10</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11e1 · 2026-12-12</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1041,7 +1042,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11e · UPDATED 2026-12-10</span>
+        <span class="version-stamp">V11e1 · UPDATED 2026-12-12</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1098,7 +1099,7 @@
                     <div class="bug-score" id="bug-home-score">0</div>
                   </div>
                   <div class="bug-team">
-                    <div class="bug-score" id="bug-away-score">0</div>
+                    <div class="bug-color-bar" id="bug-away-bar" style="background:#1d4ed8;"></div>
                     <div class="bug-info" style="padding-left:12px;padding-right:6px;text-align:right;">
                       <div class="bug-name" id="bug-away-name">GUEST</div>
                       <div class="bug-sub" style="justify-content:flex-end;">
@@ -1108,7 +1109,7 @@
                       </div>
                     </div>
                     <div class="bug-logo-wrap" id="bug-away-logo"></div>
-                    <div class="bug-color-bar" id="bug-away-bar" style="background:#1d4ed8;"></div>
+                    <div class="bug-score" id="bug-away-score">0</div>
                   </div>
                   <div class="bug-clock-box" id="bug-clock-box">
                     <div class="bug-period" id="bug-period">1ST</div>
@@ -1130,15 +1131,15 @@
                     </div>
                   </div>
                   <div class="bbar-score" id="bbar-home-score">0</div>
-                  <div class="bbar-score" id="bbar-away-score" style="border-left:1px solid #cbd5e1;">0</div>
                   <div class="bbar-team away">
+                    <div class="bbar-team-accent" id="bbar-away-bar" style="background:#1d4ed8;"></div>
                     <div style="text-align:right;">
                       <div class="bbar-name" id="bbar-away-name">GUEST</div>
                       <div class="bbar-sog" id="bbar-away-sog">SOG 0</div>
                     </div>
                     <div class="bbar-logo" id="bbar-away-logo"></div>
-                    <div class="bbar-team-accent" id="bbar-away-bar" style="background:#1d4ed8;"></div>
                   </div>
+                  <div class="bbar-score" id="bbar-away-score">0</div>
                   <div class="bbar-clock">
                     <span class="bbar-period" id="bbar-period">1ST</span>
                     <span class="bbar-time" id="bbar-time">15:00</span>
@@ -1979,7 +1980,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11e)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11e1)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
