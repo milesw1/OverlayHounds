@@ -2159,13 +2159,14 @@
     function openAdminPinModal(reasonMsg = '') {
       if (isOverlayMode || !adminPinRequired) return;
       const modal = document.getElementById('admin-pin-modal');
+      const alreadyOpen = !!(modal && modal.classList.contains('open'));
       const errEl = document.getElementById('admin-pin-error');
       const reasonEl = document.getElementById('admin-pin-reason');
       const inp = document.getElementById('admin-pin-input');
       if (reasonEl && reasonMsg) reasonEl.textContent = reasonMsg;
-      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+      if (!alreadyOpen && errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
       if (modal) modal.classList.add('open');
-      if (inp) {
+      if (inp && !alreadyOpen) {
         inp.value = '';
         setTimeout(() => inp.focus(), 60);
       }
@@ -2179,6 +2180,11 @@
     function handleAdminPinUnauthorized(reasonMsg = 'Session locked — enter your Broadcast PIN to continue.') {
       adminPinRequired = true;
       adminAuthToken = '';
+      if (state.clockRunning) {
+        stopClockInternal();
+        renderGameControls();
+        renderKeeperUI();
+      }
       setLiveStatusUI(false, 'PIN REQUIRED');
       updateSyncServerBadges();
       openAdminPinModal(reasonMsg);
@@ -2321,14 +2327,19 @@
 
       const mergedSponsor = { ...base.sponsorLoop, ...(override.sponsorLoop || {}) };
       if (Array.isArray(override.sponsorLoop?.items)) {
-        mergedSponsor.items = override.sponsorLoop.items;
+        mergedSponsor.items = override.sponsorLoop.items.slice(0, 50).filter((it) => it && typeof it === 'object').map((it, idx) => ({
+          id: sanitizeId(it.id, `sp-${idx}`),
+          name: String(it.name || 'Sponsor').trim().slice(0, 80),
+          logoPath: (typeof it.logoPath === 'string' && isSafeMediaUrl(it.logoPath)) ? it.logoPath.trim().slice(0, 500) : '',
+          mediaKey: typeof it.mediaKey === 'string' ? it.mediaKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : ''
+        }));
       } else if (fromRemote && override.sponsorLoop && !('items' in override.sponsorLoop)) {
         mergedSponsor.items = [];
       }
 
       const mergedTicker = { ...base.ticker, ...(override.ticker || {}) };
       if (Array.isArray(override.ticker?.messages)) {
-        mergedTicker.messages = override.ticker.messages;
+        mergedTicker.messages = override.ticker.messages.slice(0, 50).map((m) => String(m ?? '').trim().slice(0, 240)).filter(Boolean);
       }
 
       const nextPublicBase = ('publicOverlayBaseUrl' in override)
@@ -2376,10 +2387,27 @@
           ? override.fullScreenSlates.map((s) => ({ ...s, id: sanitizeId(s.id, 'tk'), bgColor: sanitizeHexColor(s.bgColor, mergedHome.color) }))
           : base.fullScreenSlates,
         youtubePads: Array.isArray(override.youtubePads)
-          ? override.youtubePads
+          ? override.youtubePads.slice(0, 40).filter((y) => y && typeof y === 'object' && /^[a-zA-Z0-9_-]{11}$/.test(String(y.videoId || ''))).map((y, idx) => ({
+              id: sanitizeId(y.id, `yt-${idx}`),
+              title: String(y.title || 'YouTube Video').trim().slice(0, 80),
+              videoId: String(y.videoId),
+              url: typeof y.url === 'string' ? y.url.trim().slice(0, 300) : '',
+              muted: !!y.muted,
+              loop: !!y.loop
+            }))
           : (fromRemote ? [] : base.youtubePads),
         customPads: Array.isArray(override.customPads)
-          ? override.customPads
+          ? override.customPads.slice(0, 60).filter((c) => c && typeof c === 'object').map((c, idx) => ({
+              id: sanitizeId(c.id, `custom-${idx}`),
+              kind: c.kind === 'takeover' ? 'takeover' : 'banner',
+              type: 'customMedia',
+              title: String(c.title || 'Custom Graphic').trim().slice(0, 80),
+              subtitle: String(c.subtitle || '').trim().slice(0, 120),
+              assetPath: (typeof c.assetPath === 'string' && isSafeMediaUrl(c.assetPath)) ? c.assetPath.trim().slice(0, 500) : '',
+              mediaKey: typeof c.mediaKey === 'string' ? c.mediaKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '',
+              isVideo: !!c.isVideo,
+              durationSec: clampNum(c.durationSec, 0, 120, 0)
+            }))
           : (fromRemote ? [] : base.customPads)
       };
     }
@@ -2542,7 +2570,8 @@
           fullName: state.home.fullName,
           color: state.home.color,
           logoPath: state.home.logoPath || './assets/home.png',
-          players: normalizeHomePlayers(state.home.players)
+          players: normalizeHomePlayers(state.home.players),
+          startingLineup: normalizeStartingLineup(state.home.startingLineup, state.home.players)
         },
         away: {
           shortName: state.away.shortName,
@@ -3443,6 +3472,16 @@
       state.period = '1ST';
       state.gameLog = [];
       state.periodStats = {};
+      if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
+      if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
+      if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
+      if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
+      state.activeBanner = null;
+      state.activeTakeover = null;
+      lastBannerSig = '';
+      lastTakeoverSig = '';
+      lastTakeoverType = '';
+      lastTakeoverId = '';
       stopClockInternal();
       state.clockRemainingSec = state.periodMinutes * 60;
       state.clockSyncedAt = Date.now();
@@ -3677,6 +3716,7 @@
       if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
       if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
       if (!state.activeBanner) return false;
+      lastBannerSig = '';
       const inner = document.getElementById('banner-inner');
       const node = document.getElementById('banner-node');
       if (inner) inner.classList.remove('visible');
@@ -3706,6 +3746,9 @@
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
       if (!state.activeTakeover) return false;
+      lastTakeoverSig = '';
+      lastTakeoverType = '';
+      lastTakeoverId = '';
       const layer = document.getElementById('takeover-layer');
       if (layer) layer.classList.remove('visible');
       clearTakeoverFadeTimeout = setTimeout(() => {
@@ -4005,6 +4048,22 @@
       }, Math.max(3, state.sponsorLoop.intervalSec || 8) * 1000);
     }
 
+    function attachLogoFallbacks(rootEl) {
+      if (!rootEl) return;
+      const homeFallback = mediaBlobCache.get('home_logo');
+      const safeHomeFallback = (homeFallback && isSafeMediaUrl(homeFallback)) ? homeFallback : '';
+      rootEl.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', () => {
+          if (safeHomeFallback && img.dataset.fallbackTried !== '1' && img.getAttribute('src')?.includes('home.png')) {
+            img.dataset.fallbackTried = '1';
+            img.src = safeHomeFallback;
+          } else {
+            img.style.display = 'none';
+          }
+        }, { once: false });
+      });
+    }
+
     function renderCustomAlert() {
       const node = document.getElementById('alert-node');
       const inner = document.getElementById('alert-inner');
@@ -4034,6 +4093,7 @@
             ${a.subtitle ? `<div class="goal-meta-line">${escapeHTML(a.subtitle)}</div>` : ''}
           </div>
         </div>`;
+      attachLogoFallbacks(inner);
       requestAnimationFrame(() => inner.classList.add('visible'));
     }
 
@@ -4059,7 +4119,7 @@
         const playerPhoto = scorer ? resolveAssetSrc(scorer.photo, scorer.photoKey) : '';
         const useTsnOverlay = (b.side === 'home' && !!scorer && state.settings?.houndsPlayerOverlay !== false);
         sig = `goal|${b._nonce || ''}|${b.side}|${useTsnOverlay ? 'tsn' : 'strip'}|${tm.fullName}|${tmColor}|${logoSrc}|${scorer?.id || ''}|${playerPhoto}|${state.home.score}|${state.away.score}|${state.period}`;
-        if (sig === lastBannerSig) return;
+        if (sig === lastBannerSig) { requestAnimationFrame(() => inner.classList.add('visible')); return; }
         if (useTsnOverlay) {
           const cutoutHtml = playerPhoto
             ? `<img class="tsn-player-cutout" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(scorer.name)}" />`
@@ -4081,20 +4141,21 @@
         const aUrl = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
         const hColor = sanitizeHexColor(state.home.color, '#c8102e');
         sig = `matchup|${hColor}|${hUrl}|${aUrl}|${state.home.fullName}|${state.home.score}|${state.away.fullName}|${state.away.score}`;
-        if (sig === lastBannerSig) return;
+        if (sig === lastBannerSig) { requestAnimationFrame(() => inner.classList.add('visible')); return; }
         html = `<div class="espn-info-strip"><div class="info-pill-tag" style="background:${hColor};">LIVE HOCKEY</div><div class="info-body">${hUrl ? `<img src="${escapeHTML(hUrl)}" alt="" />` : ''}<span>${escapeHTML(state.home.fullName)} (${state.home.score})</span><span style="color:#64748b;">VS</span><span>${escapeHTML(state.away.fullName)} (${state.away.score})</span>${aUrl ? `<img src="${escapeHTML(aUrl)}" alt="" />` : ''}</div></div>`;
       } else if (b.type === 'sog') {
         sig = `sog|${state.home.shortName}|${state.home.sog}|${state.away.shortName}|${state.away.sog}|${state.period}`;
-        if (sig === lastBannerSig) return;
+        if (sig === lastBannerSig) { requestAnimationFrame(() => inner.classList.add('visible')); return; }
         html = `<div class="espn-info-strip"><div class="info-pill-tag" style="background:#0284c7;">SHOTS ON GOAL</div><div class="info-body"><span>${escapeHTML(state.home.shortName)}: <strong style="color:#38bdf8;">${state.home.sog}</strong></span><span style="color:#475569;">|</span><span>${escapeHTML(state.away.shortName)}: <strong style="color:#38bdf8;">${state.away.sog}</strong></span><span style="color:#475569;">|</span><span style="font-size:22px;color:#94a3b8;">${escapeHTML(state.period)}</span></div></div>`;
       } else if (b.type === 'customMedia') {
         const mUrl = resolveAssetSrc(b.assetPath, b.mediaKey);
         sig = `custom|${b.id}|${mUrl}|${!!b.isVideo}`;
-        if (sig === lastBannerSig) return;
+        if (sig === lastBannerSig) { requestAnimationFrame(() => inner.classList.add('visible')); return; }
         if (mUrl) html = b.isVideo ? `<video class="custom-banner-media" src="${escapeHTML(mUrl)}" autoplay loop muted playsinline></video>` : `<img class="custom-banner-media" src="${escapeHTML(mUrl)}" alt="" />`;
       }
       lastBannerSig = sig;
       inner.innerHTML = html;
+      attachLogoFallbacks(inner);
       requestAnimationFrame(() => inner.classList.add('visible'));
     }
 
@@ -4114,7 +4175,7 @@
 
       if (tk.type === 'youtube' && tk.videoId && /^[a-zA-Z0-9_-]{11}$/.test(tk.videoId)) {
         const sig = `yt|${tk.videoId}|${!!tk.muted}|${!!tk.loop}`;
-        if (sig === lastTakeoverSig) return;
+        if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'youtube'; lastTakeoverId = tk.id;
         const muteParam = tk.muted ? '1' : '0';
         const loopParam = tk.loop ? `&loop=1&playlist=${tk.videoId}` : '';
@@ -4123,7 +4184,7 @@
       } else if (tk.type === 'customMedia') {
         const mUrl = resolveAssetSrc(tk.assetPath, tk.mediaKey);
         const sig = `cm|${tk.id}|${mUrl}|${!!tk.isVideo}`;
-        if (sig === lastTakeoverSig) return;
+        if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'customMedia'; lastTakeoverId = tk.id;
         layer.innerHTML = mUrl
           ? (tk.isVideo ? `<video class="takeover-media" src="${escapeHTML(mUrl)}" autoplay loop muted playsinline></video>` : `<img class="takeover-media" src="${escapeHTML(mUrl)}" alt="" />`)
@@ -4140,7 +4201,7 @@
           { pos: 'G', player: byId.get(lu.goalie) || null, isGoalie: true }
         ];
         const sig = `lineup|${color}|${homeSrc}|${state.home.fullName}|${state.away.fullName}|${cardData.map((c) => c.player ? `${c.player.id}:${c.player.photo}` : '').join(',')}`;
-        if (sig === lastTakeoverSig) return;
+        if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'startingLineup'; lastTakeoverId = tk.id;
         const renderCard = ({ pos, player, isGoalie }) => {
           const pPhoto = player ? resolveAssetSrc(player.photo, player.photoKey) : '';
@@ -4160,7 +4221,7 @@
         const color = sanitizeHexColor(state.home.color, '#c8102e');
         const clockPart = state.showClock ? ` (${formatClock(state.clockRemainingSec)})` : '';
         const sig = `pg|${tk._nonce || ''}|${scorer.id}|${playerPhoto}|${state.home.score}|${state.away.score}|${state.period}|${color}`;
-        if (sig === lastTakeoverSig) return;
+        if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'playerGoal'; lastTakeoverId = tk.id;
         const photoHtml = playerPhoto
           ? `<div class="takeover-player-stage"><img class="takeover-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(scorer.name)}" /></div>`
@@ -4183,7 +4244,7 @@
           if (kEl) kEl.textContent = kicker;
           if (hEl) hEl.textContent = headline;
           if (sEl) sEl.textContent = subline;
-          return;
+          { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         }
         lastTakeoverSig = `${structSig}|${kicker}|${headline}|${subline}`;
         lastTakeoverType = 'slate';
@@ -4192,6 +4253,7 @@
         const logoTag = (s.showCrest !== false && homeSrc) ? `<img class="takeover-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
         layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};">${logoTag}${kicker ? `<div class="takeover-kicker">${escapeHTML(kicker)}</div>` : ''}<div class="takeover-headline">${escapeHTML(headline)}</div>${subline ? `<div class="takeover-subline">${escapeHTML(subline)}</div>` : ''}</div>`;
       }
+      attachLogoFallbacks(layer);
       layer.classList.add('active');
       requestAnimationFrame(() => layer.classList.add('visible'));
     }
@@ -4704,6 +4766,7 @@
       if (field === 'color') val = sanitizeHexColor(val, side === 'home' ? '#c8102e' : '#1d4ed8');
       if (field === 'logoPath' && val && !isSafeMediaUrl(val)) return showStudioToast('Invalid logo path or URL.', 'error');
       state[side][field] = val;
+      if (field === 'logoPath') state[side].logoKey = '';
       renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveTakeover();
       if (field === 'logoPath' || field === 'color' || field === 'shortName') {
         renderTeamLogoInto(`prev-${side}-logo`, state[side], 38);
@@ -5182,7 +5245,7 @@
 
       if (target === 'home' || target === 'away') {
         state[target].logoPath = pathVal;
-        if (isLocal) state[target].logoKey = keyVal;
+        state[target].logoKey = isLocal ? keyVal : '';
         saveState(); renderAll(); publishState();
         showStudioToast(`Assigned ${asset.name} to ${target.toUpperCase()} logo`, 'success');
       } else if (target === 'player-new') {
@@ -5283,7 +5346,10 @@
         return showStudioToast('Static hosting cannot delete repo files — remove it in GitHub.', 'warn');
       }
       try {
-        const res = await fetch(`./api/assets/${encodeURIComponent(asset.name)}`, {
+        const delUrl = asset.name.startsWith('player/')
+          ? `./api/assets/player/${encodeURIComponent(asset.name.slice(7))}`
+          : `./api/assets/${encodeURIComponent(asset.name)}`;
+        const res = await fetch(delUrl, {
           method: 'DELETE',
           headers: buildApiHeaders()
         });
@@ -5841,6 +5907,7 @@
       ['set-fixed-room', 'modal-fixed-room'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = room; });
       ['set-public-base-url', 'modal-public-base-url'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = baseOrigin; });
 
+      lastReceivedSeq = 0;
       updateCleanViewUrls();
       initBroadcastChannel();
       teardownLiveStream();
@@ -6260,9 +6327,11 @@
               if (typeof msg.viewers === 'number') liveViewerCount = msg.viewers;
               if (typeof msg.keepers === 'number') liveKeeperCount = msg.keepers;
               if (role === 'overlay') {
+                lastReceivedSeq = 0;
                 if (msg.exists && msg.state) applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
                 showOverlayToast(`LIVE SYNCED: ${room}`);
               } else if (role === 'keeper') {
+                lastReceivedSeq = 0;
                 if (msg.exists && msg.state) applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
                 setLiveStatusUI(true, 'CONNECTED');
               } else {

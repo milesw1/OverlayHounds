@@ -43,16 +43,21 @@ const DATA_ROOT = path.resolve(STORAGE_ROOT, 'data');
 const ROOMS_DIR = path.resolve(DATA_ROOT, 'rooms');
 const PRESETS_FILE = path.resolve(DATA_ROOT, 'team-presets.json');
 const BUNDLED_ASSETS_DIR = path.resolve(__dirname, 'assets');
+const BUNDLED_PRESETS_FILE = path.resolve(__dirname, 'data', 'team-presets.json');
 const UPLOADED_ASSETS_DIR = USING_VOLUME ? path.resolve(STORAGE_ROOT, 'assets') : BUNDLED_ASSETS_DIR;
 const PLAYER_ASSETS_DIR = path.resolve(UPLOADED_ASSETS_DIR, 'player');
 const ASSETS_MANIFEST_FILE = path.resolve(UPLOADED_ASSETS_DIR, 'manifest.json');
 
+let storageWritable = true;
 try {
   fs.mkdirSync(ROOMS_DIR, { recursive: true });
   fs.mkdirSync(UPLOADED_ASSETS_DIR, { recursive: true });
   fs.mkdirSync(PLAYER_ASSETS_DIR, { recursive: true });
+  fs.accessSync(ROOMS_DIR, fs.constants.W_OK);
+  fs.accessSync(UPLOADED_ASSETS_DIR, fs.constants.W_OK);
 } catch (err) {
-  console.warn('Could not initialize storage directories:', err.message);
+  storageWritable = false;
+  console.warn('Could not initialize writable storage directories:', err.message);
 }
 
 /* =========================================================
@@ -185,6 +190,10 @@ function loadTeamPresetsFromDisk() {
       const parsed = JSON.parse(fs.readFileSync(PRESETS_FILE, 'utf8'));
       if (parsed && Array.isArray(parsed.teams)) return parsed.teams;
     }
+    if (BUNDLED_PRESETS_FILE !== PRESETS_FILE && fs.existsSync(BUNDLED_PRESETS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(BUNDLED_PRESETS_FILE, 'utf8'));
+      if (parsed && Array.isArray(parsed.teams)) return parsed.teams;
+    }
     const cfgPath = path.resolve(__dirname, 'config.json');
     if (fs.existsSync(cfgPath)) {
       const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
@@ -236,7 +245,34 @@ function evictIdleRoomsIfNeeded() {
       oldestKey = key;
     }
   }
-  if (oldestKey) rooms.delete(oldestKey);
+  if (oldestKey) {
+    if (diskSaveTimers.has(oldestKey)) {
+      clearTimeout(diskSaveTimers.get(oldestKey));
+      diskSaveTimers.delete(oldestKey);
+      const evicted = rooms.get(oldestKey);
+      if (evicted) flushRoomToDiskNow(oldestKey, evicted);
+    }
+    rooms.delete(oldestKey);
+  }
+}
+
+function peekRoom(roomId) {
+  const existing = rooms.get(roomId);
+  if (existing) return existing;
+  const saved = loadRoomFromDisk(roomId);
+  if (!saved) return null;
+  evictIdleRoomsIfNeeded();
+  const room = {
+    state: saved.state || null,
+    clock: saved.clock || null,
+    seq: saved.seq || 0,
+    updatedAt: saved.updatedAt || Date.now(),
+    pinHash: saved.pinHash || null,
+    pinSalt: saved.pinSalt || null,
+    clients: new Set(),
+  };
+  rooms.set(roomId, room);
+  return room;
 }
 
 function getOrCreateRoom(roomId) {
@@ -351,18 +387,38 @@ const ADMIN_PIN_RAW = String(process.env.ADMIN_PIN || '').trim();
 const ADMIN_PIN_ENABLED = ADMIN_PIN_RAW.length > 0;
 const ADMIN_PIN_SALT = ADMIN_PIN_ENABLED ? crypto.randomBytes(16).toString('hex') : '';
 const ADMIN_PIN_HASH = ADMIN_PIN_ENABLED ? hashPin(ADMIN_PIN_RAW, ADMIN_PIN_SALT) : '';
-const TOKEN_SIGNING_KEY = process.env.SESSION_SECRET
-  ? crypto.createHash('sha256').update(String(process.env.SESSION_SECRET)).digest()
-  : crypto.randomBytes(32);
+const BASE_SIGNING_SECRET = process.env.SESSION_SECRET
+  ? String(process.env.SESSION_SECRET)
+  : crypto.randomBytes(32).toString('hex');
+const TOKEN_SIGNING_KEY = crypto
+  .createHmac('sha256', BASE_SIGNING_SECRET)
+  .update(ADMIN_PIN_ENABLED ? `admin:${ADMIN_PIN_RAW}` : 'open')
+  .digest();
 const ADMIN_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const verifiedPinCache = new Set();
+
+function verifyPinWithCache(scope, suppliedPin, salt, expectedHash) {
+  if (typeof suppliedPin !== 'string' || !suppliedPin) return false;
+  const digest = crypto
+    .createHmac('sha256', TOKEN_SIGNING_KEY)
+    .update(`${scope}:${salt}:${expectedHash}:${suppliedPin}`)
+    .digest('hex');
+  if (verifiedPinCache.has(digest)) return true;
+  const candidate = Buffer.from(hashPin(suppliedPin, salt), 'hex');
+  const expected = Buffer.from(expectedHash, 'hex');
+  if (candidate.length !== expected.length) return false;
+  const ok = crypto.timingSafeEqual(candidate, expected);
+  if (ok) {
+    if (verifiedPinCache.size >= 256) verifiedPinCache.clear();
+    verifiedPinCache.add(digest);
+  }
+  return ok;
+}
 
 function verifyAdminPin(suppliedPin) {
   if (!ADMIN_PIN_ENABLED) return true;
   if (typeof suppliedPin !== 'string' || !suppliedPin) return false;
-  const candidate = Buffer.from(hashPin(suppliedPin.trim(), ADMIN_PIN_SALT), 'hex');
-  const expected = Buffer.from(ADMIN_PIN_HASH, 'hex');
-  if (candidate.length !== expected.length) return false;
-  return crypto.timingSafeEqual(candidate, expected);
+  return verifyPinWithCache('admin', suppliedPin.trim(), ADMIN_PIN_SALT, ADMIN_PIN_HASH);
 }
 
 function issueAdminToken() {
@@ -400,17 +456,22 @@ function isRequestAdminAuthenticated(req) {
   if (!ADMIN_PIN_ENABLED) return true;
   if (verifyAdminToken(req.get('Authorization') || '')) return true;
   const directPin = String(req.get('X-Admin-Pin') || '');
-  if (directPin && verifyAdminPin(directPin)) return true;
+  if (directPin) {
+    const ip = req.ip || 'unknown';
+    if (isAuthLocked(ip)) return false;
+    if (verifyAdminPin(directPin)) {
+      clearAuthFailures(ip);
+      return true;
+    }
+    recordAuthFailure(ip);
+  }
   return false;
 }
 
-function verifyRoomPin(room, suppliedPin) {
+function verifyRoomPin(room, suppliedPin, roomId = 'room') {
   if (!room.pinHash || !room.pinSalt) return true;
   if (typeof suppliedPin !== 'string' || !suppliedPin) return false;
-  const candidate = Buffer.from(hashPin(suppliedPin, room.pinSalt), 'hex');
-  const expected = Buffer.from(room.pinHash, 'hex');
-  if (candidate.length !== expected.length) return false;
-  return crypto.timingSafeEqual(candidate, expected);
+  return verifyPinWithCache(`room:${roomId}`, suppliedPin, room.pinSalt, room.pinHash);
 }
 
 /* =========================================================
@@ -434,16 +495,38 @@ function writeRateLimit(req, res, next) {
   next();
 }
 
-function authRateLimit(req, res, next) {
-  const ip = req.ip || 'unknown';
+const AUTH_FAIL_WINDOW_MS = 5 * 60 * 1000;
+const AUTH_FAIL_LIMIT = 10;
+
+function isAuthLocked(ip) {
+  const bucket = authRateBuckets.get(ip || 'unknown');
+  if (!bucket) return false;
+  if (Date.now() - bucket.start > AUTH_FAIL_WINDOW_MS) {
+    authRateBuckets.delete(ip || 'unknown');
+    return false;
+  }
+  return bucket.count >= AUTH_FAIL_LIMIT;
+}
+
+function recordAuthFailure(ip) {
+  const key = ip || 'unknown';
   const now = Date.now();
-  let bucket = authRateBuckets.get(ip);
-  if (!bucket || now - bucket.start > 5 * 60 * 1000) {
+  let bucket = authRateBuckets.get(key);
+  if (!bucket || now - bucket.start > AUTH_FAIL_WINDOW_MS) {
     bucket = { start: now, count: 0 };
-    authRateBuckets.set(ip, bucket);
+    authRateBuckets.set(key, bucket);
   }
   bucket.count += 1;
-  if (bucket.count > 10) {
+  return bucket.count >= AUTH_FAIL_LIMIT;
+}
+
+function clearAuthFailures(ip) {
+  authRateBuckets.delete(ip || 'unknown');
+}
+
+function authRateLimit(req, res, next) {
+  const ip = req.ip || 'unknown';
+  if (isAuthLocked(ip)) {
     return res.status(429).json({ error: 'Too many PIN attempts. Please wait a few minutes and try again.' });
   }
   next();
@@ -472,7 +555,10 @@ function validateRoomParam(req, res, next) {
 function detectVerifiedMedia(buf) {
   if (!buf || buf.length < 12) return null;
   // PNG
-  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) {
     return { mime: 'image/png', ext: '.png', kind: 'image' };
   }
   // JPEG
@@ -586,22 +672,46 @@ function syncAssetsManifestFile() {
 syncAssetsManifestFile();
 
 function authorizeWriteRequest(req, room = null) {
+  const ip = req.ip || 'unknown';
   if (ADMIN_PIN_ENABLED) {
-    if (!isRequestAdminAuthenticated(req)) {
-      return { ok: false, status: 401, body: { error: 'Broadcast Admin PIN required to make changes.', adminPinRequired: true } };
+    if (verifyAdminToken(req.get('Authorization') || '')) {
+      return { ok: true };
     }
-    return { ok: true };
+    const directPin = String(req.get('X-Admin-Pin') || '');
+    if (directPin) {
+      if (isAuthLocked(ip)) {
+        return { ok: false, status: 429, body: { error: 'Too many PIN attempts. Please wait a few minutes and try again.', adminPinRequired: true } };
+      }
+      if (verifyAdminPin(directPin)) {
+        clearAuthFailures(ip);
+        return { ok: true };
+      }
+      if (recordAuthFailure(ip)) {
+        return { ok: false, status: 429, body: { error: 'Too many PIN attempts. Please wait a few minutes and try again.', adminPinRequired: true } };
+      }
+    }
+    return { ok: false, status: 401, body: { error: 'Broadcast Admin PIN required to make changes.', adminPinRequired: true } };
   }
-  const targetRoom = room || (() => {
-    const roomHint = String(req.get('X-Room-Id') || '').trim().toLowerCase();
-    if (!roomHint || !ROOM_ID_RE.test(roomHint)) return null;
-    return rooms.get(roomHint) || null;
-  })();
-  if (targetRoom) {
-    const suppliedPin = String(req.get('X-Room-Pin') || '');
-    if (!verifyRoomPin(targetRoom, suppliedPin)) {
-      return { ok: false, status: 403, body: { error: 'Room Producer PIN required or incorrect', hasPin: true } };
+  const roomHint = String(req.get('X-Room-Id') || '').trim().toLowerCase();
+  const targetRoomId = req.roomId || (ROOM_ID_RE.test(roomHint) ? roomHint : '');
+  const targetRoom = room || (targetRoomId ? peekRoom(targetRoomId) : null);
+  if (targetRoom && targetRoom.pinHash && targetRoom.pinSalt) {
+    if (isAuthLocked(ip)) {
+      return { ok: false, status: 429, body: { error: 'Too many PIN attempts. Please wait a few minutes and try again.', hasPin: true } };
     }
+    const suppliedPin = String(req.get('X-Room-Pin') || '');
+    if (!verifyRoomPin(targetRoom, suppliedPin, targetRoomId)) {
+      const locked = suppliedPin ? recordAuthFailure(ip) : false;
+      return {
+        ok: false,
+        status: locked ? 429 : 403,
+        body: {
+          error: locked ? 'Too many PIN attempts. Please wait a few minutes and try again.' : 'Room Producer PIN required or incorrect',
+          hasPin: true,
+        },
+      };
+    }
+    if (suppliedPin) clearAuthFailures(ip);
   }
   return { ok: true };
 }
@@ -636,10 +746,16 @@ app.post(
     if (!ADMIN_PIN_ENABLED) {
       return res.json({ ok: true, adminPinRequired: false, token: '' });
     }
+    const ip = req.ip || 'unknown';
     const suppliedPin = typeof req.body?.pin === 'string' ? req.body.pin.trim() : '';
     if (!suppliedPin || !verifyAdminPin(suppliedPin)) {
-      return res.status(401).json({ error: 'Incorrect Broadcast PIN.', adminPinRequired: true });
+      const locked = recordAuthFailure(ip);
+      return res.status(locked ? 429 : 401).json({
+        error: locked ? 'Too many PIN attempts. Please wait a few minutes and try again.' : 'Incorrect Broadcast PIN.',
+        adminPinRequired: true,
+      });
     }
+    clearAuthFailures(ip);
     const token = issueAdminToken();
     return res.json({ ok: true, adminPinRequired: true, token, expiresInMs: ADMIN_TOKEN_TTL_MS });
   }
@@ -655,6 +771,7 @@ app.get('/api/health', (_req, res) => {
     version: 'v11e',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
+    storageWritable,
     adminPinRequired: ADMIN_PIN_ENABLED,
     rooms: rooms.size,
     clients: totalSseClients,
@@ -666,7 +783,21 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/rooms/:room/state', validateRoomParam, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const room = getOrCreateRoom(req.roomId);
+  const room = peekRoom(req.roomId);
+  if (!room) {
+    return res.json({
+      exists: false,
+      room: req.roomId,
+      state: null,
+      clock: null,
+      seq: 0,
+      viewers: 0,
+      studios: 0,
+      keepers: 0,
+      hasPin: false,
+      serverTime: Date.now(),
+    });
+  }
   const presence = countRoomPresence(room);
   res.json({
     exists: !!room.state,
@@ -693,6 +824,11 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
   const role = rawRole === 'studio' ? 'studio' : (rawRole === 'keeper' ? 'keeper' : 'overlay');
   const clientId = typeof req.query.clientId === 'string' ? req.query.clientId.slice(0, 64) : '';
 
+  req.setTimeout(0);
+  res.setTimeout(0);
+  if (req.socket && typeof req.socket.setNoDelay === 'function') {
+    req.socket.setNoDelay(true);
+  }
   res.status(200);
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -807,6 +943,7 @@ app.put(
       room.state.clockSyncedAt = now;
     }
     room.updatedAt = now;
+    scheduleRoomDiskSave(req.roomId, room);
 
     broadcastToRoom(room, 'clock', { ...room.clock, senderClientId: clientId, serverTime: now }, clientId);
     res.json({ ok: true, serverTime: now });
@@ -842,10 +979,18 @@ app.put(
         return res.status(401).json({ error: 'Broadcast Admin PIN required to modify room settings.', adminPinRequired: true });
       }
     } else {
-      const currentPin = String(req.get('X-Room-Pin') || req.body?.currentPin || '');
-      if (!verifyRoomPin(room, currentPin)) {
-        return res.status(403).json({ error: 'Current Producer PIN is incorrect' });
+      const ip = req.ip || 'unknown';
+      if (room.pinHash && room.pinSalt && isAuthLocked(ip)) {
+        return res.status(429).json({ error: 'Too many PIN attempts. Please wait a few minutes and try again.' });
       }
+      const currentPin = String(req.get('X-Room-Pin') || req.body?.currentPin || '');
+      if (!verifyRoomPin(room, currentPin, req.roomId)) {
+        const locked = currentPin ? recordAuthFailure(ip) : false;
+        return res.status(locked ? 429 : 403).json({
+          error: locked ? 'Too many PIN attempts. Please wait a few minutes and try again.' : 'Current Producer PIN is incorrect',
+        });
+      }
+      if (currentPin) clearAuthFailures(ip);
     }
     const newPin = typeof req.body?.newPin === 'string' ? req.body.newPin.trim() : '';
     if (newPin.length > 32) {
@@ -946,12 +1091,12 @@ app.post(
   }
 );
 
-app.delete('/api/assets/:filename', writeRateLimit, (req, res) => {
+function handleDeleteAsset(req, res, forcedFolder = '') {
   const auth = authorizeWriteRequest(req);
   if (!auth.ok) return res.status(auth.status).json(auth.body);
   const rawName = String(req.params.filename || '').trim();
-  const folder = rawName.startsWith('player/') ? 'player' : '';
-  const filename = folder ? rawName.slice(7) : rawName;
+  const folder = forcedFolder || (rawName.startsWith('player/') ? 'player' : '');
+  const filename = (!forcedFolder && folder) ? rawName.slice(7) : rawName;
   const fullPath = getSafeAssetPath(filename, folder);
   if (!fullPath) return res.status(400).json({ error: 'Invalid filename' });
   if (!fs.existsSync(fullPath)) {
@@ -962,15 +1107,19 @@ app.delete('/api/assets/:filename', writeRateLimit, (req, res) => {
     }
     return res.status(404).json({ error: 'Asset not found' });
   }
+  const relName = folder ? `${folder}/${filename}` : filename;
   try {
     fs.unlinkSync(fullPath);
     syncAssetsManifestFile();
-    broadcastToAllStudios('assets', { action: 'deleted', name: filename });
-    res.json({ ok: true, name: filename });
+    broadcastToAllStudios('assets', { action: 'deleted', name: relName });
+    res.json({ ok: true, name: relName });
   } catch {
     res.status(500).json({ error: 'Could not delete asset.' });
   }
-});
+}
+
+app.delete('/api/assets/player/:filename', writeRateLimit, (req, res) => handleDeleteAsset(req, res, 'player'));
+app.delete('/api/assets/:filename', writeRateLimit, (req, res) => handleDeleteAsset(req, res));
 
 /* =========================================================
    SAVED TEAMS & OPPONENT PRESETS FLAT-FILE API
@@ -1004,13 +1153,21 @@ const BLOCKED_PATHS = new Set([
   '/package.json',
   '/package-lock.json',
   '/metadata.json',
+  '/readme.md',
 ]);
 
 app.use((req, res, next) => {
-  const normalized = path.posix.normalize(req.path);
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(req.path);
+  } catch {
+    return res.status(400).send('Bad request');
+  }
+  const normalized = path.posix.normalize(decodedPath).toLowerCase();
   if (
     BLOCKED_PATHS.has(normalized) ||
-    normalized.startsWith('/node_modules') ||
+    normalized === '/node_modules' ||
+    normalized.startsWith('/node_modules/') ||
     normalized === '/data' ||
     normalized.startsWith('/data/') ||
     normalized.split('/').some((seg) => seg.startsWith('.'))
@@ -1037,15 +1194,41 @@ app.use(
   })
 );
 
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+
+app.get('/assets/*', (_req, res) => {
+  res.status(404).send('Not found');
+});
+
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.use((err, _req, res, _next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Request payload too large.' });
+  }
+  if (err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError)) {
+    return res.status(400).json({ error: 'Invalid JSON payload.' });
+  }
+  const status = err && typeof err.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+  res.status(status).json({ error: status >= 500 ? 'Internal server error.' : (err.message || 'Request error.') });
+});
+
 const server = app.listen(PORT, HOST, () => {
-  const storageMode = USING_VOLUME ? 'persistent volume' : 'local folder';
+  const storageMode = USING_VOLUME ? `persistent volume (${STORAGE_ROOT})` : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
   console.log(`Hockey Broadcast Studio v11e listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  if (!storageWritable) {
+    console.warn(`WARNING: Storage directory "${STORAGE_ROOT}" is not writable — room state and uploads will not persist to disk.`);
+  }
 });
+
+// Keep-alive timeouts longer than reverse proxies (Railway/Envoy) to prevent intermittent 502s
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
 
 let shuttingDown = false;
 function handleGracefulShutdown() {
@@ -1063,6 +1246,9 @@ function handleGracefulShutdown() {
     }
   }
   server.close(() => process.exit(0));
+  if (typeof server.closeIdleConnections === 'function') {
+    server.closeIdleConnections();
+  }
   setTimeout(() => process.exit(0), 1500).unref();
 }
 process.on('SIGTERM', handleGracefulShutdown);
