@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11f</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11g</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -700,12 +700,14 @@
       overscroll-behavior: contain;
     }
     .modal-card.modal-wide {
-      max-width: 780px;
+      max-width: 1120px;
+      width: 96vw;
+      height: min(88vh, 840px);
+      height: min(88dvh, 840px);
       display: flex;
       flex-direction: column;
-      max-height: 88vh;
-      max-height: 88dvh;
       overflow: hidden;
+      position: relative;
     }
 
     .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
@@ -715,20 +717,47 @@
     /* =========================================================
        /ASSETS/ MEDIA LIBRARY MODAL
        ========================================================= */
-    .assets-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; flex-shrink: 0; }
-    .assets-filter-group { display: flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
-    .assets-filter-btn { border: none; background: transparent; color: var(--text-dim); font-family: var(--font-ui); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    .assets-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
+    .assets-toolbar-row2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
+    .assets-filter-group { display: flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+    .assets-filter-btn { border: none; background: transparent; color: var(--text-dim); font-family: var(--font-ui); font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
     .assets-filter-btn.active { background: var(--accent-blue); color: #fff; }
-    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; flex: 1; min-height: 0; }
-    .asset-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.14s, transform 0.12s; }
-    .asset-card:hover { border-color: var(--accent-blue); }
-    .asset-thumb { height: 104px; background: repeating-conic-gradient(#121826 0% 25%, #0c1018 0% 50%) 50% / 14px 14px; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative; cursor: pointer; }
-    .asset-thumb img, .asset-thumb video { max-width: 100%; max-height: 88px; object-fit: contain; }
-    .asset-kind-tag { position: absolute; top: 6px; left: 6px; font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(9, 12, 18, 0.85); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); text-transform: uppercase; }
-    .asset-meta { padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
-    .asset-name { font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .assets-filter-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .assets-bg-btn { border: none; background: transparent; color: var(--text-dim); font-family: var(--font-ui); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 5px; cursor: pointer; }
+    .assets-bg-btn.active { background: #334155; color: #fff; }
+    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 4px 4px 2px; flex: 1; min-height: 0; align-content: start; }
+    .asset-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.14s, box-shadow 0.14s; }
+    .asset-card:hover { border-color: var(--accent-blue); box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+    .asset-thumb { height: 148px; display: flex; align-items: center; justify-content: center; padding: 12px; position: relative; cursor: pointer; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .assets-bg-checker .asset-thumb, .asset-inspector-stage.bg-checker { background: repeating-conic-gradient(#475569 0% 25%, #334155 0% 50%) 50% / 16px 16px; }
+    .assets-bg-light .asset-thumb, .asset-inspector-stage.bg-light { background: #f1f5f9; }
+    .assets-bg-dark .asset-thumb, .asset-inspector-stage.bg-dark { background: #090c12; }
+    .asset-thumb img, .asset-thumb video { max-width: 100%; max-height: 124px; width: auto; height: auto; object-fit: contain; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35)); }
+    .asset-thumb-fallback { font-size: 11px; font-weight: 700; color: #f87171; background: rgba(9, 12, 18, 0.85); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.35); text-align: center; }
+    .asset-kind-tag { position: absolute; top: 7px; left: 7px; font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(9, 12, 18, 0.88); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); text-transform: uppercase; pointer-events: none; }
+    .asset-kind-tag.is-player { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
+    .asset-kind-tag.is-video { color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+    .asset-usage-tag { position: absolute; top: 7px; right: 7px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.92); color: #052e16; text-transform: uppercase; pointer-events: none; }
+    .asset-usage-tag.is-unused { background: rgba(15, 23, 42, 0.82); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .asset-dims-tag { position: absolute; bottom: 7px; right: 7px; font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(9, 12, 18, 0.84); color: #e2e8f0; pointer-events: none; }
+    .asset-video-play { position: absolute; bottom: 7px; left: 7px; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(9, 12, 18, 0.86); color: #f8fafc; pointer-events: none; }
+    .asset-meta { padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .asset-name { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.3; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .asset-usage-line { font-size: 11px; color: #93c5fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .asset-usage-line.is-unused { color: var(--text-dim); }
     .asset-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
-    .asset-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+    .asset-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+    .assets-drop-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.9); border: 2px dashed var(--accent-blue); border-radius: 12px; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px; z-index: 25; font-size: 15px; font-weight: 800; color: #93c5fd; pointer-events: none; }
+    #assets-modal.drag-over .assets-drop-overlay { display: flex; }
+
+    .asset-inspector { display: none; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 14px; overflow-y: auto; }
+    .asset-inspector.open { display: grid; }
+    .asset-inspector-stage { border: 1px solid var(--border); border-radius: 10px; min-height: 280px; display: flex; align-items: center; justify-content: center; padding: 18px; position: relative; overflow: hidden; }
+    .asset-inspector-stage img, .asset-inspector-stage video { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }
+    .asset-inspector-details { display: flex; flex-direction: column; gap: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-y: auto; }
+    .asset-detail-kv { display: grid; grid-template-columns: 92px 1fr; gap: 5px 8px; font-size: 11px; }
+    .asset-detail-kv span:nth-child(odd) { color: var(--text-dim); font-weight: 700; }
+    .asset-detail-kv span:nth-child(even) { color: var(--text); font-family: var(--font-mono); word-break: break-all; }
 
     /* =========================================================
        SAVED TEAMS LIBRARY
@@ -886,7 +915,8 @@
       .alert-controls-row > input { flex: 1 1 100%; }
       .alert-color-select { flex: 1 1 110px; width: auto; }
       .team-preset-actions { width: 100%; justify-content: flex-end; }
-      .assets-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+      .assets-grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
+      .asset-inspector { grid-template-columns: 1fr; }
       .modal-card { padding: 14px; }
       #studio-toast {
         left: calc(12px + env(safe-area-inset-left, 0px));
@@ -913,7 +943,7 @@
     @media (max-height: 500px) {
       .topbar { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 6px; gap: 6px; }
       .top-actions .btn { padding: 5px 8px; min-height: 32px; }
-      .modal-card.modal-wide { overflow-y: auto; }
+      .modal-card.modal-wide { overflow-y: auto; height: 92dvh; }
       .assets-grid { overflow: visible; flex: none; }
     }
 
@@ -949,7 +979,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11f · 2026-12-13</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11g · 2026-12-14</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1047,7 +1077,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11f · UPDATED 2026-12-13</span>
+        <span class="version-stamp">V11g · UPDATED 2026-12-14</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1713,25 +1743,53 @@
 
   <!-- Popup /assets/ Media Library & Browser Modal -->
   <div class="modal-backdrop" id="assets-modal" onclick="if(event.target===this) closeAssetsModal()">
-    <div class="modal-card modal-wide">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <div>
-          <h3 id="assets-modal-title" style="font-size:15px;font-weight:800;">/assets/ Media Library</h3>
-          <div id="assets-modal-subtitle" style="font-size:11px;color:var(--text-dim);">Reuse uploaded logos, sponsors, and graphics across teams and Moblin overlays.</div>
-        </div>
-        <button class="btn" onclick="closeAssetsModal()">Close</button>
+    <div class="modal-card modal-wide" id="assets-modal-card">
+      <div class="assets-drop-overlay">
+        <div>Drop files to upload</div>
+        <div style="font-size:11px;color:var(--text-dim);font-weight:600;">PNG, JPEG, WebP, GIF, WebM, or MP4 (up to 8 MB)</div>
       </div>
-      <div class="assets-toolbar">
-        <div class="assets-filter-group">
-          <button class="assets-filter-btn active" data-asset-filter="all" onclick="setAssetsFilter('all')">All</button>
-          <button class="assets-filter-btn" data-asset-filter="image" onclick="setAssetsFilter('image')">Images</button>
-          <button class="assets-filter-btn" data-asset-filter="video" onclick="setAssetsFilter('video')">Videos</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-shrink:0;">
+        <div style="min-width:0;">
+          <h3 id="assets-modal-title" style="font-size:16px;font-weight:800;">Media Library (/assets/)</h3>
+          <div id="assets-modal-subtitle" style="font-size:11px;color:var(--text-dim);">Browse logos, player cutouts, sponsor graphics, and stinger videos.</div>
         </div>
-        <input type="text" id="assets-search-input" placeholder="Search filename..." style="flex:1;min-width:140px;" oninput="scheduleAssetsGridRender()" />
-        <label class="btn btn-green" style="cursor:pointer;">+ Upload to /assets/<input type="file" id="assets-modal-upload-input" accept="image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4" multiple style="display:none;" onchange="handleAssetsModalUpload(event)" /></label>
-        <button class="btn" onclick="refreshServerAssets(true)">Refresh</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-xs" id="assets-btn-back-grid" style="display:none;" onclick="closeAssetInspector()">&larr; Back to Grid</button>
+          <button class="btn" onclick="closeAssetsModal()">Close</button>
+        </div>
       </div>
-      <div class="assets-grid" id="assets-grid"></div>
+      <div id="assets-browser-controls">
+        <div class="assets-toolbar">
+          <div class="assets-filter-group" id="assets-filter-group">
+            <button class="assets-filter-btn active" data-asset-filter="all" onclick="setAssetsFilter('all')">All</button>
+            <button class="assets-filter-btn" data-asset-filter="general" onclick="setAssetsFilter('general')">Logos &amp; Graphics</button>
+            <button class="assets-filter-btn" data-asset-filter="player" onclick="setAssetsFilter('player')">Player Cutouts</button>
+            <button class="assets-filter-btn" data-asset-filter="video" onclick="setAssetsFilter('video')">Videos</button>
+            <button class="assets-filter-btn" data-asset-filter="unused" onclick="setAssetsFilter('unused')">Unused</button>
+          </div>
+          <div class="assets-filter-group" title="Thumbnail preview background">
+            <button class="assets-bg-btn active" data-asset-bg="checker" onclick="setAssetsPreviewBg('checker')">Checker</button>
+            <button class="assets-bg-btn" data-asset-bg="light" onclick="setAssetsPreviewBg('light')">Light</button>
+            <button class="assets-bg-btn" data-asset-bg="dark" onclick="setAssetsPreviewBg('dark')">Dark</button>
+          </div>
+        </div>
+        <div class="assets-toolbar-row2">
+          <input type="text" id="assets-search-input" placeholder="Search filename, player #/name, or usage (e.g. home, sponsor)..." style="flex:1;min-width:170px;" oninput="scheduleAssetsGridRender()" />
+          <select id="assets-sort-select" style="width:auto;" onchange="renderAssetsGrid()">
+            <option value="newest">Sort: Newest</option>
+            <option value="name">Sort: Name (A-Z)</option>
+            <option value="size">Sort: Size</option>
+          </select>
+          <select id="assets-upload-folder" style="width:auto;" title="Folder for uploaded files">
+            <option value="">Folder: /assets/</option>
+            <option value="player">Folder: /assets/player/</option>
+          </select>
+          <label class="btn btn-green" style="cursor:pointer;">+ Upload<input type="file" id="assets-modal-upload-input" accept="image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4" multiple style="display:none;" onchange="handleAssetsModalUpload(event)" /></label>
+          <button class="btn" onclick="refreshServerAssets(true)">Refresh</button>
+        </div>
+      </div>
+      <div class="assets-grid assets-bg-checker" id="assets-grid"></div>
+      <div class="asset-inspector" id="asset-inspector"></div>
     </div>
   </div>
 
@@ -2016,7 +2074,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11f)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11g)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -2806,6 +2864,7 @@
 
         if (e.key === 'Escape') {
           if (openModals.length) {
+            if (inspectedAssetKey) { closeAssetInspector(); return; }
             closeSyncModal();
             closeAssetsModal();
             closeMatchExportModal();
@@ -5410,8 +5469,19 @@
     }
 
     /* =========================================================
-       POPUP /ASSETS/ MEDIA LIBRARY & BROWSER
+       POPUP /ASSETS/ MEDIA LIBRARY & BROWSER (REWORKED V11g)
        ========================================================= */
+    const ASSETS_BG_STORAGE_KEY = 'hockey_assets_preview_bg_v1';
+    const assetMetaCache = new Map();
+    let assetsPreviewBg = (() => {
+      try {
+        const saved = localStorage.getItem(ASSETS_BG_STORAGE_KEY);
+        return (saved === 'light' || saved === 'dark' || saved === 'checker') ? saved : 'checker';
+      } catch (e) { return 'checker'; }
+    })();
+    let inspectedAssetKey = '';
+    let assetsDropBound = false;
+
     function formatFileBytes(bytes) {
       const n = Number(bytes) || 0;
       if (n < 1024) return `${n} B`;
@@ -5419,17 +5489,115 @@
       return `${(n / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    function formatDurationShort(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatAssetDims(info) {
+      if (!info || !info.width || !info.height) return '';
+      const base = `${info.width}×${info.height}`;
+      return info.duration ? `${base} • ${formatDurationShort(info.duration)}` : base;
+    }
+
+    function normalizeAssetRef(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      return raw.trim().replace(/^\.\//, '').replace(/^\/+/, '').split('?')[0];
+    }
+
+    function getAssetFolder(asset) {
+      if (!asset) return '';
+      if (asset.folder === 'player' || String(asset.name || '').startsWith('player/')) return 'player';
+      return '';
+    }
+
+    function getAssetExtLabel(asset) {
+      const m = /\.([a-z0-9]+)(?:\?|$)/i.exec(String(asset?.name || ''));
+      return m ? m[1].toUpperCase() : (asset?.kind === 'video' ? 'VIDEO' : 'IMG');
+    }
+
+    function computeAssetUsageMap() {
+      const map = new Map();
+      const add = (pathOrKey, badge, label) => {
+        const norm = normalizeAssetRef(pathOrKey);
+        if (!norm) return;
+        let list = map.get(norm);
+        if (!list) {
+          list = [];
+          map.set(norm, list);
+        }
+        if (!list.some((u) => u.label === label)) list.push({ badge, label });
+      };
+
+      add(state.home?.logoPath, 'HOME LOGO', `Home Logo (${state.home?.shortName || 'Home'})`);
+      if (state.home?.logoKey) add(state.home.logoKey, 'HOME LOGO', `Home Logo (${state.home?.shortName || 'Home'})`);
+      add(state.away?.logoPath, 'AWAY LOGO', `Away Logo (${state.away?.shortName || 'Away'})`);
+      if (state.away?.logoKey) add(state.away.logoKey, 'AWAY LOGO', `Away Logo (${state.away?.shortName || 'Away'})`);
+
+      (state.home?.players || []).forEach((p) => {
+        if (!p) return;
+        const lbl = `Player #${p.number} ${p.name}`;
+        const bdg = `#${p.number}`;
+        if (p.photo) add(p.photo, bdg, lbl);
+        if (p.photoKey) add(p.photoKey, bdg, lbl);
+      });
+
+      (state.sponsorLoop?.items || []).forEach((sp) => {
+        if (!sp) return;
+        const lbl = `Sponsor: ${sp.name || 'Item'}`;
+        if (sp.logoPath) add(sp.logoPath, 'SPONSOR', lbl);
+        if (sp.mediaKey) add(sp.mediaKey, 'SPONSOR', lbl);
+      });
+
+      (state.customPads || []).forEach((pad) => {
+        if (!pad) return;
+        const lbl = `Pad: ${pad.title || 'Custom'}`;
+        if (pad.assetPath) add(pad.assetPath, 'PAD', lbl);
+        if (pad.mediaKey) add(pad.mediaKey, 'PAD', lbl);
+      });
+
+      (teamPresets || []).forEach((tp) => {
+        if (!tp || !tp.logoPath) return;
+        add(tp.logoPath, 'PRESET', `Team Preset: ${tp.shortName || tp.fullName}`);
+      });
+
+      return map;
+    }
+
+    function getAssetUsages(asset, usageMap) {
+      const keys = [];
+      if (asset?.url && !asset.url.startsWith('data:')) keys.push(normalizeAssetRef(asset.url));
+      if (asset?.name && !asset.local) keys.push(normalizeAssetRef(`assets/${asset.name}`));
+      if (asset?.mediaKey) keys.push(normalizeAssetRef(asset.mediaKey));
+      const out = [];
+      const seen = new Set();
+      keys.forEach((k) => {
+        (usageMap.get(k) || []).forEach((u) => {
+          if (!seen.has(u.label)) {
+            seen.add(u.label);
+            out.push(u);
+          }
+        });
+      });
+      return out;
+    }
+
     function collectLocalBrowserAssets() {
       const locals = [];
       for (const [key, dataUrl] of mediaBlobCache.entries()) {
-        if (!key.startsWith('asset_local_') || !isSafeMediaUrl(dataUrl)) continue;
-        const name = key.slice('asset_local_'.length);
+        if (!isSafeMediaUrl(dataUrl)) continue;
+        if (!key.startsWith('asset_local_') && !key.startsWith('player_') && !key.startsWith('sponsor_') && !key.startsWith('custom_') && key !== 'home_logo' && key !== 'away_logo') continue;
+        const name = key.startsWith('asset_local_') ? key.slice('asset_local_'.length) : key;
         const isVideo = dataUrl.startsWith('data:video/');
         locals.push({
           name,
           url: dataUrl,
+          folder: key.startsWith('player_') ? 'player' : '',
           kind: isVideo ? 'video' : 'image',
           size: Math.round((dataUrl.length * 3) / 4),
+          updatedAt: 0,
           local: true,
           mediaKey: key
         });
@@ -5448,7 +5616,6 @@
           }
         } catch (e) {}
       } else {
-        // Static hosting (GitHub Pages): read ./assets/manifest.json + local IndexedDB uploads
         try {
           const res = await fetch(`./assets/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
@@ -5466,30 +5633,97 @@
       }
       serverAssets = loaded;
       const modal = document.getElementById('assets-modal');
-      if (modal && modal.classList.contains('open')) renderAssetsGrid();
+      if (modal && modal.classList.contains('open')) {
+        if (inspectedAssetKey) {
+          const found = serverAssets.find((a) => (a.mediaKey || a.name) === inspectedAssetKey);
+          if (found) renderAssetInspector(found);
+          else closeAssetInspector();
+        }
+        renderAssetsGrid();
+      }
       if (showToastOnDone) {
         showStudioToast(`Loaded ${serverAssets.length} file${serverAssets.length === 1 ? '' : 's'} from /assets/`, 'info');
       }
     }
 
-    function openAssetsModal(ctx) {
-      assetPickerContext = ctx || null;
-      assetFilterKind = (ctx && ctx.accept === 'image') ? 'image' : 'all';
-      const titleEl = document.getElementById('assets-modal-title');
-      const subEl = document.getElementById('assets-modal-subtitle');
-      const searchEl = document.getElementById('assets-search-input');
-      if (titleEl) titleEl.textContent = (ctx && ctx.title) ? ctx.title : '/assets/ Media Library';
-      if (subEl) {
-        subEl.textContent = !serverAvailable
-          ? 'Showing repo /assets/ manifest + local browser uploads (Static Mode).'
-          : (ctx
-            ? 'Click any file below to select it, or upload a new file directly into /assets/.'
-            : 'Assign saved files to Home, Away, Sponsors, or Custom Pads — or upload & manage /assets/.');
+    function applyAssetsPreviewBgClass() {
+      const grid = document.getElementById('assets-grid');
+      if (grid) {
+        grid.classList.remove('assets-bg-checker', 'assets-bg-light', 'assets-bg-dark');
+        grid.classList.add(`assets-bg-${assetsPreviewBg}`);
       }
+      const stage = document.getElementById('asset-inspector-stage');
+      if (stage) {
+        stage.classList.remove('bg-checker', 'bg-light', 'bg-dark');
+        stage.classList.add(`bg-${assetsPreviewBg}`);
+      }
+      document.querySelectorAll('.assets-bg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.assetBg === assetsPreviewBg);
+      });
+    }
+
+    function setAssetsPreviewBg(bg) {
+      assetsPreviewBg = (bg === 'light' || bg === 'dark') ? bg : 'checker';
+      try { localStorage.setItem(ASSETS_BG_STORAGE_KEY, assetsPreviewBg); } catch (e) {}
+      applyAssetsPreviewBgClass();
+    }
+
+    function setupAssetsDragAndDrop() {
+      if (assetsDropBound) return;
+      assetsDropBound = true;
+      const modal = document.getElementById('assets-modal');
+      const card = document.getElementById('assets-modal-card');
+      if (!modal || !card) return;
+      let dragDepth = 0;
+      card.addEventListener('dragenter', (e) => {
+        if (!modal.classList.contains('open')) return;
+        e.preventDefault();
+        dragDepth += 1;
+        modal.classList.add('drag-over');
+      });
+      card.addEventListener('dragover', (e) => {
+        if (!modal.classList.contains('open')) return;
+        e.preventDefault();
+      });
+      card.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) modal.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', (e) => {
+        if (!modal.classList.contains('open')) return;
+        e.preventDefault();
+        dragDepth = 0;
+        modal.classList.remove('drag-over');
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length) uploadAssetFilesBatch(files);
+      });
+    }
+
+    function openAssetsModal(ctx) {
+      setupAssetsDragAndDrop();
+      assetPickerContext = ctx || null;
+      inspectedAssetKey = '';
+      closeAssetInspector();
+      const target = ctx?.target || '';
+      if (target === 'player-new' || target === 'player-edit') assetFilterKind = 'player';
+      else if (ctx && ctx.accept === 'image') assetFilterKind = 'all';
+      else assetFilterKind = 'all';
+
+      const uploadFolderSel = document.getElementById('assets-upload-folder');
+      if (uploadFolderSel) {
+        uploadFolderSel.value = (target === 'player-new' || target === 'player-edit') ? 'player' : '';
+      }
+
+      const titleEl = document.getElementById('assets-modal-title');
+      const searchEl = document.getElementById('assets-search-input');
+      if (titleEl) titleEl.textContent = (ctx && ctx.title) ? ctx.title : 'Media Library (/assets/)';
       if (searchEl) searchEl.value = '';
       document.querySelectorAll('.assets-filter-btn').forEach((btn) => {
+        const isVideoBtn = btn.dataset.assetFilter === 'video';
+        btn.disabled = !!(ctx && ctx.accept === 'image' && isVideoBtn);
         btn.classList.toggle('active', btn.dataset.assetFilter === assetFilterKind);
       });
+      applyAssetsPreviewBgClass();
       document.getElementById('assets-modal').classList.add('open');
       renderAssetsGrid();
       refreshServerAssets(false);
@@ -5497,12 +5731,18 @@
 
     function closeAssetsModal() {
       assetPickerContext = null;
+      inspectedAssetKey = '';
+      closeAssetInspector();
       const m = document.getElementById('assets-modal');
-      if (m) m.classList.remove('open');
+      if (m) m.classList.remove('open', 'drag-over');
     }
 
     function setAssetsFilter(kind) {
       assetFilterKind = kind;
+      const uploadFolderSel = document.getElementById('assets-upload-folder');
+      if (uploadFolderSel && (kind === 'player' || kind === 'general')) {
+        uploadFolderSel.value = kind === 'player' ? 'player' : '';
+      }
       document.querySelectorAll('.assets-filter-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.assetFilter === kind);
       });
@@ -5514,7 +5754,317 @@
       assetsSearchTimer = setTimeout(() => {
         assetsSearchTimer = null;
         renderAssetsGrid();
-      }, 120);
+      }, 100);
+    }
+
+    function replaceAssetReferencesInState(oldAsset, newAsset) {
+      const oldNorms = new Set([
+        normalizeAssetRef(oldAsset.url),
+        normalizeAssetRef(`assets/${oldAsset.name}`)
+      ]);
+      const matchesOld = (val) => !!val && oldNorms.has(normalizeAssetRef(val));
+      let stateChanged = false;
+      let presetsChanged = false;
+
+      if (matchesOld(state.home?.logoPath)) { state.home.logoPath = newAsset.url; stateChanged = true; }
+      if (matchesOld(state.away?.logoPath)) { state.away.logoPath = newAsset.url; stateChanged = true; }
+      (state.home?.players || []).forEach((p) => {
+        if (p && matchesOld(p.photo)) { p.photo = newAsset.url; stateChanged = true; }
+      });
+      (state.sponsorLoop?.items || []).forEach((sp) => {
+        if (sp && matchesOld(sp.logoPath)) { sp.logoPath = newAsset.url; stateChanged = true; }
+      });
+      (state.customPads || []).forEach((pad) => {
+        if (pad && matchesOld(pad.assetPath)) { pad.assetPath = newAsset.url; stateChanged = true; }
+      });
+      (teamPresets || []).forEach((tp) => {
+        if (tp && matchesOld(tp.logoPath)) { tp.logoPath = newAsset.url; presetsChanged = true; }
+      });
+
+      if (stateChanged) {
+        saveState();
+        renderAll();
+        publishState();
+      }
+      if (presetsChanged) {
+        renderTeamPresetsList();
+        persistTeamPresetsToServer();
+      }
+    }
+
+    async function renameServerAsset(asset, newStem) {
+      if (!serverAvailable || !asset || asset.local || asset.deletable === false) {
+        return showStudioToast('Only uploaded server files can be renamed.', 'warn');
+      }
+      const cleaned = String(newStem || '').trim();
+      if (!cleaned) return showStudioToast('Enter a new filename.', 'error');
+      try {
+        const res = await fetch('./api/assets/rename', {
+          method: 'POST',
+          headers: buildApiHeaders(),
+          body: JSON.stringify({ oldName: asset.name, newName: cleaned })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401 && data.adminPinRequired) {
+          handleAdminPinUnauthorized('Enter Broadcast PIN to rename assets.');
+          return;
+        }
+        if (res.status === 403) {
+          showStudioToast('Room is PIN-locked — enter Producer PIN in Sync modal.', 'error');
+          return;
+        }
+        if (!res.ok || !data.asset) {
+          return showStudioToast(data.error || 'Could not rename asset.', 'error');
+        }
+        if (assetMetaCache.has(asset.url)) {
+          assetMetaCache.set(data.asset.url, assetMetaCache.get(asset.url));
+        }
+        replaceAssetReferencesInState(asset, data.asset);
+        await refreshServerAssets(false);
+        inspectedAssetKey = data.asset.name;
+        renderAssetInspector(data.asset);
+        renderAssetsGrid();
+        showStudioToast(`Renamed to ${data.asset.name}`, 'success');
+      } catch (e) {
+        showStudioToast('Network error renaming asset.', 'error');
+      }
+    }
+
+    function openAssetInspector(asset) {
+      if (!asset) return;
+      inspectedAssetKey = asset.mediaKey || asset.name;
+      renderAssetInspector(asset);
+    }
+
+    function closeAssetInspector() {
+      inspectedAssetKey = '';
+      const insp = document.getElementById('asset-inspector');
+      const grid = document.getElementById('assets-grid');
+      const controls = document.getElementById('assets-browser-controls');
+      const backBtn = document.getElementById('assets-btn-back-grid');
+      if (insp) { insp.classList.remove('open'); insp.textContent = ''; }
+      if (grid) grid.style.display = 'grid';
+      if (controls) controls.style.display = 'block';
+      if (backBtn) backBtn.style.display = 'none';
+    }
+
+    function renderAssetInspector(asset) {
+      const insp = document.getElementById('asset-inspector');
+      const grid = document.getElementById('assets-grid');
+      const controls = document.getElementById('assets-browser-controls');
+      const backBtn = document.getElementById('assets-btn-back-grid');
+      if (!insp || !grid) return;
+
+      grid.style.display = 'none';
+      if (controls) controls.style.display = 'none';
+      if (backBtn) backBtn.style.display = 'inline-flex';
+      insp.classList.add('open');
+      insp.textContent = '';
+
+      const usageMap = computeAssetUsageMap();
+      const usages = getAssetUsages(asset, usageMap);
+      const cachedMeta = assetMetaCache.get(asset.url);
+      const folder = getAssetFolder(asset);
+
+      const stage = document.createElement('div');
+      stage.id = 'asset-inspector-stage';
+      stage.className = `asset-inspector-stage bg-${assetsPreviewBg}`;
+
+      const bgBar = document.createElement('div');
+      bgBar.className = 'assets-filter-group';
+      bgBar.style.cssText = 'position:absolute;top:10px;right:10px;z-index:3;';
+      ['checker', 'light', 'dark'].forEach((bg) => {
+        const b = document.createElement('button');
+        b.className = `assets-bg-btn ${assetsPreviewBg === bg ? 'active' : ''}`;
+        b.dataset.assetBg = bg;
+        b.textContent = bg[0].toUpperCase() + bg.slice(1);
+        b.addEventListener('click', () => setAssetsPreviewBg(bg));
+        bgBar.appendChild(b);
+      });
+      stage.appendChild(bgBar);
+
+      if (asset.kind === 'video') {
+        const vid = document.createElement('video');
+        vid.src = asset.url;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        stage.appendChild(vid);
+      } else {
+        const img = document.createElement('img');
+        img.src = asset.url;
+        img.alt = asset.name;
+        img.addEventListener('error', () => {
+          img.style.display = 'none';
+          const err = document.createElement('div');
+          err.className = 'asset-thumb-fallback';
+          err.textContent = 'Preview could not load from server.';
+          stage.appendChild(err);
+        }, { once: true });
+        stage.appendChild(img);
+      }
+
+      const details = document.createElement('div');
+      details.className = 'asset-inspector-details';
+
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:14px;font-weight:800;word-break:break-word;';
+      title.textContent = asset.name;
+      details.appendChild(title);
+
+      const kv = document.createElement('div');
+      kv.className = 'asset-detail-kv';
+      const addKv = (k, v) => {
+        const ks = document.createElement('span'); ks.textContent = k;
+        const vs = document.createElement('span'); vs.textContent = v;
+        kv.append(ks, vs);
+        return vs;
+      };
+      addKv('Folder', folder === 'player' ? '/assets/player/' : '/assets/');
+      addKv('Format', `${getAssetExtLabel(asset)} (${asset.kind})`);
+      addKv('Size', formatFileBytes(asset.size));
+      const dimsValEl = addKv('Dimensions', formatAssetDims(cachedMeta) || 'Loading...');
+      const stageMedia = stage.querySelector('img, video');
+      if (stageMedia) {
+        if (asset.kind === 'video') {
+          stageMedia.addEventListener('loadedmetadata', () => {
+            if (stageMedia.videoWidth && stageMedia.videoHeight) {
+              const info = { width: stageMedia.videoWidth, height: stageMedia.videoHeight, duration: stageMedia.duration || 0 };
+              assetMetaCache.set(asset.url, info);
+              dimsValEl.textContent = formatAssetDims(info);
+            }
+          }, { once: true });
+        } else {
+          stageMedia.addEventListener('load', () => {
+            if (stageMedia.naturalWidth && stageMedia.naturalHeight) {
+              const info = { width: stageMedia.naturalWidth, height: stageMedia.naturalHeight };
+              assetMetaCache.set(asset.url, info);
+              dimsValEl.textContent = formatAssetDims(info);
+            }
+          }, { once: true });
+        }
+      }
+      addKv('Source', asset.local ? 'Local Browser' : (asset.source === 'bundled' ? 'Repo Bundled' : (USING_VOLUME_TEXT() || 'Server')));
+      if (!asset.local) addKv('Path', asset.url);
+      details.appendChild(kv);
+
+      if (!asset.local) {
+        const copyRow = document.createElement('div');
+        copyRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'btn btn-xs';
+        copyBtn.textContent = 'Copy Path';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(asset.url);
+            showStudioToast(`Copied ${asset.url}`, 'success');
+          } catch (e) {}
+        });
+        copyRow.appendChild(copyBtn);
+        details.appendChild(copyRow);
+      }
+
+      if (serverAvailable && !asset.local && asset.deletable !== false) {
+        const renameBox = document.createElement('div');
+        renameBox.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid var(--border);';
+        const lbl = document.createElement('label');
+        lbl.style.cssText = 'font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;';
+        lbl.textContent = 'Rename File (updates active references)';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:6px;';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        const baseFile = asset.name.startsWith('player/') ? asset.name.slice(7) : asset.name;
+        inp.value = baseFile.replace(/\.[^.]+$/, '');
+        inp.placeholder = 'new-file-name';
+        const renBtn = document.createElement('button');
+        renBtn.className = 'btn btn-blue btn-xs';
+        renBtn.textContent = 'Rename';
+        renBtn.addEventListener('click', () => renameServerAsset(asset, inp.value));
+        inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') renameServerAsset(asset, inp.value); });
+        row.append(inp, renBtn);
+        renameBox.append(lbl, row);
+        details.appendChild(renameBox);
+      }
+
+      const usedBox = document.createElement('div');
+      usedBox.style.cssText = 'padding-top:6px;border-top:1px solid var(--border);';
+      const usedLbl = document.createElement('div');
+      usedLbl.style.cssText = 'font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;';
+      usedLbl.textContent = `Where Used (${usages.length})`;
+      usedBox.appendChild(usedLbl);
+      if (!usages.length) {
+        const none = document.createElement('div');
+        none.style.cssText = 'font-size:11px;color:var(--text-dim);';
+        none.textContent = 'Not currently assigned to any team, player, sponsor, pad, or preset.';
+        usedBox.appendChild(none);
+      } else {
+        usages.forEach((u) => {
+          const item = document.createElement('div');
+          item.style.cssText = 'font-size:11px;color:#93c5fd;padding:2px 0;';
+          item.textContent = `• ${u.label}`;
+          usedBox.appendChild(item);
+        });
+      }
+      details.appendChild(usedBox);
+
+      const actBox = document.createElement('div');
+      actBox.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);margin-top:auto;';
+      if (assetPickerContext) {
+        const selBtn = document.createElement('button');
+        selBtn.className = 'btn btn-green';
+        selBtn.style.flex = '1';
+        selBtn.style.justifyContent = 'center';
+        selBtn.textContent = 'Use Selected File';
+        selBtn.addEventListener('click', () => assignAssetToTarget(asset, assetPickerContext));
+        actBox.appendChild(selBtn);
+      } else if (asset.kind === 'image') {
+        [
+          { label: 'Set Home', target: 'home' },
+          { label: 'Set Away', target: 'away' },
+          { label: '+ Sponsor', target: 'sponsor-add-direct' },
+          { label: '+ Pad', target: 'custom-add-direct' }
+        ].forEach((act) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-xs';
+          b.textContent = act.label;
+          b.addEventListener('click', () => assignAssetToTarget(asset, { target: act.target }));
+          actBox.appendChild(b);
+        });
+      } else {
+        const padBtn = document.createElement('button');
+        padBtn.className = 'btn btn-blue btn-xs';
+        padBtn.textContent = '+ Video Pad';
+        padBtn.addEventListener('click', () => assignAssetToTarget(asset, { target: 'custom-add-direct' }));
+        actBox.appendChild(padBtn);
+      }
+
+      if ((serverAvailable && asset.deletable !== false) || asset.local) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-red btn-xs';
+        delBtn.textContent = 'Delete File';
+        let armed = false;
+        let armTimer = null;
+        delBtn.addEventListener('click', () => {
+          if (!armed) {
+            armed = true;
+            delBtn.textContent = 'Confirm Delete?';
+            armTimer = setTimeout(() => { armed = false; delBtn.textContent = 'Delete File'; }, 3000);
+            return;
+          }
+          if (armTimer) clearTimeout(armTimer);
+          deleteServerAsset(asset);
+        });
+        actBox.appendChild(delBtn);
+      }
+      details.appendChild(actBox);
+      insp.append(stage, details);
+    }
+
+    function USING_VOLUME_TEXT() {
+      return persistentVolumeActive ? 'Persistent Volume' : 'Server Folder';
     }
 
     function assignAssetToTarget(asset, ctx) {
@@ -5619,6 +6169,7 @@
     async function deleteServerAsset(asset) {
       if (asset && asset.local && asset.mediaKey) {
         await deleteMediaAsset(asset.mediaKey);
+        if (inspectedAssetKey === asset.mediaKey) closeAssetInspector();
         await refreshServerAssets(false);
         showStudioToast(`Removed ${asset.name} from local library`, 'info');
         return;
@@ -5641,6 +6192,7 @@
         }
         if (!res.ok) return showStudioToast(data.error || 'Could not delete asset.', 'error');
         serverAssets = serverAssets.filter((a) => a.name !== asset.name);
+        if (inspectedAssetKey === asset.name) closeAssetInspector();
         renderAssetsGrid();
         showStudioToast(`Deleted ${asset.name} from /assets/`, 'info');
       } catch (e) {
@@ -5648,9 +6200,9 @@
       }
     }
 
-    function handleAssetsModalUpload(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+    function uploadAssetFilesBatch(files) {
+      if (!files || !files.length) return;
+      const folderChoice = document.getElementById('assets-upload-folder')?.value === 'player' ? 'player' : '';
       files.forEach((file) => {
         if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
           showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
@@ -5663,7 +6215,7 @@
             return;
           }
           if (serverAvailable) {
-            const uploaded = await uploadFileToAssetsApi(file.name, reader.result);
+            const uploaded = await uploadFileToAssetsApi(file.name, reader.result, folderChoice);
             if (uploaded) {
               showStudioToast(`Uploaded ${uploaded.name} to /assets/`, 'success');
               if (assetPickerContext && files.length === 1) {
@@ -5684,6 +6236,11 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function handleAssetsModalUpload(e) {
+      const files = Array.from(e.target.files || []);
+      uploadAssetFilesBatch(files);
       e.target.value = '';
     }
 
@@ -5692,11 +6249,46 @@
       if (!grid) return;
       grid.textContent = '';
 
+      const usageMap = computeAssetUsageMap();
       const query = (document.getElementById('assets-search-input')?.value || '').trim().toLowerCase();
-      const filtered = serverAssets.filter((a) => {
-        if (assetFilterKind !== 'all' && a.kind !== assetFilterKind) return false;
-        if (query && !a.name.toLowerCase().includes(query)) return false;
+      const sortMode = document.getElementById('assets-sort-select')?.value || 'newest';
+      const acceptImageOnly = !!(assetPickerContext && assetPickerContext.accept === 'image');
+
+      let playerCount = 0;
+      let unusedCount = 0;
+      const enriched = serverAssets.map((asset) => {
+        const folder = getAssetFolder(asset);
+        const usages = getAssetUsages(asset, usageMap);
+        if (folder === 'player') playerCount += 1;
+        if (!usages.length) unusedCount += 1;
+        return { asset, folder, usages };
+      });
+
+      const subEl = document.getElementById('assets-modal-subtitle');
+      if (subEl) {
+        const summary = `${serverAssets.length} file${serverAssets.length === 1 ? '' : 's'} • ${playerCount} player cutout${playerCount === 1 ? '' : 's'} • ${unusedCount} unused`;
+        subEl.textContent = assetPickerContext
+          ? `${summary} — click a thumbnail to select, or click Inspect to preview.`
+          : `${summary} — click any thumbnail to inspect, rename, or assign.`;
+      }
+
+      const filtered = enriched.filter(({ asset, folder, usages }) => {
+        if (acceptImageOnly && asset.kind !== 'image') return false;
+        if (assetFilterKind === 'general' && (folder === 'player' || asset.kind !== 'image')) return false;
+        else if (assetFilterKind === 'player' && folder !== 'player') return false;
+        else if (assetFilterKind === 'video' && asset.kind !== 'video') return false;
+        else if (assetFilterKind === 'unused' && usages.length > 0) return false;
+        if (query) {
+          const hay = `${asset.name} ${usages.map((u) => u.label).join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
         return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'name') return a.asset.name.localeCompare(b.asset.name);
+        if (sortMode === 'size') return (Number(b.asset.size) || 0) - (Number(a.asset.size) || 0);
+        return (Number(b.asset.updatedAt) || 0) - (Number(a.asset.updatedAt) || 0);
       });
 
       if (!filtered.length) {
@@ -5707,43 +6299,111 @@
         empty.style.color = 'var(--text-dim)';
         empty.style.fontSize = '13px';
         empty.textContent = serverAssets.length
-          ? 'No files match your filter.'
-          : 'No files in /assets/ yet. Click "+ Upload to /assets/" to add logos, sponsor art, or stinger videos.';
+          ? 'No files match this filter or search.'
+          : 'No files in /assets/ yet. Drag & drop files here or click "+ Upload" to add logos, cutouts, or videos.';
         grid.appendChild(empty);
         return;
       }
 
-      filtered.forEach((asset) => {
+      filtered.forEach(({ asset, folder, usages }) => {
         const card = document.createElement('div');
         card.className = 'asset-card';
 
         const thumb = document.createElement('div');
         thumb.className = 'asset-thumb';
+
+        const dimsTag = document.createElement('span');
+        dimsTag.className = 'asset-dims-tag';
+        const cachedMeta = assetMetaCache.get(asset.url);
+        const initialDims = formatAssetDims(cachedMeta);
+        dimsTag.textContent = initialDims;
+        dimsTag.style.display = initialDims ? 'block' : 'none';
+
+        const subEl = document.createElement('div');
+        subEl.className = 'asset-sub';
+        const refreshSubText = () => {
+          const m = assetMetaCache.get(asset.url);
+          const dims = formatAssetDims(m);
+          subEl.textContent = [dims, formatFileBytes(asset.size), getAssetExtLabel(asset)].filter(Boolean).join(' • ');
+        };
+        refreshSubText();
+
         if (asset.kind === 'video') {
           const vid = document.createElement('video');
-          vid.src = asset.url;
+          vid.src = asset.url.startsWith('data:') ? asset.url : `${asset.url}#t=0.1`;
           vid.muted = true;
+          vid.loop = true;
           vid.playsInline = true;
           vid.preload = 'metadata';
+          vid.addEventListener('loadedmetadata', () => {
+            if (vid.videoWidth && vid.videoHeight) {
+              const info = { width: vid.videoWidth, height: vid.videoHeight, duration: vid.duration || 0 };
+              assetMetaCache.set(asset.url, info);
+              dimsTag.textContent = formatAssetDims(info);
+              dimsTag.style.display = 'block';
+              refreshSubText();
+            }
+            try { if (vid.currentTime < 0.05) vid.currentTime = 0.1; } catch (e) {}
+          }, { once: true });
+          vid.addEventListener('error', () => {
+            vid.style.display = 'none';
+            const fb = document.createElement('div');
+            fb.className = 'asset-thumb-fallback';
+            fb.textContent = 'Video preview unavailable';
+            thumb.appendChild(fb);
+          }, { once: true });
+          thumb.addEventListener('mouseenter', () => { vid.play().catch(() => {}); });
+          thumb.addEventListener('mouseleave', () => { vid.pause(); });
           thumb.appendChild(vid);
+
+          const playBadge = document.createElement('span');
+          playBadge.className = 'asset-video-play';
+          playBadge.textContent = '▶ VIDEO';
+          thumb.appendChild(playBadge);
         } else {
           const img = document.createElement('img');
+          img.decoding = 'async';
           img.src = asset.url;
           img.alt = asset.name;
-          img.loading = 'lazy';
+          img.addEventListener('load', () => {
+            if (img.naturalWidth && img.naturalHeight) {
+              const info = { width: img.naturalWidth, height: img.naturalHeight };
+              assetMetaCache.set(asset.url, info);
+              dimsTag.textContent = formatAssetDims(info);
+              dimsTag.style.display = 'block';
+              refreshSubText();
+            }
+          }, { once: true });
+          img.addEventListener('error', () => {
+            img.style.display = 'none';
+            const fb = document.createElement('div');
+            fb.className = 'asset-thumb-fallback';
+            fb.textContent = 'Image failed to load';
+            thumb.appendChild(fb);
+          }, { once: true });
           thumb.appendChild(img);
         }
 
         const tag = document.createElement('span');
-        tag.className = 'asset-kind-tag';
+        tag.className = `asset-kind-tag${folder === 'player' ? ' is-player' : (asset.kind === 'video' ? ' is-video' : '')}`;
         tag.textContent = asset.local
           ? 'LOCAL'
-          : (asset.source === 'bundled' ? 'REPO' : (asset.kind === 'video' ? 'VIDEO' : 'IMG'));
+          : (folder === 'player' ? 'PLAYER' : (asset.source === 'bundled' ? 'REPO' : getAssetExtLabel(asset)));
         thumb.appendChild(tag);
 
+        const usageTag = document.createElement('span');
+        usageTag.className = `asset-usage-tag${usages.length ? '' : ' is-unused'}`;
+        usageTag.textContent = usages.length ? (usages.length > 1 ? `${usages[0].badge} +${usages.length - 1}` : usages[0].badge) : 'UNUSED';
+        usageTag.title = usages.length ? usages.map((u) => u.label).join('\n') : 'Not currently assigned';
+        thumb.appendChild(usageTag);
+        thumb.appendChild(dimsTag);
+
         if (assetPickerContext) {
-          thumb.title = 'Click to select this asset';
+          thumb.title = 'Click to select this file';
           thumb.addEventListener('click', () => assignAssetToTarget(asset, assetPickerContext));
+        } else {
+          thumb.title = 'Click to inspect full preview, usages, or rename';
+          thumb.addEventListener('click', () => openAssetInspector(asset));
         }
 
         const meta = document.createElement('div');
@@ -5751,12 +6411,14 @@
 
         const nameEl = document.createElement('div');
         nameEl.className = 'asset-name';
-        nameEl.textContent = asset.name;
+        const displayName = folder === 'player' && asset.name.startsWith('player/') ? asset.name.slice(7) : asset.name;
+        nameEl.textContent = displayName;
         nameEl.title = asset.local ? asset.name : asset.url;
 
-        const subEl = document.createElement('div');
-        subEl.className = 'asset-sub';
-        subEl.textContent = formatFileBytes(asset.size);
+        const usageLine = document.createElement('div');
+        usageLine.className = `asset-usage-line${usages.length ? '' : ' is-unused'}`;
+        usageLine.textContent = usages.length ? `Used: ${usages.map((u) => u.label).join(', ')}` : (folder === 'player' ? 'Player folder (/assets/player/)' : 'Unused');
+        usageLine.title = usageLine.textContent;
 
         const actions = document.createElement('div');
         actions.className = 'asset-actions';
@@ -5768,8 +6430,18 @@
           selBtn.style.justifyContent = 'center';
           selBtn.textContent = 'Select';
           selBtn.addEventListener('click', () => assignAssetToTarget(asset, assetPickerContext));
-          actions.appendChild(selBtn);
+          const inspBtn = document.createElement('button');
+          inspBtn.className = 'btn btn-xs';
+          inspBtn.textContent = 'Inspect';
+          inspBtn.addEventListener('click', () => openAssetInspector(asset));
+          actions.append(selBtn, inspBtn);
         } else {
+          const inspBtn = document.createElement('button');
+          inspBtn.className = 'btn btn-blue btn-xs';
+          inspBtn.textContent = 'Inspect';
+          inspBtn.addEventListener('click', () => openAssetInspector(asset));
+          actions.appendChild(inspBtn);
+
           if (asset.kind === 'image') {
             [
               { label: 'Home', target: 'home' },
@@ -5785,7 +6457,7 @@
             });
           } else {
             const padBtn = document.createElement('button');
-            padBtn.className = 'btn btn-blue btn-xs';
+            padBtn.className = 'btn btn-xs';
             padBtn.textContent = '+ Video Pad';
             padBtn.addEventListener('click', () => assignAssetToTarget(asset, { target: 'custom-add-direct' }));
             actions.appendChild(padBtn);
@@ -5812,6 +6484,7 @@
         }
 
         meta.appendChild(nameEl);
+        meta.appendChild(usageLine);
         meta.appendChild(subEl);
         meta.appendChild(actions);
         card.appendChild(thumb);

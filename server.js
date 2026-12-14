@@ -828,7 +828,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v11f',
+    version: 'v11g',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     storageWritable,
@@ -1178,6 +1178,83 @@ function handleDeleteAsset(req, res, forcedFolder = '') {
   }
 }
 
+app.post(
+  '/api/assets/rename',
+  writeRateLimit,
+  express.json({ limit: '16kb' }),
+  (req, res) => {
+    const auth = authorizeWriteRequest(req);
+    if (!auth.ok) return res.status(auth.status).json(auth.body);
+
+    const rawOld = String(req.body?.oldName || '').trim();
+    const rawNew = String(req.body?.newName || '').trim();
+    const oldFolder = rawOld.startsWith('player/') ? 'player' : '';
+    const oldFilename = oldFolder ? rawOld.slice(7) : rawOld;
+    const oldPath = getSafeAssetPath(oldFilename, oldFolder);
+    if (!oldPath) return res.status(400).json({ error: 'Invalid source filename.' });
+
+    if (!fs.existsSync(oldPath)) {
+      const bundledBase = oldFolder === 'player' ? path.resolve(BUNDLED_ASSETS_DIR, 'player') : BUNDLED_ASSETS_DIR;
+      const bundledPath = USING_VOLUME ? getSafePathInDir(bundledBase, oldFilename) : null;
+      if (bundledPath && fs.existsSync(bundledPath)) {
+        return res.status(400).json({ error: 'Built-in GitHub /assets/ files cannot be renamed here.' });
+      }
+      return res.status(404).json({ error: 'Asset not found.' });
+    }
+
+    const ext = path.extname(oldFilename).toLowerCase();
+    const newBaseStem = rawNew
+      .replace(/\.[^.]+$/, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 48);
+    if (!newBaseStem) {
+      return res.status(400).json({ error: 'Enter a valid new filename (letters, numbers, dashes).' });
+    }
+
+    const newFolder = req.body?.newFolder === 'player' ? 'player' : (req.body?.newFolder === '' ? '' : oldFolder);
+    if (newFolder === 'player' && !fs.existsSync(PLAYER_ASSETS_DIR)) {
+      fs.mkdirSync(PLAYER_ASSETS_DIR, { recursive: true });
+    }
+    const newFilename = `${newBaseStem}${ext}`;
+    const newPath = getSafeAssetPath(newFilename, newFolder);
+    if (!newPath) return res.status(400).json({ error: 'Invalid target filename.' });
+
+    const oldRelName = oldFolder ? `${oldFolder}/${oldFilename}` : oldFilename;
+    const newRelName = newFolder ? `${newFolder}/${newFilename}` : newFilename;
+    if (oldRelName === newRelName) {
+      return res.status(400).json({ error: 'New filename is the same as the current name.' });
+    }
+    if (fs.existsSync(newPath)) {
+      return res.status(409).json({ error: `"${newRelName}" already exists.` });
+    }
+
+    try {
+      fs.renameSync(oldPath, newPath);
+      const stat = fs.statSync(newPath);
+      const isVideo = ALLOWED_VIDEO_EXTS.has(ext);
+      const asset = {
+        name: newRelName,
+        url: `./assets/${newRelName}`,
+        folder: newFolder,
+        kind: isVideo ? 'video' : 'image',
+        mime: EXT_TO_MIME[ext] || 'application/octet-stream',
+        size: stat.size,
+        updatedAt: Math.round(stat.mtimeMs),
+        source: USING_VOLUME ? 'volume' : 'local',
+        deletable: true,
+      };
+      syncAssetsManifestFile();
+      broadcastToAllStudios('assets', { action: 'renamed', oldName: oldRelName, asset });
+      res.json({ ok: true, oldName: oldRelName, asset });
+    } catch {
+      res.status(500).json({ error: 'Could not rename asset.' });
+    }
+  }
+);
+
 app.delete('/api/assets/player/:filename', writeRateLimit, (req, res) => handleDeleteAsset(req, res, 'player'));
 app.delete('/api/assets/:filename', writeRateLimit, (req, res) => handleDeleteAsset(req, res));
 
@@ -1332,7 +1409,7 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? `persistent volume (${STORAGE_ROOT})` : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v11f listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11g listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
   if (!storageWritable) {
     console.warn(`WARNING: Storage directory "${STORAGE_ROOT}" is not writable — room state and uploads will not persist to disk.`);
   }
