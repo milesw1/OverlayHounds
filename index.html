@@ -430,6 +430,9 @@
     .bug-info { display: flex; flex-direction: column; justify-content: center; padding-right: 12px; min-width: 82px; }
     .bug-name { font-size: 24px; font-weight: 900; line-height: 0.95; letter-spacing: 0.03em; color: #ffffff; text-transform: uppercase; }
     .bug-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #94a3b8; }
+    .bug-team.no-sog .bug-name { font-size: 29px; line-height: 1; }
+    .bug-team.no-sog .bug-sub { display: none; }
+    .bug-team.no-logo .bug-info { padding-left: 10px; }
     .bug-badge { padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; }
     .badge-pp { background: #f59e0b; color: #090d16; }
     .badge-en { background: #ef4444; color: #fff; }
@@ -438,7 +441,7 @@
     .bug-clock-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); min-width: 86px; }
     .bug-period { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; color: #38bdf8; line-height: 1; text-transform: uppercase; }
     .bug-clock-box.no-clock .bug-period { font-size: 24px; color: #ffffff; }
-    .bug-time { font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: #ffffff; line-height: 1.05; margin-top: 2px; }
+    .bug-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 800; color: #ffffff; line-height: 1.05; margin-top: 2px; }
 
     /* =========================================================
        MODE B: FULL-WIDTH BOTTOM BROADCAST BAR & TICKER
@@ -471,21 +474,23 @@
     .bbar-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .bbar-name { font-size: calc(22px * var(--bbar-scale)); line-height: 1.0; font-weight: 900; letter-spacing: 0.03em; color: #ffffff; text-transform: uppercase; }
     .bbar-sog { font-family: var(--font-mono); font-size: calc(10px * var(--bbar-scale)); line-height: 1.15; margin-top: 2px; font-weight: 700; color: #94a3b8; }
+    .bbar-team.no-sog .bbar-name { font-size: calc(30px * var(--bbar-scale)); line-height: 1.0; }
+    .bbar-team.no-sog .bbar-sog { display: none; }
     .bbar-score { width: calc(44px * var(--bbar-scale)); height: 100%; background: #f8fafc; color: #090d16; display: flex; align-items: center; justify-content: center; font-size: calc(32px * var(--bbar-scale)); font-weight: 900; transition: background-color 0.25s; }
     .bbar-score.flash { background: #fef08a; }
     .bbar-clock { display: flex; align-items: center; gap: calc(9px * var(--bbar-scale)); padding: 0 calc(15px * var(--bbar-scale)); background: #172033; border-left: 1px solid rgba(255,255,255,0.12); }
     .bbar-period { font-size: calc(17px * var(--bbar-scale)); font-weight: 900; color: #38bdf8; letter-spacing: 0.06em; }
-    .bbar-time { font-family: var(--font-mono); font-size: calc(22px * var(--bbar-scale)); font-weight: 800; color: #ffffff; }
+    .bbar-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: calc(22px * var(--bbar-scale)); font-weight: 800; color: #ffffff; }
     .bbar-ticker-label { display: flex; align-items: center; padding: 0 calc(24px * var(--bbar-scale)) 0 calc(18px * var(--bbar-scale)); font-size: calc(18px * var(--bbar-scale)); font-weight: 900; letter-spacing: 0.07em; color: #ffffff; text-transform: uppercase; flex-shrink: 0; clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%); }
-    .bbar-marquee-viewport { flex: 1; overflow: hidden; display: flex; align-items: center; position: relative; padding: 0 calc(14px * var(--bbar-scale)); }
-    .bbar-marquee-track { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font-ui); font-size: calc(18px * var(--bbar-scale)); font-weight: 800; letter-spacing: 0.02em; color: #f1f5f9; animation: tickerScroll var(--ticker-dur, 24s) linear infinite; }
+    .bbar-marquee-viewport { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; position: relative; padding: 0; contain: layout paint; }
+    .bbar-marquee-track { display: inline-flex; align-items: center; width: max-content; flex-shrink: 0; white-space: nowrap; font-family: var(--font-ui); font-size: calc(18px * var(--bbar-scale)); font-weight: 800; letter-spacing: 0.02em; color: #f1f5f9; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translate3d(0, 0, 0); animation: tickerScroll var(--ticker-dur, 24s) linear infinite; }
     .bbar-marquee-track span.sep { color: #ef4444; margin: 0 calc(20px * var(--bbar-scale)); font-weight: 900; }
-    @keyframes tickerScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    @keyframes tickerScroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(var(--ticker-shift, -50%), 0, 0); } }
 
     /* =========================================================
        SPONSOR LOOP, BANNERS, CUSTOM UPPER-RIGHT ALERT & TAKEOVERS
        ========================================================= */
-    .sponsor-bug { width: 248px; height: 92px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 12px; position: relative; transition: opacity 0.35s ease; }
+    .sponsor-bug { width: 248px; height: 92px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 12px; position: relative; border: 1px solid transparent; transition: opacity 0.35s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
     .sponsor-bug.with-backing { background: rgba(11, 15, 24, 0.86); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
     .sponsor-tag { font-family: var(--font-ui); font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
     .sponsor-media { max-width: 216px; max-height: 58px; object-fit: contain; }
@@ -1085,7 +1090,7 @@
               <div class="draggable-graphic" id="scorebug-node" data-target="scorebug">
                 <div class="drag-outline"></div>
                 <div class="tv-scorebug" id="scorebug-inner">
-                  <div class="bug-team">
+                  <div class="bug-team" id="bug-home-team">
                     <div class="bug-color-bar" id="bug-home-bar" style="background:#c8102e;"></div>
                     <div class="bug-logo-wrap" id="bug-home-logo"></div>
                     <div class="bug-info">
@@ -1098,7 +1103,7 @@
                     </div>
                     <div class="bug-score" id="bug-home-score">0</div>
                   </div>
-                  <div class="bug-team">
+                  <div class="bug-team" id="bug-away-team">
                     <div class="bug-color-bar" id="bug-away-bar" style="background:#1d4ed8;"></div>
                     <div class="bug-info" style="padding-left:12px;padding-right:6px;text-align:right;">
                       <div class="bug-name" id="bug-away-name">GUEST</div>
@@ -1122,7 +1127,7 @@
               <!-- 1B. Full-Width Bottom Broadcast Bar & Ticker -->
               <div id="bottom-bar-layer">
                 <div class="bbar-score-cluster" id="bbar-score-cluster">
-                  <div class="bbar-team home">
+                  <div class="bbar-team home" id="bbar-home-team">
                     <div class="bbar-team-accent" id="bbar-home-bar" style="background:#c8102e;"></div>
                     <div class="bbar-logo" id="bbar-home-logo"></div>
                     <div>
@@ -1131,7 +1136,7 @@
                     </div>
                   </div>
                   <div class="bbar-score" id="bbar-home-score">0</div>
-                  <div class="bbar-team away">
+                  <div class="bbar-team away" id="bbar-away-team">
                     <div class="bbar-team-accent" id="bbar-away-bar" style="background:#1d4ed8;"></div>
                     <div style="text-align:right;">
                       <div class="bbar-name" id="bbar-away-name">GUEST</div>
@@ -1513,6 +1518,26 @@
             <option value="hidden">Hidden (Banners &amp; Takeovers Only)</option>
           </select>
         </div>
+        <div class="list-item-row" style="margin-bottom:8px;">
+          <span><strong>Show Shots on Goal (SOG)</strong></span>
+          <input type="checkbox" id="chk-setup-show-sog" onchange="toggleShowSog(this.checked)" />
+        </div>
+        <div class="list-item-row" style="margin-bottom:6px;">
+          <span><strong>Show Team Logos</strong></span>
+          <input type="checkbox" id="chk-setup-show-logos" onchange="toggleShowTeamLogos(this.checked)" />
+        </div>
+        <div class="list-item-row" style="margin-bottom:6px;">
+          <span><strong>Show Period Label</strong></span>
+          <input type="checkbox" id="chk-setup-show-period" onchange="toggleShowPeriod(this.checked)" />
+        </div>
+        <div class="list-item-row" style="margin-bottom:6px;">
+          <span><strong>Show Bottom Bar Tag Pill</strong></span>
+          <input type="checkbox" id="chk-setup-ticker-tag" onchange="updateTickerConfig('showTag', this.checked)" />
+        </div>
+        <div class="list-item-row" style="margin-bottom:8px;">
+          <span><strong>Show Scrolling Ticker Crawl</strong></span>
+          <input type="checkbox" id="chk-setup-ticker-crawl" onchange="updateTickerConfig('showCrawl', this.checked)" />
+        </div>
         <div class="form-grid-2">
           <div class="form-row"><label>Bottom Bar Tag Label</label><input type="text" id="set-ticker-tag" maxlength="20" oninput="updateTickerConfig('tag', this.value)" /></div>
           <div class="form-row"><label>Scroll Loop Speed (Seconds)</label><input type="number" id="set-ticker-speed" min="10" max="90" onchange="updateTickerConfig('speedSec', Number(this.value))" /></div>
@@ -1538,7 +1563,14 @@
           <div class="form-row"><label>Header Label</label><input type="text" id="set-sponsor-tag" maxlength="24" oninput="updateSponsorConfig('tag', this.value)" /></div>
           <div class="form-row"><label>Rotate Every (Sec)</label><input type="number" id="set-sponsor-interval" min="3" max="120" onchange="updateSponsorConfig('intervalSec', Number(this.value))" /></div>
         </div>
-        <div class="list-item-row"><span>Show dark TV-pill backing</span><input type="checkbox" id="chk-sponsor-backing" checked onchange="updateSponsorConfig('backing', this.checked)" /></div>
+        <div class="list-item-row" style="margin-bottom:6px;">
+          <span><strong>Show Header Label</strong></span>
+          <input type="checkbox" id="chk-sponsor-show-tag" onchange="updateSponsorConfig('showTag', this.checked)" />
+        </div>
+        <div class="form-row">
+          <label>Advertiser Background Opacity: <span id="set-sponsor-backing-val" style="color:var(--text);font-family:var(--font-mono);">86%</span></label>
+          <input type="range" id="set-sponsor-backing-opacity" min="0" max="100" step="2" value="86" oninput="updateSponsorConfig('backingOpacity', Number(this.value))" />
+        </div>
         <div class="form-row" style="margin-top:8px;">
           <label>Add Sponsor (Text, /assets/ Library, or Upload)</label>
           <div style="display:flex;flex-direction:column;gap:6px;">
@@ -1563,6 +1595,10 @@
         <div class="list-item-row">
           <span><strong>Show Period Clock on Scoreboard</strong></span>
           <input type="checkbox" id="chk-setup-show-clock" onchange="toggleShowClock(this.checked)" />
+        </div>
+        <div class="list-item-row">
+          <span><strong>Auto-Pop Goal Banner on +1 GOAL</strong></span>
+          <input type="checkbox" id="chk-setup-auto-goal-banner" onchange="updateSetting('autoGoalBanner', this.checked)" />
         </div>
         <div class="form-grid-2">
           <div class="form-row">
@@ -2007,6 +2043,9 @@
       autoConnectHost: true,
       scorebugMode: 'compact',
       showClock: true,
+      showSog: true,
+      showTeamLogos: true,
+      showPeriod: true,
       home: { shortName: 'SOO RED', fullName: 'SOO JR. GREYHOUNDS RED', color: '#c8102e', score: 0, sog: 0, pp: false, en: false, logoPath: './assets/home.png', logoKey: 'home_logo', players: [], startingLineup: { forwards: ['', '', ''], defense: ['', ''], goalie: '' } },
       away: { shortName: 'GUEST', fullName: 'VISITING TEAM', color: '#1d4ed8', score: 0, sog: 0, pp: false, en: false, logoPath: '', logoKey: '' },
       period: '1ST',
@@ -2019,9 +2058,11 @@
       layoutLocked: false,
       snapEnabled: true,
       positions: JSON.parse(JSON.stringify(DEFAULT_POSITIONS)),
-      settings: { fadeMs: 300, goalBannerSec: 6, infoBannerSec: 6, houndsPlayerOverlay: true, houndsPlayerTakeover: true },
+      settings: { fadeMs: 300, goalBannerSec: 6, infoBannerSec: 6, autoGoalBanner: true, houndsPlayerOverlay: true, houndsPlayerTakeover: true },
       ticker: {
         tag: 'HOCKEY LIVE',
+        showTag: true,
+        showCrawl: true,
         speedSec: 26,
         heightPx: 119,
         messages: [
@@ -2031,7 +2072,7 @@
         ]
       },
       sponsorLoop: {
-        enabled: true, tag: 'PRESENTED BY', intervalSec: 8, backing: true,
+        enabled: true, tag: 'PRESENTED BY', showTag: true, intervalSec: 8, backing: true, backingOpacity: 86,
         items: [{ id: 'sp-1', name: 'SOO JR. GREYHOUNDS HOCKEY', logoPath: '', mediaKey: '' }]
       },
       customAlert: {
@@ -2095,6 +2136,7 @@
     // Render diff signatures (prevents iframe/video restarts, marquee resets, and logo flicker)
     const renderedLogoSig = new Map();
     let lastTickerSig = '';
+    let lastTickerHeightPx = 0;
     let lastBannerSig = '';
     let lastAlertSig = '';
     let lastTakeoverSig = '';
@@ -2327,6 +2369,15 @@
       mergedAlert.visible = !!mergedAlert.visible;
 
       const mergedSponsor = { ...base.sponsorLoop, ...(override.sponsorLoop || {}) };
+      if (override.sponsorLoop?.backingOpacity !== undefined) {
+        mergedSponsor.backingOpacity = clampNum(override.sponsorLoop.backingOpacity, 0, 100, 86);
+      } else if (override.sponsorLoop?.backing !== undefined) {
+        mergedSponsor.backingOpacity = override.sponsorLoop.backing ? 86 : 0;
+      } else {
+        mergedSponsor.backingOpacity = clampNum(mergedSponsor.backingOpacity, 0, 100, mergedSponsor.backing === false ? 0 : 86);
+      }
+      mergedSponsor.backing = mergedSponsor.backingOpacity > 0;
+      mergedSponsor.showTag = override.sponsorLoop?.showTag !== undefined ? !!override.sponsorLoop.showTag : (base.sponsorLoop?.showTag !== undefined ? !!base.sponsorLoop.showTag : true);
       if (Array.isArray(override.sponsorLoop?.items)) {
         mergedSponsor.items = override.sponsorLoop.items.slice(0, 50).filter((it) => it && typeof it === 'object').map((it, idx) => ({
           id: sanitizeId(it.id, `sp-${idx}`),
@@ -2339,6 +2390,8 @@
       }
 
       const mergedTicker = { ...base.ticker, ...(override.ticker || {}) };
+      mergedTicker.showTag = override.ticker?.showTag !== undefined ? !!override.ticker.showTag : (base.ticker?.showTag !== undefined ? !!base.ticker.showTag : true);
+      mergedTicker.showCrawl = override.ticker?.showCrawl !== undefined ? !!override.ticker.showCrawl : (base.ticker?.showCrawl !== undefined ? !!base.ticker.showCrawl : true);
       if (Array.isArray(override.ticker?.messages)) {
         mergedTicker.messages = override.ticker.messages.slice(0, 50).map((m) => String(m ?? '').trim().slice(0, 240)).filter(Boolean);
       }
@@ -2364,6 +2417,9 @@
         fixedRoomName: sanitizeRoomId(override.fixedRoomName || base.fixedRoomName || 'soo-greyhounds-red') || 'soo-greyhounds-red',
         publicOverlayBaseUrl: nextPublicBase,
         showClock: override.showClock !== undefined ? !!override.showClock : base.showClock,
+        showSog: override.showSog !== undefined ? !!override.showSog : (base.showSog !== undefined ? !!base.showSog : true),
+        showTeamLogos: override.showTeamLogos !== undefined ? !!override.showTeamLogos : (base.showTeamLogos !== undefined ? !!base.showTeamLogos : true),
+        showPeriod: override.showPeriod !== undefined ? !!override.showPeriod : (base.showPeriod !== undefined ? !!base.showPeriod : true),
         home: mergedHome,
         away: mergedAway,
         gameLog: nextGameLog,
@@ -2378,6 +2434,7 @@
           fadeMs: clampNum(override.settings?.fadeMs ?? base.settings?.fadeMs, 0, 2000, 300),
           goalBannerSec: clampNum(override.settings?.goalBannerSec ?? base.settings?.goalBannerSec, 2, 30, 6),
           infoBannerSec: clampNum(override.settings?.infoBannerSec ?? base.settings?.infoBannerSec, 2, 30, 6),
+          autoGoalBanner: override.settings?.autoGoalBanner !== undefined ? !!override.settings.autoGoalBanner : (base.settings?.autoGoalBanner !== undefined ? !!base.settings.autoGoalBanner : true),
           houndsPlayerOverlay: override.settings?.houndsPlayerOverlay !== undefined ? !!override.settings.houndsPlayerOverlay : (base.settings?.houndsPlayerOverlay !== undefined ? !!base.settings.houndsPlayerOverlay : true),
           houndsPlayerTakeover: override.settings?.houndsPlayerTakeover !== undefined ? !!override.settings.houndsPlayerTakeover : (base.settings?.houndsPlayerTakeover !== undefined ? !!base.settings.houndsPlayerTakeover : true)
         },
@@ -2566,6 +2623,9 @@
         autoConnectHost: true,
         scorebugMode: state.scorebugMode,
         showClock: state.showClock,
+        showSog: state.showSog !== false,
+        showTeamLogos: state.showTeamLogos !== false,
+        showPeriod: state.showPeriod !== false,
         home: {
           shortName: state.home.shortName,
           fullName: state.home.fullName,
@@ -2717,6 +2777,18 @@
       state.scorebugMode = BUG_MODE_ORDER.includes(mode) ? mode : 'compact';
       saveState(); renderAll(); publishState();
     }
+    function toggleShowSog(enabled) {
+      state.showSog = !!enabled;
+      saveState(); renderAll(); publishState();
+    }
+    function toggleShowTeamLogos(enabled) {
+      state.showTeamLogos = !!enabled;
+      saveState(); renderAll(); publishState();
+    }
+    function toggleShowPeriod(enabled) {
+      state.showPeriod = !!enabled;
+      saveState(); renderAll(); publishState();
+    }
     function toggleShowClock(enabled) {
       state.showClock = !!enabled;
       if (!state.showClock && state.clockRunning) stopClockInternal();
@@ -2731,7 +2803,11 @@
       if (cycleBtn) cycleBtn.textContent = BUG_MODE_LABELS[m] || 'Layout: Compact Bug';
       if (compactEl) compactEl.style.display = (m === 'compact') ? 'block' : 'none';
       if (bottomBarEl) {
-        bottomBarEl.classList.toggle('active', m === 'bottom-bar' || m === 'ticker-only');
+        const wasActive = bottomBarEl.classList.contains('active');
+        const isBarActive = (m === 'bottom-bar' || m === 'ticker-only');
+        bottomBarEl.classList.toggle('active', isBarActive);
+        if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
+        if (isBarActive && !wasActive) { lastTickerHeightPx = 0; renderBottomTicker(); }
         if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
       }
     }
@@ -3402,7 +3478,9 @@
       if (hasScorerPhoto && state.settings?.houndsPlayerTakeover !== false) {
         triggerTakeover({ id: 'goal-home-player-takeover', type: 'playerGoal', side: 'home', scorer: { ...scorer }, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
       }
-      triggerBanner({ id: `goal-${side}`, type: 'goal', side, scorer: scorer ? { ...scorer } : null, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+      if (state.settings?.autoGoalBanner !== false) {
+        triggerBanner({ id: `goal-${side}`, type: 'goal', side, scorer: scorer ? { ...scorer } : null, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+      }
     }
 
     function adjustScore(side, delta) {
@@ -3935,27 +4013,42 @@
       if (isKeeperMode) return;
       const timeFormatted = formatClock(state.clockRemainingSec);
       const showClk = !!state.showClock;
+      const showSog = state.showSog !== false;
+      const showLogos = state.showTeamLogos !== false;
+      const showPer = state.showPeriod !== false;
       const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
       const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
 
       document.getElementById('bug-home-bar').style.background = homeColor;
-      renderTeamLogoInto('bug-home-logo', state.home, 38);
+      if (showLogos) renderTeamLogoInto('bug-home-logo', state.home, 38);
+      document.getElementById('bug-home-logo').style.display = showLogos ? 'flex' : 'none';
+      document.getElementById('bug-home-team').classList.toggle('no-logo', !showLogos);
       document.getElementById('bug-home-name').textContent = state.home.shortName;
       document.getElementById('bug-home-score').textContent = state.home.score;
       document.getElementById('bug-home-sog').textContent = `SOG ${state.home.sog}`;
+      document.getElementById('bug-home-sog').style.display = showSog ? 'inline' : 'none';
+      document.getElementById('bug-home-team').classList.toggle('no-sog', !showSog && !state.home.pp && !state.home.en);
       document.getElementById('bug-home-pp').style.display = state.home.pp ? 'inline-block' : 'none';
       document.getElementById('bug-home-en').style.display = state.home.en ? 'inline-block' : 'none';
 
       document.getElementById('bug-away-bar').style.background = awayColor;
-      renderTeamLogoInto('bug-away-logo', state.away, 38);
+      if (showLogos) renderTeamLogoInto('bug-away-logo', state.away, 38);
+      document.getElementById('bug-away-logo').style.display = showLogos ? 'flex' : 'none';
+      document.getElementById('bug-away-team').classList.toggle('no-logo', !showLogos);
       document.getElementById('bug-away-name').textContent = state.away.shortName;
       document.getElementById('bug-away-score').textContent = state.away.score;
       document.getElementById('bug-away-sog').textContent = `SOG ${state.away.sog}`;
+      document.getElementById('bug-away-sog').style.display = showSog ? 'inline' : 'none';
+      document.getElementById('bug-away-team').classList.toggle('no-sog', !showSog && !state.away.pp && !state.away.en);
       document.getElementById('bug-away-pp').style.display = state.away.pp ? 'inline-block' : 'none';
       document.getElementById('bug-away-en').style.display = state.away.en ? 'inline-block' : 'none';
 
       document.getElementById('bug-period').textContent = state.period;
+      document.getElementById('bug-period').style.display = showPer ? 'block' : 'none';
       document.getElementById('bug-time').textContent = timeFormatted;
+      document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
+      document.getElementById('bug-clock-box').style.display = (showClk || showPer) ? 'flex' : 'none';
+      document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
       document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
       document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
 
@@ -3964,18 +4057,31 @@
       const bbarLogoPx = Math.round(32 * bbarScale);
 
       document.getElementById('bbar-home-bar').style.background = homeColor;
-      renderTeamLogoInto('bbar-home-logo', state.home, bbarLogoPx);
+      if (showLogos) renderTeamLogoInto('bbar-home-logo', state.home, bbarLogoPx);
+      document.getElementById('bbar-home-logo').style.display = showLogos ? 'flex' : 'none';
       document.getElementById('bbar-home-name').textContent = state.home.shortName;
-      document.getElementById('bbar-home-sog').textContent = `SOG ${state.home.sog}${state.home.pp ? ' \u2022 PP' : ''}${state.home.en ? ' \u2022 EN' : ''}`;
+      const homeBadges = [state.home.pp ? 'PP' : '', state.home.en ? 'EN' : ''].filter(Boolean).join(' \u2022 ');
+      const homeMeta = showSog ? `SOG ${state.home.sog}${homeBadges ? ' \u2022 ' + homeBadges : ''}` : homeBadges;
+      document.getElementById('bbar-home-sog').textContent = homeMeta;
+      document.getElementById('bbar-home-team').classList.toggle('no-sog', !homeMeta);
       document.getElementById('bbar-home-score').textContent = state.home.score;
 
       document.getElementById('bbar-away-bar').style.background = awayColor;
-      renderTeamLogoInto('bbar-away-logo', state.away, bbarLogoPx);
+      if (showLogos) renderTeamLogoInto('bbar-away-logo', state.away, bbarLogoPx);
+      document.getElementById('bbar-away-logo').style.display = showLogos ? 'flex' : 'none';
       document.getElementById('bbar-away-name').textContent = state.away.shortName;
-      document.getElementById('bbar-away-sog').textContent = `SOG ${state.away.sog}${state.away.pp ? ' \u2022 PP' : ''}${state.away.en ? ' \u2022 EN' : ''}`;
+      const awayBadges = [state.away.pp ? 'PP' : '', state.away.en ? 'EN' : ''].filter(Boolean).join(' \u2022 ');
+      const awayMeta = showSog ? `SOG ${state.away.sog}${awayBadges ? ' \u2022 ' + awayBadges : ''}` : awayBadges;
+      document.getElementById('bbar-away-sog').textContent = awayMeta;
+      document.getElementById('bbar-away-team').classList.toggle('no-sog', !awayMeta);
       document.getElementById('bbar-away-score').textContent = state.away.score;
 
       document.getElementById('bbar-period').textContent = state.period;
+      document.getElementById('bbar-period').style.display = showPer ? 'inline' : 'none';
+      document.getElementById('bbar-time').textContent = timeFormatted;
+      document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
+      const bbarClockEl = document.querySelector('#bottom-bar-layer .bbar-clock');
+      if (bbarClockEl) bbarClockEl.style.display = (showClk || showPer) ? 'flex' : 'none';
       document.getElementById('bbar-time').textContent = timeFormatted;
       document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
     }
@@ -3992,15 +4098,39 @@
       const speedSec = Math.max(10, Number(state.ticker.speedSec) || 26);
       const msgs = (state.ticker.messages && state.ticker.messages.length) ? state.ticker.messages : ['LIVE YOUTH HOCKEY BROADCAST'];
 
+      const showTag = state.ticker.showTag !== false;
+      const showCrawl = state.ticker.showCrawl !== false;
+      const viewportEl = trackEl.parentElement;
+
       tagEl.textContent = tag;
+      tagEl.style.background = color;
+      tagEl.style.display = (showTag && showCrawl) ? 'flex' : 'none';
+      if (viewportEl) viewportEl.style.display = showCrawl ? 'flex' : 'none';
+      if (!showCrawl) return;
+      trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
+
+      const sig = JSON.stringify({ msgs, showTag });
       tagEl.style.background = color;
       trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
 
-      const sig = JSON.stringify(msgs);
-      if (sig === lastTickerSig) return;
+
+      if (sig === lastTickerSig && heightPx === lastTickerHeightPx) return;
+      lastTickerSig = sig;
+      lastTickerHeightPx = heightPx;
       lastTickerSig = sig;
       const segmentHtml = msgs.map((m) => `<span>${escapeHTML(m)}</span><span class="sep">&#9670;</span>`).join('');
-      trackEl.innerHTML = segmentHtml + segmentHtml;
+      trackEl.innerHTML = segmentHtml;
+      const viewW = trackEl.parentElement ? trackEl.parentElement.clientWidth : 0;
+      const singleW = trackEl.scrollWidth;
+      const repeats = (viewW > 0 && singleW > 0 && singleW < viewW) ? Math.min(12, Math.ceil(viewW / singleW)) : 1;
+      const halfHtml = segmentHtml.repeat(repeats);
+      trackEl.innerHTML = halfHtml + halfHtml;
+      const applyShift = () => {
+        const halfW = Math.round(trackEl.scrollWidth / 2);
+        trackEl.style.setProperty('--ticker-shift', halfW > 0 ? `-${halfW}px` : '-50%');
+      };
+      applyShift();
+      requestAnimationFrame(applyShift);
     }
 
     function renderSponsorLoop() {
@@ -4012,8 +4142,14 @@
       const items = state.sponsorLoop.items || [];
       if (!state.sponsorLoop.enabled || items.length === 0) { node.style.display = 'none'; return; }
       node.style.display = 'block';
-      inner.classList.toggle('with-backing', !!state.sponsorLoop.backing);
+      const opacityPct = clampNum(state.sponsorLoop.backingOpacity, 0, 100, state.sponsorLoop.backing === false ? 0 : 86);
+      const alpha = +(opacityPct / 100).toFixed(2);
+      inner.classList.toggle('with-backing', opacityPct > 0);
+      inner.style.background = opacityPct > 0 ? `rgba(11, 15, 24, ${alpha})` : 'transparent';
+      inner.style.borderColor = opacityPct > 0 ? `rgba(255, 255, 255, ${+(0.18 * (opacityPct / 100)).toFixed(3)})` : 'transparent';
+      inner.style.boxShadow = opacityPct > 0 ? `0 8px 24px rgba(0, 0, 0, ${+(0.62 * (opacityPct / 100)).toFixed(3)})` : 'none';
       tagEl.textContent = state.sponsorLoop.tag || 'PRESENTED BY';
+      tagEl.style.display = (state.sponsorLoop.showTag !== false) ? 'block' : 'none';
       const item = items[sponsorIndex % items.length];
       const imgSrc = resolveAssetSrc(item.logoPath, item.mediaKey);
       const sig = `${imgSrc}|${item.name || ''}`;
@@ -4367,6 +4503,16 @@
       setInputIfNotFocused('set-fixed-room', state.fixedRoomName || 'soo-greyhounds-red');
       setInputIfNotFocused('set-public-base-url', state.publicOverlayBaseUrl || '');
       document.getElementById('chk-setup-show-clock').checked = !!state.showClock;
+      const chkSetupSog = document.getElementById('chk-setup-show-sog');
+      if (chkSetupSog) chkSetupSog.checked = state.showSog !== false;
+      const chkSetupLogos = document.getElementById('chk-setup-show-logos');
+      if (chkSetupLogos) chkSetupLogos.checked = state.showTeamLogos !== false;
+      const chkSetupPeriod = document.getElementById('chk-setup-show-period');
+      if (chkSetupPeriod) chkSetupPeriod.checked = state.showPeriod !== false;
+      const chkTickerTag = document.getElementById('chk-setup-ticker-tag');
+      if (chkTickerTag) chkTickerTag.checked = state.ticker.showTag !== false;
+      const chkTickerCrawl = document.getElementById('chk-setup-ticker-crawl');
+      if (chkTickerCrawl) chkTickerCrawl.checked = state.ticker.showCrawl !== false;
       bugModeSel.value = state.scorebugMode || 'compact';
       setInputIfNotFocused('set-ticker-tag', state.ticker.tag || 'HOCKEY LIVE');
       setInputIfNotFocused('set-ticker-speed', state.ticker.speedSec || 26);
@@ -4390,7 +4536,14 @@
       setInputIfNotFocused('set-info-sec', state.settings.infoBannerSec);
       setInputIfNotFocused('set-sponsor-tag', state.sponsorLoop.tag);
       setInputIfNotFocused('set-sponsor-interval', state.sponsorLoop.intervalSec);
-      document.getElementById('chk-sponsor-backing').checked = !!state.sponsorLoop.backing;
+      const chkSponsorTag = document.getElementById('chk-sponsor-show-tag');
+      if (chkSponsorTag) chkSponsorTag.checked = state.sponsorLoop.showTag !== false;
+      const chkAutoGoal = document.getElementById('chk-setup-auto-goal-banner');
+      if (chkAutoGoal) chkAutoGoal.checked = state.settings.autoGoalBanner !== false;
+      const sponsorOpacityPct = clampNum(state.sponsorLoop.backingOpacity, 0, 100, state.sponsorLoop.backing === false ? 0 : 86);
+      setInputIfNotFocused('set-sponsor-backing-opacity', sponsorOpacityPct);
+      const sponsorOpacityLbl = document.getElementById('set-sponsor-backing-val');
+      if (sponsorOpacityLbl) sponsorOpacityLbl.textContent = `${sponsorOpacityPct}%`;
       const chkHounds = document.getElementById('chk-hounds-player-overlay');
       if (chkHounds) chkHounds.checked = state.settings.houndsPlayerOverlay !== false;
       const chkTakeover = document.getElementById('chk-hounds-player-takeover');
@@ -4560,7 +4713,22 @@
 
     /* --- Sponsors --- */
     function toggleSponsorLoop() { state.sponsorLoop.enabled = !state.sponsorLoop.enabled; saveState(); renderAll(); publishState(); }
-    function updateSponsorConfig(key, val) { state.sponsorLoop[key] = key === 'intervalSec' ? clampNum(val, 3, 120, 8) : val; renderSponsorLoop(); if (key === 'intervalSec') startSponsorTimer(); if (key === 'tag') scheduleDebouncedStateSync(220); else { saveState(); publishState(); } }
+    function updateSponsorConfig(key, val) {
+      if (key === 'intervalSec') state.sponsorLoop.intervalSec = clampNum(val, 3, 120, 8);
+      else if (key === 'backingOpacity') {
+        const pct = clampNum(val, 0, 100, 86);
+        state.sponsorLoop.backingOpacity = pct;
+        state.sponsorLoop.backing = pct > 0;
+        const lbl = document.getElementById('set-sponsor-backing-val');
+        if (lbl) lbl.textContent = `${pct}%`;
+      } else {
+        state.sponsorLoop[key] = val;
+      }
+      renderSponsorLoop();
+      if (key === 'intervalSec') startSponsorTimer();
+      if (key === 'tag' || key === 'backingOpacity') scheduleDebouncedStateSync(220);
+      else { saveState(); publishState(); }
+    }
     function addTextOrPathSponsor() {
       const nameInp = document.getElementById('new-sponsor-name');
       const pathInp = document.getElementById('new-sponsor-path');
