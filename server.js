@@ -1,6 +1,7 @@
 import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
+import zlib from 'zlib';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -111,13 +112,14 @@ function getSafeAssetPath(filename, folder = "") {
   return getSafePathInDir(base, filename);
 }
 
-function writeJsonAtomic(filePath, dataObj) {
+function writeJsonAtomic(filePath, dataObj, pretty = true) {
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const rand = crypto.randomBytes(4).toString('hex');
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${rand}.tmp`;
+  const jsonText = pretty ? JSON.stringify(dataObj, null, 2) : JSON.stringify(dataObj);
   try {
-    fs.writeFileSync(tmpPath, JSON.stringify(dataObj, null, 2), 'utf8');
+    fs.writeFileSync(tmpPath, jsonText, 'utf8');
     fs.renameSync(tmpPath, filePath);
   } catch (err) {
     try {
@@ -127,6 +129,30 @@ function writeJsonAtomic(filePath, dataObj) {
     }
     throw err;
   }
+}
+
+const pendingFileQueues = new Map();
+function writeJsonAtomicAsync(filePath, dataObj, pretty = false) {
+  const prev = pendingFileQueues.get(filePath) || Promise.resolve();
+  const task = prev.catch(() => {}).then(async () => {
+    const dir = path.dirname(filePath);
+    await fs.promises.mkdir(dir, { recursive: true });
+    const rand = crypto.randomBytes(4).toString('hex');
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${rand}.tmp`;
+    const jsonText = pretty ? JSON.stringify(dataObj, null, 2) : JSON.stringify(dataObj);
+    try {
+      await fs.promises.writeFile(tmpPath, jsonText, 'utf8');
+      await fs.promises.rename(tmpPath, filePath);
+    } catch (err) {
+      await fs.promises.unlink(tmpPath).catch(() => {});
+      throw err;
+    }
+  });
+  pendingFileQueues.set(filePath, task);
+  task.finally(() => {
+    if (pendingFileQueues.get(filePath) === task) pendingFileQueues.delete(filePath);
+  }).catch(() => {});
+  return task;
 }
 
 function loadRoomFromDisk(roomId) {
@@ -150,17 +176,26 @@ function loadRoomFromDisk(roomId) {
 }
 
 const diskSaveTimers = new Map();
-function flushRoomToDiskNow(roomId, room) {
+function buildRoomSnapshotObj(room) {
+  return {
+    state: room.state,
+    clock: room.clock,
+    seq: room.seq,
+    updatedAt: room.updatedAt,
+    pinHash: room.pinHash,
+    pinSalt: room.pinSalt,
+  };
+}
+
+function flushRoomToDiskNow(roomId, room, asyncWrite = false) {
   try {
     const filePath = getRoomSnapshotPath(roomId);
-    writeJsonAtomic(filePath, {
-      state: room.state,
-      clock: room.clock,
-      seq: room.seq,
-      updatedAt: room.updatedAt,
-      pinHash: room.pinHash,
-      pinSalt: room.pinSalt,
-    });
+    const snapshot = buildRoomSnapshotObj(room);
+    if (asyncWrite) {
+      writeJsonAtomicAsync(filePath, snapshot, false).catch(() => {});
+    } else {
+      writeJsonAtomic(filePath, snapshot, false);
+    }
   } catch {
     // Best-effort flat-file snapshot persistence
   }
@@ -170,7 +205,7 @@ function scheduleRoomDiskSave(roomId, room) {
   if (diskSaveTimers.has(roomId)) clearTimeout(diskSaveTimers.get(roomId));
   const timer = setTimeout(() => {
     diskSaveTimers.delete(roomId);
-    flushRoomToDiskNow(roomId, room);
+    flushRoomToDiskNow(roomId, room, true);
   }, 300);
   diskSaveTimers.set(roomId, timer);
 }
@@ -227,11 +262,7 @@ let cachedTeamPresets = sanitizeTeamPresets(loadTeamPresetsFromDisk());
 
 function saveTeamPresetsToDisk(teams) {
   cachedTeamPresets = sanitizeTeamPresets(teams);
-  try {
-    writeJsonAtomic(PRESETS_FILE, { updatedAt: Date.now(), teams: cachedTeamPresets });
-  } catch {
-    // Best-effort flat-file persistence
-  }
+  writeJsonAtomicAsync(PRESETS_FILE, { updatedAt: Date.now(), teams: cachedTeamPresets }, true).catch(() => {});
   return cachedTeamPresets;
 }
 
@@ -311,6 +342,7 @@ function formatSseFrame(eventName, dataObj) {
 
 function writeSseFrame(res, frame) {
   if (!res || res.writableEnded || res.destroyed) return false;
+  if (res.writableLength > 512 * 1024) return false;
   try {
     res.write(frame);
     return true;
@@ -658,18 +690,46 @@ function listAssetsOnDisk(forceRefresh = false) {
   return merged;
 }
 
-function syncAssetsManifestFile() {
+function syncAssetsManifestFile(asyncWrite = true) {
   try {
     invalidateAssetsCache();
     const assets = listAssetsOnDisk(true);
-    writeJsonAtomic(ASSETS_MANIFEST_FILE, { updatedAt: Date.now(), assets });
+    if (asyncWrite) {
+      writeJsonAtomicAsync(ASSETS_MANIFEST_FILE, { updatedAt: Date.now(), assets }, true).catch(() => {});
+    } else {
+      writeJsonAtomic(ASSETS_MANIFEST_FILE, { updatedAt: Date.now(), assets }, true);
+    }
     return assets;
   } catch {
     return [];
   }
 }
 
-syncAssetsManifestFile();
+function sendJsonCompressed(req, res, payloadObj) {
+  const jsonText = JSON.stringify(payloadObj);
+  if (jsonText.length < 1024) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.send(jsonText);
+  }
+  const ae = String(req.get('Accept-Encoding') || '');
+  if (/(?:^|[,\s])gzip(?=$|[,\s;])/i.test(ae)) {
+    zlib.gzip(jsonText, { level: 6 }, (err, compressed) => {
+      if (err) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        return res.send(jsonText);
+      }
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.send(compressed);
+    });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.send(jsonText);
+}
+
+syncAssetsManifestFile(false);
 
 function authorizeWriteRequest(req, room = null) {
   const ip = req.ip || 'unknown';
@@ -768,7 +828,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v11e1',
+    version: 'v11f',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     storageWritable,
@@ -799,7 +859,7 @@ app.get('/api/rooms/:room/state', validateRoomParam, (req, res) => {
     });
   }
   const presence = countRoomPresence(room);
-  res.json({
+  sendJsonCompressed(req, res, {
     exists: !!room.state,
     room: req.roomId,
     state: room.state,
@@ -852,7 +912,7 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
     serverTime: Date.now(),
   });
 
-  broadcastToRoom(room, 'presence', { ...presence, serverTime: Date.now() });
+  broadcastToRoom(room, 'presence', { ...presence, serverTime: Date.now() }, clientId);
 
   const onDisconnect = () => {
     if (removeSseClient(room, clientEntry)) {
@@ -1013,9 +1073,9 @@ app.put(
 /* =========================================================
    /assets/ MEDIA LIBRARY API (BROWSE, UPLOAD, DELETE)
    ========================================================= */
-app.get('/api/assets', (_req, res) => {
+app.get('/api/assets', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ assets: listAssetsOnDisk() });
+  sendJsonCompressed(req, res, { assets: listAssetsOnDisk() });
 });
 
 app.post(
@@ -1040,11 +1100,6 @@ app.post(
       return res.status(400).json({ error: 'Uploaded file failed format verification.' });
     }
 
-    const existing = listAssetsOnDisk();
-    if (existing.length >= MAX_ASSET_FILES) {
-      return res.status(400).json({ error: `Asset library limit (${MAX_ASSET_FILES} files) reached. Delete unused assets first.` });
-    }
-
     const baseStem = rawName
       .replace(/\.[^.]+$/, '')
       .toLowerCase()
@@ -1059,6 +1114,11 @@ app.post(
     }
     let finalName = `${baseStem}${verified.ext}`;
     let fullPath = getSafeAssetPath(finalName, folder);
+    const willOverwriteExisting = !!(fullPath && fs.existsSync(fullPath) && req.body?.overwrite === true);
+    const existing = listAssetsOnDisk();
+    if (!willOverwriteExisting && existing.length >= MAX_ASSET_FILES) {
+      return res.status(400).json({ error: `Asset library limit (${MAX_ASSET_FILES} files) reached. Delete unused assets first.` });
+    }
     if (fullPath && fs.existsSync(fullPath) && req.body?.overwrite !== true) {
       finalName = `${baseStem}-${Date.now().toString(36).slice(-4)}${verified.ext}`;
       fullPath = getSafeAssetPath(finalName, folder);
@@ -1177,12 +1237,58 @@ app.use((req, res, next) => {
   next();
 });
 
+const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
+let indexCache = { mtimeMs: -1, raw: null, gzip: null, br: null, etag: '' };
+
+function getCachedIndexHtml() {
+  const stat = fs.statSync(INDEX_HTML_PATH);
+  if (indexCache.raw && indexCache.mtimeMs === stat.mtimeMs) {
+    return indexCache;
+  }
+  const raw = fs.readFileSync(INDEX_HTML_PATH);
+  const gzip = zlib.gzipSync(raw, { level: 6 });
+  const br = zlib.brotliCompressSync(raw, {
+    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 },
+  });
+  const etag = `"${crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16)}"`;
+  indexCache = { mtimeMs: stat.mtimeMs, raw, gzip, br, etag };
+  return indexCache;
+}
+
+function sendIndexHtml(req, res) {
+  try {
+    const entry = getCachedIndexHtml();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('ETag', entry.etag);
+    res.setHeader('Vary', 'Accept-Encoding');
+    if (req.get('If-None-Match') === entry.etag) {
+      return res.status(304).end();
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    const ae = String(req.get('Accept-Encoding') || '');
+    if (/(?:^|[,\s])br(?=$|[,\s;])/i.test(ae)) {
+      res.setHeader('Content-Encoding', 'br');
+      return res.send(entry.br);
+    }
+    if (/(?:^|[,\s])gzip(?=$|[,\s;])/i.test(ae)) {
+      res.setHeader('Content-Encoding', 'gzip');
+      return res.send(entry.gzip);
+    }
+    return res.send(entry.raw);
+  } catch {
+    return res.sendFile(INDEX_HTML_PATH);
+  }
+}
+
+app.get(['/', '/index.html'], sendIndexHtml);
+
 if (USING_VOLUME) {
   app.use(
     '/assets',
     express.static(UPLOADED_ASSETS_DIR, {
       dotfiles: 'ignore',
       fallthrough: true,
+      maxAge: '1h',
     })
   );
 }
@@ -1190,7 +1296,15 @@ if (USING_VOLUME) {
 app.use(
   express.static(__dirname, {
     dotfiles: 'ignore',
-    index: 'index.html',
+    index: false,
+    setHeaders: (res, filePath) => {
+      const normalized = filePath.replace(/\\/g, '/');
+      if (normalized.endsWith('/config.json')) {
+        res.setHeader('Cache-Control', 'no-store');
+      } else if (normalized.includes('/assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      }
+    },
   })
 );
 
@@ -1202,9 +1316,7 @@ app.get('/assets/*', (_req, res) => {
   res.status(404).send('Not found');
 });
 
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+app.get('*', sendIndexHtml);
 
 app.use((err, _req, res, _next) => {
   if (err && err.type === 'entity.too.large') {
@@ -1220,7 +1332,7 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? `persistent volume (${STORAGE_ROOT})` : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v11e1 listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11f listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
   if (!storageWritable) {
     console.warn(`WARNING: Storage directory "${STORAGE_ROOT}" is not writable — room state and uploads will not persist to disk.`);
   }

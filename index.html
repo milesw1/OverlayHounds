@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11e1</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11f</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -949,7 +949,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11e1 · 2026-12-12</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11f · 2026-12-13</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1047,7 +1047,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11e1 · UPDATED 2026-12-12</span>
+        <span class="version-stamp">V11f · UPDATED 2026-12-13</span>
       </div>
 
       <nav class="nav-tabs">
@@ -2016,7 +2016,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11e1)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11f)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -2135,6 +2135,11 @@
 
     // Render diff signatures (prevents iframe/video restarts, marquee resets, and logo flicker)
     const renderedLogoSig = new Map();
+    let lastCompactBugSig = '';
+    let lastBottomBarSig = '';
+    let lastKeeperSig = '';
+    let lastKeeperPillsPeriod = '';
+    let lastSponsorTimerSec = 0;
     let lastTickerSig = '';
     let lastTickerHeightPx = 0;
     let lastBannerSig = '';
@@ -2142,12 +2147,24 @@
     let lastTakeoverSig = '';
     let lastTakeoverType = '';
     let lastTakeoverId = '';
+    const preloadedMediaUrls = new Set();
 
     // Live Sync Engine (Built-In Studio Server SSE + Flat-File JSON Store, with Static Hosting Fallback)
     let serverAvailable = false;
     let persistentVolumeActive = false;
+    const ADMIN_TOKEN_STORAGE_KEY = 'hockey_broadcast_admin_token_v1';
     let adminPinRequired = false;
     let adminAuthToken = '';
+    function loadSavedAdminToken() {
+      try { return sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || ''; } catch (e) { return ''; }
+    }
+    function saveAdminToken(tok) {
+      adminAuthToken = typeof tok === 'string' ? tok : '';
+      try {
+        if (adminAuthToken) sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, adminAuthToken);
+        else sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+      } catch (e) {}
+    }
     let liveEventSource = null;
     let liveReconnectTimer = null;
     let liveReconnectAttempts = 0;
@@ -2222,7 +2239,7 @@
 
     function handleAdminPinUnauthorized(reasonMsg = 'Session locked — enter your Broadcast PIN to continue.') {
       adminPinRequired = true;
-      adminAuthToken = '';
+      saveAdminToken('');
       if (state.clockRunning) {
         stopClockInternal();
         renderGameControls();
@@ -2234,7 +2251,7 @@
     }
 
     function lockAdminSession() {
-      adminAuthToken = '';
+      saveAdminToken('');
       updateSyncServerBadges();
       closeSyncModal();
       openAdminPinModal('Session locked. Enter your Broadcast PIN to resume control.');
@@ -2267,7 +2284,7 @@
           if (inp) { inp.value = ''; inp.focus(); }
           return;
         }
-        adminAuthToken = typeof data.token === 'string' ? data.token : '';
+        saveAdminToken(typeof data.token === 'string' ? data.token : '');
         if (inp) inp.value = '';
         closeAdminPinModal();
         updateSyncServerBadges();
@@ -2507,6 +2524,23 @@
             serverAvailable = true;
             persistentVolumeActive = !!data.persistentVolume;
             adminPinRequired = !!data.adminPinRequired;
+            if (adminPinRequired && !isOverlayMode) {
+              const savedTok = loadSavedAdminToken();
+              if (savedTok) {
+                try {
+                  const stRes = await fetch(`./api/auth/status?t=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: { Authorization: `Bearer ${savedTok}` }
+                  });
+                  const stData = await stRes.json().catch(() => null);
+                  if (stRes.ok && stData && stData.unlocked) {
+                    adminAuthToken = savedTok;
+                  } else {
+                    saveAdminToken('');
+                  }
+                } catch (e) {}
+              }
+            }
             return true;
           }
         }
@@ -2580,6 +2614,7 @@
           }
         });
       } else if (isKeeperMode) {
+        setupKeeperWakeLock();
         await initKeeperSync();
         if (!serverAvailable) {
           window.addEventListener('storage', (e) => {
@@ -2658,6 +2693,46 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       showStudioToast('Exported config.json (with team presets)', 'success');
+    }
+
+    let keeperWakeLock = null;
+    function setupKeeperWakeLock() {
+      if (!isKeeperMode || !('wakeLock' in navigator)) return;
+      const acquire = async () => {
+        if (document.visibilityState !== 'visible' || keeperWakeLock) return;
+        try {
+          keeperWakeLock = await navigator.wakeLock.request('screen');
+          keeperWakeLock.addEventListener('release', () => { keeperWakeLock = null; }, { once: true });
+        } catch (e) {}
+      };
+      acquire();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') acquire();
+      });
+      window.addEventListener('pointerdown', acquire, { passive: true });
+    }
+
+    function preloadBroadcastMedia() {
+      if (!isOverlayMode) return;
+      const urls = [];
+      if (state.home?.logoPath) urls.push(state.home.logoPath);
+      if (state.away?.logoPath) urls.push(state.away.logoPath);
+      if (Array.isArray(state.home?.players)) {
+        state.home.players.forEach((p) => { if (p && p.photo) urls.push(p.photo); });
+      }
+      if (Array.isArray(state.sponsorLoop?.items)) {
+        state.sponsorLoop.items.forEach((it) => { if (it && it.logoPath) urls.push(it.logoPath); });
+      }
+      for (const raw of urls) {
+        if (preloadedMediaUrls.size >= 100) break;
+        const u = typeof raw === 'string' ? raw.trim() : '';
+        if (!u || u.startsWith('data:') || !isSafeMediaUrl(u) || /\.(webm|mp4)(\?.*)?$/i.test(u)) continue;
+        if (preloadedMediaUrls.has(u)) continue;
+        preloadedMediaUrls.add(u);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = u;
+      }
     }
 
     /* =========================================================
@@ -2829,6 +2904,7 @@
       };
       let interaction = null;
       let dragRafId = 0;
+      let pendingDragPointer = null;
 
       const clearSnapVisuals = () => {
         if (snapV) { snapV.style.display = 'none'; snapV.classList.remove('is-asset'); }
@@ -2993,6 +3069,7 @@
       const finishInteraction = () => {
         if (!interaction) return;
         if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = 0; }
+        if (pendingDragPointer) { applyDragFrame(); }
         applyElementPositions();
         document.querySelectorAll('.draggable-graphic').forEach((el) => el.classList.remove('is-dragging'));
         clearSnapVisuals();
@@ -3033,14 +3110,17 @@
         });
       });
 
-      window.addEventListener('pointermove', (e) => {
-        if (!interaction) return;
+      const applyDragFrame = () => {
+        dragRafId = 0;
+        if (!interaction || !pendingDragPointer) return;
+        const ptr = pendingDragPointer;
+        pendingDragPointer = null;
         const stageScale = interaction.stageScale;
         if (!stageScale) return;
-        const dx = (e.clientX - interaction.startX) / stageScale;
-        const dy = (e.clientY - interaction.startY) / stageScale;
+        const dx = (ptr.clientX - interaction.startX) / stageScale;
+        const dy = (ptr.clientY - interaction.startY) / stageScale;
         const pos = state.positions[interaction.target];
-        const snapActive = state.snapEnabled !== false && !e.altKey;
+        const snapActive = state.snapEnabled !== false && !ptr.altKey;
         const snapTags = [];
 
         clearSnapVisuals();
@@ -3107,11 +3187,14 @@
           const baseTxt = `${interaction.target.toUpperCase()}: X ${pos.x}, Y ${pos.y} (${Math.round(pos.scale * 100)}%)`;
           readout.textContent = snapTags.length ? `${baseTxt} \u2022 SNAP: ${snapTags.join(' + ')}` : baseTxt;
         }
+        applyElementPositions();
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        if (!interaction) return;
+        pendingDragPointer = { clientX: e.clientX, clientY: e.clientY, altKey: e.altKey };
         if (!dragRafId) {
-          dragRafId = requestAnimationFrame(() => {
-            dragRafId = 0;
-            applyElementPositions();
-          });
+          dragRafId = requestAnimationFrame(applyDragFrame);
         }
       });
 
@@ -3591,15 +3674,22 @@
       const formatted = formatClock(sec);
       if (!force && formatted === lastRenderedClockText) return;
       lastRenderedClockText = formatted;
+      lastKeeperSig = '';
+      lastCompactBugSig = '';
+      lastBottomBarSig = '';
       if (isKeeperMode) {
         const keeperClock = document.getElementById('keeper-clock-readout');
         if (keeperClock) keeperClock.textContent = formatted;
         return;
       }
-      const bugTime = document.getElementById('bug-time');
-      const bbarTime = document.getElementById('bbar-time');
-      if (bugTime) bugTime.textContent = formatted;
-      if (bbarTime) bbarTime.textContent = formatted;
+      const mode = state.scorebugMode || 'compact';
+      if (mode === 'compact') {
+        const bugTime = document.getElementById('bug-time');
+        if (bugTime) bugTime.textContent = formatted;
+      } else if (mode === 'bottom-bar') {
+        const bbarTime = document.getElementById('bbar-time');
+        if (bbarTime) bbarTime.textContent = formatted;
+      }
       if (!isOverlayMode) {
         const ctrlClock = document.getElementById('ctrl-clock-time');
         if (ctrlClock) ctrlClock.textContent = formatted;
@@ -3898,6 +3988,11 @@
       if (!isKeeperMode) return;
       const hColor = sanitizeHexColor(state.home.color, '#c8102e');
       const aColor = sanitizeHexColor(state.away.color, '#1d4ed8');
+      const clockText = formatClock(state.clockRemainingSec);
+      const sig = `${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${hColor}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${aColor}|${state.period}|${clockText}|${!!state.showClock}|${!!state.clockRunning}`;
+      if (sig === lastKeeperSig) return;
+      lastKeeperSig = sig;
+
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setTxt('keeper-home-name', state.home.shortName);
       setTxt('keeper-home-score', String(state.home.score));
@@ -3908,7 +4003,7 @@
       setTxt('keeper-away-meta', `SOG ${state.away.sog}${state.away.pp ? ' • PP' : ''}${state.away.en ? ' • EN' : ''}`);
       setTxt('keeper-away-goal-sub', state.away.shortName);
       setTxt('keeper-period-readout', state.period);
-      setTxt('keeper-clock-readout', formatClock(state.clockRemainingSec));
+      setTxt('keeper-clock-readout', clockText);
 
       const hBtn = document.getElementById('keeper-home-goal-btn'); if (hBtn) hBtn.style.background = hColor;
       const aBtn = document.getElementById('keeper-away-goal-btn'); if (aBtn) aBtn.style.background = aColor;
@@ -3943,9 +4038,12 @@
             pillsEl.appendChild(btn);
           });
         }
-        Array.from(pillsEl.children).forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.period === state.period);
-        });
+        if (lastKeeperPillsPeriod !== state.period) {
+          lastKeeperPillsPeriod = state.period;
+          Array.from(pillsEl.children).forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.period === state.period);
+          });
+        }
       }
     }
 
@@ -4011,6 +4109,7 @@
 
     function renderScorebug() {
       if (isKeeperMode) return;
+      const mode = state.scorebugMode || 'compact';
       const timeFormatted = formatClock(state.clockRemainingSec);
       const showClk = !!state.showClock;
       const showSog = state.showSog !== false;
@@ -4018,72 +4117,78 @@
       const showPer = state.showPeriod !== false;
       const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
       const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
+      const commonTeamSig = `${homeColor}|${state.home.logoPath}|${state.home.logoKey}|${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${awayColor}|${state.away.logoPath}|${state.away.logoKey}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${state.period}|${timeFormatted}|${showClk}|${showSog}|${showLogos}|${showPer}`;
 
-      document.getElementById('bug-home-bar').style.background = homeColor;
-      if (showLogos) renderTeamLogoInto('bug-home-logo', state.home, 38);
-      document.getElementById('bug-home-logo').style.display = showLogos ? 'flex' : 'none';
-      document.getElementById('bug-home-team').classList.toggle('no-logo', !showLogos);
-      document.getElementById('bug-home-name').textContent = state.home.shortName;
-      document.getElementById('bug-home-score').textContent = state.home.score;
-      document.getElementById('bug-home-sog').textContent = `SOG ${state.home.sog}`;
-      document.getElementById('bug-home-sog').style.display = showSog ? 'inline' : 'none';
-      document.getElementById('bug-home-team').classList.toggle('no-sog', !showSog && !state.home.pp && !state.home.en);
-      document.getElementById('bug-home-pp').style.display = state.home.pp ? 'inline-block' : 'none';
-      document.getElementById('bug-home-en').style.display = state.home.en ? 'inline-block' : 'none';
+      if (mode === 'compact') {
+        if (lastCompactBugSig !== commonTeamSig) {
+          lastCompactBugSig = commonTeamSig;
+          document.getElementById('bug-home-bar').style.background = homeColor;
+          if (showLogos) renderTeamLogoInto('bug-home-logo', state.home, 38);
+          document.getElementById('bug-home-logo').style.display = showLogos ? 'flex' : 'none';
+          document.getElementById('bug-home-team').classList.toggle('no-logo', !showLogos);
+          document.getElementById('bug-home-name').textContent = state.home.shortName;
+          document.getElementById('bug-home-score').textContent = state.home.score;
+          document.getElementById('bug-home-sog').textContent = `SOG ${state.home.sog}`;
+          document.getElementById('bug-home-sog').style.display = showSog ? 'inline' : 'none';
+          document.getElementById('bug-home-team').classList.toggle('no-sog', !showSog && !state.home.pp && !state.home.en);
+          document.getElementById('bug-home-pp').style.display = state.home.pp ? 'inline-block' : 'none';
+          document.getElementById('bug-home-en').style.display = state.home.en ? 'inline-block' : 'none';
 
-      document.getElementById('bug-away-bar').style.background = awayColor;
-      if (showLogos) renderTeamLogoInto('bug-away-logo', state.away, 38);
-      document.getElementById('bug-away-logo').style.display = showLogos ? 'flex' : 'none';
-      document.getElementById('bug-away-team').classList.toggle('no-logo', !showLogos);
-      document.getElementById('bug-away-name').textContent = state.away.shortName;
-      document.getElementById('bug-away-score').textContent = state.away.score;
-      document.getElementById('bug-away-sog').textContent = `SOG ${state.away.sog}`;
-      document.getElementById('bug-away-sog').style.display = showSog ? 'inline' : 'none';
-      document.getElementById('bug-away-team').classList.toggle('no-sog', !showSog && !state.away.pp && !state.away.en);
-      document.getElementById('bug-away-pp').style.display = state.away.pp ? 'inline-block' : 'none';
-      document.getElementById('bug-away-en').style.display = state.away.en ? 'inline-block' : 'none';
+          document.getElementById('bug-away-bar').style.background = awayColor;
+          if (showLogos) renderTeamLogoInto('bug-away-logo', state.away, 38);
+          document.getElementById('bug-away-logo').style.display = showLogos ? 'flex' : 'none';
+          document.getElementById('bug-away-team').classList.toggle('no-logo', !showLogos);
+          document.getElementById('bug-away-name').textContent = state.away.shortName;
+          document.getElementById('bug-away-score').textContent = state.away.score;
+          document.getElementById('bug-away-sog').textContent = `SOG ${state.away.sog}`;
+          document.getElementById('bug-away-sog').style.display = showSog ? 'inline' : 'none';
+          document.getElementById('bug-away-team').classList.toggle('no-sog', !showSog && !state.away.pp && !state.away.en);
+          document.getElementById('bug-away-pp').style.display = state.away.pp ? 'inline-block' : 'none';
+          document.getElementById('bug-away-en').style.display = state.away.en ? 'inline-block' : 'none';
 
-      document.getElementById('bug-period').textContent = state.period;
-      document.getElementById('bug-period').style.display = showPer ? 'block' : 'none';
-      document.getElementById('bug-time').textContent = timeFormatted;
-      document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
-      document.getElementById('bug-clock-box').style.display = (showClk || showPer) ? 'flex' : 'none';
-      document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
-      document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
-      document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
+          document.getElementById('bug-period').textContent = state.period;
+          document.getElementById('bug-period').style.display = showPer ? 'block' : 'none';
+          document.getElementById('bug-time').textContent = timeFormatted;
+          document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
+          document.getElementById('bug-clock-box').style.display = (showClk || showPer) ? 'flex' : 'none';
+          document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
+        }
+      } else if (mode === 'bottom-bar') {
+        const bbarHeightPx = clampNum(state.ticker?.heightPx, 54, 150, 119);
+        const bbarSig = `${commonTeamSig}|${bbarHeightPx}`;
+        if (lastBottomBarSig !== bbarSig) {
+          lastBottomBarSig = bbarSig;
+          const bbarScale = +(bbarHeightPx / 54).toFixed(3);
+          const bbarLogoPx = Math.round(32 * bbarScale);
 
-      const bbarHeightPx = clampNum(state.ticker?.heightPx, 54, 150, 119);
-      const bbarScale = +(bbarHeightPx / 54).toFixed(3);
-      const bbarLogoPx = Math.round(32 * bbarScale);
+          document.getElementById('bbar-home-bar').style.background = homeColor;
+          if (showLogos) renderTeamLogoInto('bbar-home-logo', state.home, bbarLogoPx);
+          document.getElementById('bbar-home-logo').style.display = showLogos ? 'flex' : 'none';
+          document.getElementById('bbar-home-name').textContent = state.home.shortName;
+          const homeBadges = [state.home.pp ? 'PP' : '', state.home.en ? 'EN' : ''].filter(Boolean).join(' • ');
+          const homeMeta = showSog ? `SOG ${state.home.sog}${homeBadges ? ' • ' + homeBadges : ''}` : homeBadges;
+          document.getElementById('bbar-home-sog').textContent = homeMeta;
+          document.getElementById('bbar-home-team').classList.toggle('no-sog', !homeMeta);
+          document.getElementById('bbar-home-score').textContent = state.home.score;
 
-      document.getElementById('bbar-home-bar').style.background = homeColor;
-      if (showLogos) renderTeamLogoInto('bbar-home-logo', state.home, bbarLogoPx);
-      document.getElementById('bbar-home-logo').style.display = showLogos ? 'flex' : 'none';
-      document.getElementById('bbar-home-name').textContent = state.home.shortName;
-      const homeBadges = [state.home.pp ? 'PP' : '', state.home.en ? 'EN' : ''].filter(Boolean).join(' \u2022 ');
-      const homeMeta = showSog ? `SOG ${state.home.sog}${homeBadges ? ' \u2022 ' + homeBadges : ''}` : homeBadges;
-      document.getElementById('bbar-home-sog').textContent = homeMeta;
-      document.getElementById('bbar-home-team').classList.toggle('no-sog', !homeMeta);
-      document.getElementById('bbar-home-score').textContent = state.home.score;
+          document.getElementById('bbar-away-bar').style.background = awayColor;
+          if (showLogos) renderTeamLogoInto('bbar-away-logo', state.away, bbarLogoPx);
+          document.getElementById('bbar-away-logo').style.display = showLogos ? 'flex' : 'none';
+          document.getElementById('bbar-away-name').textContent = state.away.shortName;
+          const awayBadges = [state.away.pp ? 'PP' : '', state.away.en ? 'EN' : ''].filter(Boolean).join(' • ');
+          const awayMeta = showSog ? `SOG ${state.away.sog}${awayBadges ? ' • ' + awayBadges : ''}` : awayBadges;
+          document.getElementById('bbar-away-sog').textContent = awayMeta;
+          document.getElementById('bbar-away-team').classList.toggle('no-sog', !awayMeta);
+          document.getElementById('bbar-away-score').textContent = state.away.score;
 
-      document.getElementById('bbar-away-bar').style.background = awayColor;
-      if (showLogos) renderTeamLogoInto('bbar-away-logo', state.away, bbarLogoPx);
-      document.getElementById('bbar-away-logo').style.display = showLogos ? 'flex' : 'none';
-      document.getElementById('bbar-away-name').textContent = state.away.shortName;
-      const awayBadges = [state.away.pp ? 'PP' : '', state.away.en ? 'EN' : ''].filter(Boolean).join(' \u2022 ');
-      const awayMeta = showSog ? `SOG ${state.away.sog}${awayBadges ? ' \u2022 ' + awayBadges : ''}` : awayBadges;
-      document.getElementById('bbar-away-sog').textContent = awayMeta;
-      document.getElementById('bbar-away-team').classList.toggle('no-sog', !awayMeta);
-      document.getElementById('bbar-away-score').textContent = state.away.score;
-
-      document.getElementById('bbar-period').textContent = state.period;
-      document.getElementById('bbar-period').style.display = showPer ? 'inline' : 'none';
-      document.getElementById('bbar-time').textContent = timeFormatted;
-      document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
-      const bbarClockEl = document.querySelector('#bottom-bar-layer .bbar-clock');
-      if (bbarClockEl) bbarClockEl.style.display = (showClk || showPer) ? 'flex' : 'none';
-      document.getElementById('bbar-time').textContent = timeFormatted;
-      document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
+          document.getElementById('bbar-period').textContent = state.period;
+          document.getElementById('bbar-period').style.display = showPer ? 'inline' : 'none';
+          document.getElementById('bbar-time').textContent = timeFormatted;
+          document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
+          const bbarClockEl = document.querySelector('#bottom-bar-layer .bbar-clock');
+          if (bbarClockEl) bbarClockEl.style.display = (showClk || showPer) ? 'flex' : 'none';
+        }
+      }
     }
 
     function renderBottomTicker() {
@@ -4134,6 +4239,10 @@
     }
 
     function renderSponsorLoop() {
+      const targetSec = Math.max(3, Number(state.sponsorLoop?.intervalSec) || 8);
+      if (!isKeeperMode && lastSponsorTimerSec && lastSponsorTimerSec !== targetSec) {
+        startSponsorTimer();
+      }
       const node = document.getElementById('sponsor-node');
       const inner = document.getElementById('sponsor-bug-inner');
       const tagEl = document.getElementById('sponsor-tag-text');
@@ -4179,10 +4288,13 @@
 
     function startSponsorTimer() {
       if (sponsorTimer) clearInterval(sponsorTimer);
+      const intervalSec = Math.max(3, Number(state.sponsorLoop?.intervalSec) || 8);
+      lastSponsorTimerSec = intervalSec;
       sponsorTimer = setInterval(() => {
+        if (document.hidden) return;
         const items = state.sponsorLoop.items || [];
         if (state.sponsorLoop.enabled && items.length > 1) { sponsorIndex = (sponsorIndex + 1) % items.length; renderSponsorLoop(); }
-      }, Math.max(3, state.sponsorLoop.intervalSec || 8) * 1000);
+      }, intervalSec * 1000);
     }
 
     function attachLogoFallbacks(rootEl) {
@@ -6438,6 +6550,7 @@
         : (typeof incoming.clockSyncedAt === 'number' ? incoming.clockSyncedAt : 0);
 
       renderAll();
+      preloadBroadcastMedia();
       syncOverlayClockLoop(clkSec, clkRun, clkSyncAt, serverTime);
     }
 
@@ -6496,12 +6609,24 @@
               if (typeof msg.viewers === 'number') liveViewerCount = msg.viewers;
               if (typeof msg.keepers === 'number') liveKeeperCount = msg.keepers;
               if (role === 'overlay') {
-                lastReceivedSeq = 0;
-                if (msg.exists && msg.state) applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
+                if (msg.exists && msg.state) {
+                  if (msg.seq !== lastReceivedSeq) {
+                    lastReceivedSeq = 0;
+                    applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
+                  } else if (msg.clock) {
+                    syncOverlayClockLoop(msg.clock.clockRemainingSec, msg.clock.clockRunning, msg.clock.clockSyncedAt, msg.serverTime);
+                  }
+                }
                 showOverlayToast(`LIVE SYNCED: ${room}`);
               } else if (role === 'keeper') {
-                lastReceivedSeq = 0;
-                if (msg.exists && msg.state) applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
+                if (msg.exists && msg.state) {
+                  if (msg.seq !== lastReceivedSeq) {
+                    lastReceivedSeq = 0;
+                    applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
+                  } else if (msg.clock) {
+                    syncOverlayClockLoop(msg.clock.clockRemainingSec, msg.clock.clockRunning, msg.clock.clockSyncedAt, msg.serverTime);
+                  }
+                }
                 setLiveStatusUI(true, 'CONNECTED');
               } else {
                 setLiveStatusUI(true, 'CONNECTED');
