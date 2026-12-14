@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11g</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11h</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -247,6 +247,78 @@
       min-height: 0;
     }
     #view-game.hidden { display: none; }
+    .preview-size-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .preview-size-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preview-size-btn.active { background: var(--accent-blue); color: #fff; }
+    .stage-canvas-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    #view-game[data-preview="small"] {
+      grid-template-columns: minmax(270px, 380px) minmax(0, 1fr);
+    }
+    #view-game[data-preview="small"] .stage-aspect-box {
+      max-height: 230px;
+    }
+    #view-game[data-preview="small"] .stage-toolbar { margin-top: 0; }
+    #view-game[data-preview="small"] .clean-url-strip { margin-bottom: 0; }
+    @media (min-width: 1220px) {
+      #view-game[data-preview="small"] .producer-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+      }
+    }
+
+    #view-game[data-preview="off"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    #view-game[data-preview="off"] .stage-column {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: visible;
+    }
+    #view-game[data-preview="off"] .stage-toolbar {
+      margin-top: 0;
+      flex: 1 1 auto;
+    }
+    #view-game[data-preview="off"] .clean-url-strip {
+      margin-bottom: 0;
+      flex: 1 1 320px;
+    }
+    #view-game[data-preview="off"] .stage-aspect-box,
+    #view-game[data-preview="off"] .stage-canvas-controls,
+    #view-game[data-preview="off"] #stage-coords-readout {
+      display: none !important;
+    }
+    @media (min-width: 820px) {
+      #view-game[data-preview="off"] .producer-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+      }
+    }
 
     .stage-column {
       display: flex;
@@ -888,6 +960,14 @@
         max-height: 68dvh;
         width: 100%;
       }
+      #view-game[data-preview="small"] .stage-aspect-box {
+        max-width: 360px;
+        max-height: 204px;
+      }
+      #view-game[data-preview="off"] .stage-column {
+        flex-direction: column;
+        align-items: stretch;
+      }
       .producer-column {
         overflow: visible;
         padding-right: 0;
@@ -979,7 +1059,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11g · 2026-12-14</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11h · 2026-12-14</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1077,7 +1157,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11g · UPDATED 2026-12-14</span>
+        <span class="version-stamp">V11h · UPDATED 2026-12-14</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1099,9 +1179,17 @@
       <section class="stage-column">
         <div class="stage-toolbar">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button class="btn" id="btn-lock-layout" onclick="toggleLayoutLock()">Layout: Unlocked</button>
-            <button class="btn btn-blue" id="btn-snap-toggle" onclick="toggleSnapEnabled()" title="Snap graphics to other assets &amp; broadcast safe guides (hold Alt while dragging to bypass)">Snap: ON</button>
-            <button class="btn" onclick="resetDefaultPositions()">Reset Pos</button>
+            <div class="preview-size-group" role="group" aria-label="Preview size">
+              <span style="font-size:10px;font-weight:800;color:var(--text-dim);padding:0 5px;text-transform:uppercase;">Preview</span>
+              <button class="preview-size-btn active" data-preview-size="regular" onclick="setStagePreviewSize('regular')">Regular</button>
+              <button class="preview-size-btn" data-preview-size="small" onclick="setStagePreviewSize('small')">Small</button>
+              <button class="preview-size-btn" data-preview-size="off" onclick="setStagePreviewSize('off')">Off</button>
+            </div>
+            <div class="stage-canvas-controls">
+              <button class="btn" id="btn-lock-layout" onclick="toggleLayoutLock()">Layout: Unlocked</button>
+              <button class="btn btn-blue" id="btn-snap-toggle" onclick="toggleSnapEnabled()" title="Snap graphics to other assets &amp; broadcast safe guides (hold Alt while dragging to bypass)">Snap: ON</button>
+              <button class="btn" onclick="resetDefaultPositions()">Reset Pos</button>
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             <span id="stage-coords-readout" style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">1920&times;1080</span>
@@ -1281,6 +1369,15 @@
           </div>
         </div>
 
+        <!-- One-Tap Overlay, Full-Screen Slates & YouTube Video Pads (Top of Mind) -->
+        <div class="panel-card" id="card-tap-targets">
+          <div class="panel-title">
+            <span>One-Tap Graphics, Full-Screen Slates &amp; Videos</span>
+            <span id="live-overlay-badge" style="color:var(--text-dim);">READY</span>
+          </div>
+          <div class="pads-grid" id="trigger-pads-grid"></div>
+        </div>
+
         <!-- Period & Optional Game Clock -->
         <div class="panel-card">
           <div class="panel-title">
@@ -1327,15 +1424,6 @@
             <button class="chip-btn" onclick="applyAlertPreset('AUDIO', 'TEMPORARY AUDIO ISSUE', 'Working to restore rink mic', '#dc2626')">Audio Issue</button>
             <button class="chip-btn" onclick="applyAlertPreset('UPDATE', 'ZAMBONI FLOOD IN PROGRESS', 'Next period starting shortly', '#2563eb')">Zamboni Flood</button>
           </div>
-        </div>
-
-        <!-- One-Tap Overlay, Full-Screen Slates & YouTube Video Pads -->
-        <div class="panel-card">
-          <div class="panel-title">
-            <span>One-Tap Graphics, Full-Screen Slates &amp; Videos</span>
-            <span id="live-overlay-badge" style="color:var(--text-dim);">READY</span>
-          </div>
-          <div class="pads-grid" id="trigger-pads-grid"></div>
         </div>
       </aside>
     </main>
@@ -2074,7 +2162,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11g)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11h)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -2651,6 +2739,7 @@
       }
 
       if (!isKeeperMode) {
+        if (!isOverlayMode) applyStagePreviewSize();
         setupStageScaler();
         setupDragAndResize();
       }
@@ -2768,6 +2857,31 @@
         if (document.visibilityState === 'visible') acquire();
       });
       window.addEventListener('pointerdown', acquire, { passive: true });
+    }
+
+    const STAGE_PREVIEW_STORAGE_KEY = 'hockey_stage_preview_size_v1';
+    let stagePreviewSize = (() => {
+      try {
+        const s = localStorage.getItem(STAGE_PREVIEW_STORAGE_KEY);
+        return (s === 'small' || s === 'off' || s === 'regular') ? s : 'regular';
+      } catch (e) { return 'regular'; }
+    })();
+
+    function applyStagePreviewSize() {
+      const viewGame = document.getElementById('view-game');
+      if (viewGame) viewGame.dataset.preview = stagePreviewSize;
+      document.querySelectorAll('.preview-size-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.previewSize === stagePreviewSize);
+      });
+    }
+
+    function setStagePreviewSize(size) {
+      stagePreviewSize = (size === 'small' || size === 'off') ? size : 'regular';
+      try { localStorage.setItem(STAGE_PREVIEW_STORAGE_KEY, stagePreviewSize); } catch (e) {}
+      applyStagePreviewSize();
+      if (stagePreviewSize !== 'off') {
+        requestAnimationFrame(() => rescaleStageCanvas());
+      }
     }
 
     function preloadBroadcastMedia() {
