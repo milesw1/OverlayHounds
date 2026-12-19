@@ -80,6 +80,7 @@
   },
   "ticker": {
     "tag": "HOCKEY LIVE",
+    "position": "bottom",
     "showTag": true,
     "showCrawl": true,
     "speedSec": 26,
@@ -92,6 +93,7 @@
   },
   "sponsorLoop": {
     "enabled": true,
+    "placement": "floating",
     "tag": "PRESENTED BY",
     "showTag": true,
     "intervalSec": 8,

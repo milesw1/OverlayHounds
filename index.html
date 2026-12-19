@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11h</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11i</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -460,6 +460,9 @@
     #bottom-bar-layer.snap-target-highlight {
       box-shadow: inset 0 2px 0 rgba(244, 63, 94, 0.95), 0 -4px 14px rgba(244, 63, 94, 0.35);
     }
+    #bottom-bar-layer.pos-top.snap-target-highlight {
+      box-shadow: inset 0 -2px 0 rgba(244, 63, 94, 0.95), 0 4px 14px rgba(244, 63, 94, 0.35);
+    }
     .draggable-graphic.locked .resize-handle,
     .draggable-graphic.inactive .resize-handle { display: none !important; }
 
@@ -514,6 +517,27 @@
     .bug-period { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; color: #38bdf8; line-height: 1; text-transform: uppercase; }
     .bug-clock-box.no-clock .bug-period { font-size: 24px; color: #ffffff; }
     .bug-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 800; color: #ffffff; line-height: 1.05; margin-top: 2px; }
+    .bug-sponsor-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-width: 112px;
+      max-width: 184px;
+      padding: 4px 12px;
+      background: linear-gradient(180deg, #161f32 0%, #0b101b 100%);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      box-sizing: border-box;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .bug-sponsor-tag { font-family: var(--font-ui); font-size: 8px; font-weight: 800; letter-spacing: 0.11em; color: #94a3b8; text-transform: uppercase; line-height: 1; margin-bottom: 3px; white-space: nowrap; }
+    .bug-sponsor-content { display: flex; align-items: center; justify-content: center; width: 100%; flex: 1; min-height: 0; }
+    .bug-sponsor-media { max-width: 152px; max-height: 36px; object-fit: contain; display: block; }
+    .bug-sponsor-box.no-tag .bug-sponsor-media { max-height: 46px; }
+    .bug-sponsor-fallback { font-family: var(--font-tv); font-size: 16px; font-weight: 900; letter-spacing: 0.04em; color: #f8fafc; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 156px; line-height: 1.05; }
+    .bug-sponsor-box.no-tag .bug-sponsor-fallback { font-size: 19px; }
 
     /* =========================================================
        MODE B: FULL-WIDTH BOTTOM BROADCAST BAR & TICKER
@@ -536,6 +560,13 @@
       overflow: hidden;
     }
     #bottom-bar-layer.active { display: flex; }
+    #bottom-bar-layer.pos-top {
+      top: 0;
+      bottom: auto;
+      border-top: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
+    }
     .bbar-score-cluster { display: flex; align-items: stretch; flex-shrink: 0; background: #0d121d; border-right: 2px solid rgba(255, 255, 255, 0.16); }
     .bbar-team { display: flex; align-items: center; padding: 0 calc(11px * var(--bbar-scale)); gap: calc(8px * var(--bbar-scale)); position: relative; }
     .bbar-team-accent { width: calc(5px * var(--bbar-scale)); height: 100%; position: absolute; top: 0; bottom: 0; }
@@ -558,6 +589,27 @@
     .bbar-marquee-track { display: inline-flex; align-items: center; width: max-content; flex-shrink: 0; white-space: nowrap; font-family: var(--font-ui); font-size: calc(18px * var(--bbar-scale)); font-weight: 800; letter-spacing: 0.02em; color: #f1f5f9; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translate3d(0, 0, 0); animation: tickerScroll var(--ticker-dur, 24s) linear infinite; }
     .bbar-marquee-track span.sep { color: #ef4444; margin: 0 calc(20px * var(--bbar-scale)); font-weight: 900; }
     @keyframes tickerScroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(var(--ticker-shift, -50%), 0, 0); } }
+    .bbar-sponsor-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: auto;
+      min-width: calc(132px * var(--bbar-scale));
+      max-width: calc(210px * var(--bbar-scale));
+      padding: calc(4px * var(--bbar-scale)) calc(14px * var(--bbar-scale));
+      background: linear-gradient(180deg, #161f32 0%, #0b101b 100%);
+      border-left: 2px solid rgba(255, 255, 255, 0.16);
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .bbar-sponsor-tag { font-family: var(--font-ui); font-size: calc(7.5px * var(--bbar-scale)); font-weight: 800; letter-spacing: 0.12em; color: #94a3b8; text-transform: uppercase; line-height: 1.05; margin-bottom: calc(2px * var(--bbar-scale)); white-space: nowrap; }
+    .bbar-sponsor-content { display: flex; align-items: center; justify-content: center; width: 100%; flex: 1; min-height: 0; }
+    .bbar-sponsor-media { max-width: calc(176px * var(--bbar-scale)); max-height: calc(34px * var(--bbar-scale)); object-fit: contain; display: block; }
+    .bbar-sponsor-box.no-tag .bbar-sponsor-media { max-height: calc(44px * var(--bbar-scale)); }
+    .bbar-sponsor-fallback { font-family: var(--font-tv); font-size: calc(16px * var(--bbar-scale)); font-weight: 900; letter-spacing: 0.04em; color: #f8fafc; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(180px * var(--bbar-scale)); line-height: 1.05; }
+    .bbar-sponsor-box.no-tag .bbar-sponsor-fallback { font-size: calc(20px * var(--bbar-scale)); }
 
     /* =========================================================
        SPONSOR LOOP, BANNERS, CUSTOM UPPER-RIGHT ALERT & TAKEOVERS
@@ -1059,7 +1111,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11h · 2026-12-14</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11i · 2026-12-18</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1157,7 +1209,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11h · UPDATED 2026-12-14</span>
+        <span class="version-stamp">V11i · UPDATED 2026-12-18</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1185,6 +1237,8 @@
               <button class="preview-size-btn" data-preview-size="small" onclick="setStagePreviewSize('small')">Small</button>
               <button class="preview-size-btn" data-preview-size="off" onclick="setStagePreviewSize('off')">Off</button>
             </div>
+            <button class="btn" id="btn-bar-pos-toggle" onclick="toggleBarPosition()" title="Switch full-width scorebar/ticker between Bottom and Top of screen">Bar: Bottom</button>
+            <button class="btn" id="btn-sponsor-place-toggle" onclick="toggleSponsorPlacement()" title="Switch sponsor logo between floating corner box and incorporated inside the scorebar/scorebug">Sponsor: Floating</button>
             <div class="stage-canvas-controls">
               <button class="btn" id="btn-lock-layout" onclick="toggleLayoutLock()">Layout: Unlocked</button>
               <button class="btn btn-blue" id="btn-snap-toggle" onclick="toggleSnapEnabled()" title="Snap graphics to other assets &amp; broadcast safe guides (hold Alt while dragging to bypass)">Snap: ON</button>
@@ -1238,6 +1292,10 @@
                     <div class="bug-period" id="bug-period">1ST</div>
                     <div class="bug-time" id="bug-time">15:00</div>
                   </div>
+                  <div class="bug-sponsor-box" id="bug-sponsor-box">
+                    <div class="bug-sponsor-tag" id="bug-sponsor-tag">PRESENTED BY</div>
+                    <div class="bug-sponsor-content" id="bug-sponsor-content"></div>
+                  </div>
                 </div>
                 <div class="resize-handle" data-resize="scorebug"></div>
               </div>
@@ -1271,6 +1329,10 @@
                 <div class="bbar-ticker-label" id="bbar-ticker-tag" style="background:#c8102e;">HOCKEY LIVE</div>
                 <div class="bbar-marquee-viewport">
                   <div class="bbar-marquee-track" id="bbar-marquee-track"></div>
+                </div>
+                <div class="bbar-sponsor-box" id="bbar-sponsor-box">
+                  <div class="bbar-sponsor-tag" id="bbar-sponsor-tag">PRESENTED BY</div>
+                  <div class="bbar-sponsor-content" id="bbar-sponsor-content"></div>
                 </div>
               </div>
 
@@ -1626,14 +1688,21 @@
 
       <!-- Card 5: Scoreboard Mode & Editable Bottom Ticker -->
       <section class="panel-card">
-        <div class="panel-title"><span>Scoreboard Mode &amp; Bottom Broadcast Ticker</span></div>
+        <div class="panel-title"><span>Scoreboard Mode &amp; Full-Width Broadcast Bar / Ticker</span></div>
         <div class="form-row">
           <label>Active Scoreboard Display Mode</label>
           <select id="set-bug-mode" onchange="setScorebugMode(this.value)">
             <option value="compact">Compact Scorebug (130% Default Corner Box)</option>
-            <option value="bottom-bar">Full-Width Bottom Broadcast Bar + Ticker (1920&times;119)</option>
-            <option value="ticker-only">Bottom Ticker Crawl Only (No Score in Bar)</option>
+            <option value="bottom-bar">Full-Width Broadcast Bar + Ticker (1920&times;119)</option>
+            <option value="ticker-only">Full-Width Ticker Crawl Only (No Score in Bar)</option>
             <option value="hidden">Hidden (Banners &amp; Takeovers Only)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Full-Width Bar Position</label>
+          <select id="set-bar-position" onchange="updateTickerConfig('position', this.value)">
+            <option value="bottom">Bottom of Screen</option>
+            <option value="top">Top of Screen</option>
           </select>
         </div>
         <div class="list-item-row" style="margin-bottom:8px;">
@@ -1661,7 +1730,7 @@
           <div class="form-row"><label>Scroll Loop Speed (Seconds)</label><input type="number" id="set-ticker-speed" min="10" max="90" onchange="updateTickerConfig('speedSec', Number(this.value))" /></div>
         </div>
         <div class="form-row">
-          <label>Bottom Bar Height: <span id="set-ticker-height-val" style="color:var(--text);font-family:var(--font-mono);">119px</span></label>
+          <label>Broadcast Bar Height: <span id="set-ticker-height-val" style="color:var(--text);font-family:var(--font-mono);">119px</span></label>
           <input type="range" id="set-ticker-height" min="54" max="150" step="2" value="119" oninput="updateTickerConfig('heightPx', Number(this.value))" />
         </div>
         <div class="form-row">
@@ -1677,6 +1746,13 @@
       <!-- Card 6: Always-On Sponsor Loop Rotator (/assets/ + Upload + Inline Edit) -->
       <section class="panel-card">
         <div class="panel-title"><span>Always-On Sponsor Loop Rotator</span></div>
+        <div class="form-row">
+          <label>Sponsor Display Placement</label>
+          <select id="set-sponsor-placement" onchange="updateSponsorConfig('placement', this.value)">
+            <option value="floating">Floating Corner Box (Draggable)</option>
+            <option value="in-bar">Incorporated in Scorebar / Scorebug</option>
+          </select>
+        </div>
         <div class="form-grid-2">
           <div class="form-row"><label>Header Label</label><input type="text" id="set-sponsor-tag" maxlength="24" oninput="updateSponsorConfig('tag', this.value)" /></div>
           <div class="form-row"><label>Rotate Every (Sec)</label><input type="number" id="set-sponsor-interval" min="3" max="120" onchange="updateSponsorConfig('intervalSec', Number(this.value))" /></div>
@@ -1686,7 +1762,7 @@
           <input type="checkbox" id="chk-sponsor-show-tag" onchange="updateSponsorConfig('showTag', this.checked)" />
         </div>
         <div class="form-row">
-          <label>Advertiser Background Opacity: <span id="set-sponsor-backing-val" style="color:var(--text);font-family:var(--font-mono);">86%</span></label>
+          <label>Floating Box Background Opacity: <span id="set-sponsor-backing-val" style="color:var(--text);font-family:var(--font-mono);">86%</span></label>
           <input type="range" id="set-sponsor-backing-opacity" min="0" max="100" step="2" value="86" oninput="updateSponsorConfig('backingOpacity', Number(this.value))" />
         </div>
         <div class="form-row" style="margin-top:8px;">
@@ -2162,7 +2238,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11h)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11i)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -2207,6 +2283,7 @@
       settings: { fadeMs: 300, goalBannerSec: 6, infoBannerSec: 6, autoGoalBanner: true, houndsPlayerOverlay: true, houndsPlayerTakeover: true },
       ticker: {
         tag: 'HOCKEY LIVE',
+        position: 'bottom',
         showTag: true,
         showCrawl: true,
         speedSec: 26,
@@ -2218,7 +2295,7 @@
         ]
       },
       sponsorLoop: {
-        enabled: true, tag: 'PRESENTED BY', showTag: true, intervalSec: 8, backing: true, backingOpacity: 86,
+        enabled: true, placement: 'floating', tag: 'PRESENTED BY', showTag: true, intervalSec: 8, backing: true, backingOpacity: 86,
         items: [{ id: 'sp-1', name: 'SOO JR. GREYHOUNDS HOCKEY', logoPath: '', mediaKey: '' }]
       },
       customAlert: {
@@ -2541,6 +2618,8 @@
       }
       mergedSponsor.backing = mergedSponsor.backingOpacity > 0;
       mergedSponsor.showTag = override.sponsorLoop?.showTag !== undefined ? !!override.sponsorLoop.showTag : (base.sponsorLoop?.showTag !== undefined ? !!base.sponsorLoop.showTag : true);
+      const rawSponsorPlacement = override.sponsorLoop?.placement !== undefined ? override.sponsorLoop.placement : base.sponsorLoop?.placement;
+      mergedSponsor.placement = rawSponsorPlacement === 'in-bar' ? 'in-bar' : 'floating';
       if (Array.isArray(override.sponsorLoop?.items)) {
         mergedSponsor.items = override.sponsorLoop.items.slice(0, 50).filter((it) => it && typeof it === 'object').map((it, idx) => ({
           id: sanitizeId(it.id, `sp-${idx}`),
@@ -2553,6 +2632,8 @@
       }
 
       const mergedTicker = { ...base.ticker, ...(override.ticker || {}) };
+      const rawTickerPos = override.ticker?.position !== undefined ? override.ticker.position : base.ticker?.position;
+      mergedTicker.position = rawTickerPos === 'top' ? 'top' : 'bottom';
       mergedTicker.showTag = override.ticker?.showTag !== undefined ? !!override.ticker.showTag : (base.ticker?.showTag !== undefined ? !!base.ticker.showTag : true);
       mergedTicker.showCrawl = override.ticker?.showCrawl !== undefined ? !!override.ticker.showCrawl : (base.ticker?.showCrawl !== undefined ? !!base.ticker.showCrawl : true);
       if (Array.isArray(override.ticker?.messages)) {
@@ -3037,6 +3118,14 @@
       state.showPeriod = !!enabled;
       saveState(); renderAll(); publishState();
     }
+    function toggleBarPosition() {
+      state.ticker.position = state.ticker?.position === 'top' ? 'bottom' : 'top';
+      saveState(); renderAll(); publishState();
+    }
+    function toggleSponsorPlacement() {
+      state.sponsorLoop.placement = state.sponsorLoop?.placement === 'in-bar' ? 'floating' : 'in-bar';
+      saveState(); renderAll(); publishState();
+    }
     function toggleShowClock(enabled) {
       state.showClock = !!enabled;
       if (!state.showClock && state.clockRunning) stopClockInternal();
@@ -3048,14 +3137,21 @@
       const bbarScoreCluster = document.getElementById('bbar-score-cluster');
       const cycleBtn = document.getElementById('btn-bug-mode-cycle');
       const m = state.scorebugMode || 'compact';
-      if (cycleBtn) cycleBtn.textContent = BUG_MODE_LABELS[m] || 'Layout: Compact Bug';
+      const isTopBar = state.ticker?.position === 'top';
+      const cycleLabel = (m === 'bottom-bar')
+        ? (isTopBar ? 'Layout: Top Bar + Ticker' : 'Layout: Bottom Bar + Ticker')
+        : (m === 'ticker-only')
+          ? (isTopBar ? 'Layout: Top Ticker Only' : 'Layout: Bottom Ticker Only')
+          : (BUG_MODE_LABELS[m] || 'Layout: Compact Bug');
+      if (cycleBtn) cycleBtn.textContent = cycleLabel;
       if (compactEl) compactEl.style.display = (m === 'compact') ? 'block' : 'none';
       if (bottomBarEl) {
         const wasActive = bottomBarEl.classList.contains('active');
         const isBarActive = (m === 'bottom-bar' || m === 'ticker-only');
         bottomBarEl.classList.toggle('active', isBarActive);
+        bottomBarEl.classList.toggle('pos-top', isTopBar);
         if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
-        if (isBarActive && !wasActive) { lastTickerHeightPx = 0; renderBottomTicker(); }
+        if (isBarActive && !wasActive) { lastTickerHeightPx = 0; }
         if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
       }
     }
@@ -3113,17 +3209,18 @@
         const bottomBarEl = document.getElementById('bottom-bar-layer');
         if (bottomBarEl && bottomBarEl.classList.contains('active')) {
           const bh = bottomBarEl.offsetHeight || 68;
-          const top = 1080 - bh;
+          const isTop = state.ticker?.position === 'top';
+          const top = isTop ? 0 : (1080 - bh);
           peers.push({
             key: 'bottombar',
-            label: TARGET_LABELS.bottombar,
+            label: isTop ? 'TOP BAR' : TARGET_LABELS.bottombar,
             el: bottomBarEl,
             left: 0,
             centerX: 960,
             right: 1920,
             top,
             centerY: top + bh / 2,
-            bottom: 1080
+            bottom: top + bh
           });
         }
         return peers;
@@ -4131,8 +4228,8 @@
       applyScorebugModeVisibility();
       applyElementPositions();
       renderScorebug();
-      renderBottomTicker();
       renderSponsorLoop();
+      renderBottomTicker();
       renderActiveBanner();
       renderCustomAlert();
       renderActiveTakeover();
@@ -4147,6 +4244,18 @@
       }
       const spBtn = document.getElementById('btn-sponsor-toggle');
       if (spBtn) { spBtn.textContent = state.sponsorLoop.enabled ? 'Sponsor Loop: ON' : 'Sponsor Loop: OFF'; spBtn.classList.toggle('btn-green', state.sponsorLoop.enabled); }
+      const barPosBtn = document.getElementById('btn-bar-pos-toggle');
+      if (barPosBtn) {
+        const isTop = state.ticker?.position === 'top';
+        barPosBtn.textContent = isTop ? 'Bar: Top' : 'Bar: Bottom';
+        barPosBtn.classList.toggle('btn-blue', isTop);
+      }
+      const spPlaceBtn = document.getElementById('btn-sponsor-place-toggle');
+      if (spPlaceBtn) {
+        const inBar = state.sponsorLoop?.placement === 'in-bar';
+        spPlaceBtn.textContent = inBar ? 'Sponsor: In Bar' : 'Sponsor: Floating';
+        spPlaceBtn.classList.toggle('btn-blue', inBar);
+      }
       renderGameControls();
       renderUndoButtons();
       renderTriggerPads();
@@ -4370,7 +4479,10 @@
       const trackEl = document.getElementById('bbar-marquee-track');
       if (!tagEl || !trackEl) return;
       const heightPx = clampNum(state.ticker?.heightPx, 54, 150, 119);
-      if (barEl) barEl.style.setProperty('--bbar-scale', (heightPx / 54).toFixed(3));
+      if (barEl) {
+        barEl.style.setProperty('--bbar-scale', (heightPx / 54).toFixed(3));
+        barEl.classList.toggle('pos-top', state.ticker?.position === 'top');
+      }
       const tag = state.ticker.tag || 'HOCKEY LIVE';
       const color = sanitizeHexColor(state.home.color, '#c8102e');
       const speedSec = Math.max(10, Number(state.ticker.speedSec) || 26);
@@ -4387,7 +4499,8 @@
       if (!showCrawl) return;
       trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
 
-      const sig = JSON.stringify({ msgs, showTag });
+      const sponsorInBar = !!(state.sponsorLoop?.enabled && state.sponsorLoop?.placement === 'in-bar' && (state.sponsorLoop.items || []).length > 0);
+      const sig = JSON.stringify({ msgs, showTag, sponsorInBar, mode: state.scorebugMode || 'compact' });
       tagEl.style.background = color;
       trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
 
@@ -4411,6 +4524,33 @@
       requestAnimationFrame(applyShift);
     }
 
+    function populateSponsorSlot(slotEl, imgSrc, name, mediaClass, fallbackClass) {
+      if (!slotEl) return;
+      const sig = `${imgSrc}|${name || ''}|${mediaClass}`;
+      if (slotEl.dataset.sig === sig) return;
+      slotEl.dataset.sig = sig;
+      slotEl.textContent = '';
+      if (imgSrc) {
+        const img = document.createElement('img');
+        img.className = mediaClass;
+        img.src = imgSrc;
+        img.alt = name || 'Sponsor';
+        img.addEventListener('error', () => {
+          slotEl.textContent = '';
+          const fb = document.createElement('div');
+          fb.className = fallbackClass;
+          fb.textContent = name || 'SPONSOR';
+          slotEl.appendChild(fb);
+        }, { once: true });
+        slotEl.appendChild(img);
+      } else {
+        const fb = document.createElement('div');
+        fb.className = fallbackClass;
+        fb.textContent = name || 'SPONSOR';
+        slotEl.appendChild(fb);
+      }
+    }
+
     function renderSponsorLoop() {
       const targetSec = Math.max(3, Number(state.sponsorLoop?.intervalSec) || 8);
       if (!isKeeperMode && lastSponsorTimerSec && lastSponsorTimerSec !== targetSec) {
@@ -4420,42 +4560,60 @@
       const inner = document.getElementById('sponsor-bug-inner');
       const tagEl = document.getElementById('sponsor-tag-text');
       const slotEl = document.getElementById('sponsor-slot-content');
+      const bugBox = document.getElementById('bug-sponsor-box');
+      const bugTag = document.getElementById('bug-sponsor-tag');
+      const bugSlot = document.getElementById('bug-sponsor-content');
+      const bbarBox = document.getElementById('bbar-sponsor-box');
+      const bbarTag = document.getElementById('bbar-sponsor-tag');
+      const bbarSlot = document.getElementById('bbar-sponsor-content');
       if (!node || !inner || !slotEl) return;
+
       const items = state.sponsorLoop.items || [];
-      if (!state.sponsorLoop.enabled || items.length === 0) { node.style.display = 'none'; return; }
-      node.style.display = 'block';
-      const opacityPct = clampNum(state.sponsorLoop.backingOpacity, 0, 100, state.sponsorLoop.backing === false ? 0 : 86);
-      const alpha = +(opacityPct / 100).toFixed(2);
-      inner.classList.toggle('with-backing', opacityPct > 0);
-      inner.style.background = opacityPct > 0 ? `rgba(11, 15, 24, ${alpha})` : 'transparent';
-      inner.style.borderColor = opacityPct > 0 ? `rgba(255, 255, 255, ${+(0.18 * (opacityPct / 100)).toFixed(3)})` : 'transparent';
-      inner.style.boxShadow = opacityPct > 0 ? `0 8px 24px rgba(0, 0, 0, ${+(0.62 * (opacityPct / 100)).toFixed(3)})` : 'none';
-      tagEl.textContent = state.sponsorLoop.tag || 'PRESENTED BY';
-      tagEl.style.display = (state.sponsorLoop.showTag !== false) ? 'block' : 'none';
+      const enabled = !!state.sponsorLoop.enabled && items.length > 0;
+      const inBar = state.sponsorLoop.placement === 'in-bar';
+      const mode = state.scorebugMode || 'compact';
+      const showFloating = enabled && !inBar;
+      const showInCompact = enabled && inBar && mode === 'compact';
+      const showInBar = enabled && inBar && (mode === 'bottom-bar' || mode === 'ticker-only');
+
+      const wasInBar = !!(bbarBox && bbarBox.style.display === 'flex');
+      node.style.display = showFloating ? 'block' : 'none';
+      if (bugBox) bugBox.style.display = showInCompact ? 'flex' : 'none';
+      if (bbarBox) bbarBox.style.display = showInBar ? 'flex' : 'none';
+      if (wasInBar !== showInBar) renderBottomTicker();
+      if (!enabled) return;
+
+      const tagText = state.sponsorLoop.tag || 'PRESENTED BY';
+      const showTag = state.sponsorLoop.showTag !== false;
       const item = items[sponsorIndex % items.length];
       const imgSrc = resolveAssetSrc(item.logoPath, item.mediaKey);
-      const sig = `${imgSrc}|${item.name || ''}`;
-      if (slotEl.dataset.sig === sig) return;
-      slotEl.dataset.sig = sig;
-      slotEl.textContent = '';
-      if (imgSrc) {
-        const img = document.createElement('img');
-        img.className = 'sponsor-media';
-        img.src = imgSrc;
-        img.alt = item.name || 'Sponsor';
-        img.addEventListener('error', () => {
-          slotEl.textContent = '';
-          const fb = document.createElement('div');
-          fb.className = 'sponsor-fallback-text';
-          fb.textContent = item.name || 'SPONSOR';
-          slotEl.appendChild(fb);
-        }, { once: true });
-        slotEl.appendChild(img);
-      } else {
-        const fb = document.createElement('div');
-        fb.className = 'sponsor-fallback-text';
-        fb.textContent = item.name || 'SPONSOR';
-        slotEl.appendChild(fb);
+
+      if (showFloating) {
+        const opacityPct = clampNum(state.sponsorLoop.backingOpacity, 0, 100, state.sponsorLoop.backing === false ? 0 : 86);
+        const alpha = +(opacityPct / 100).toFixed(2);
+        inner.classList.toggle('with-backing', opacityPct > 0);
+        inner.style.background = opacityPct > 0 ? `rgba(11, 15, 24, ${alpha})` : 'transparent';
+        inner.style.borderColor = opacityPct > 0 ? `rgba(255, 255, 255, ${+(0.18 * (opacityPct / 100)).toFixed(3)})` : 'transparent';
+        inner.style.boxShadow = opacityPct > 0 ? `0 8px 24px rgba(0, 0, 0, ${+(0.62 * (opacityPct / 100)).toFixed(3)})` : 'none';
+        tagEl.textContent = tagText;
+        tagEl.style.display = showTag ? 'block' : 'none';
+        populateSponsorSlot(slotEl, imgSrc, item.name, 'sponsor-media', 'sponsor-fallback-text');
+      }
+      if (showInCompact && bugBox) {
+        bugBox.classList.toggle('no-tag', !showTag);
+        if (bugTag) {
+          bugTag.textContent = tagText;
+          bugTag.style.display = showTag ? 'block' : 'none';
+        }
+        populateSponsorSlot(bugSlot, imgSrc, item.name, 'bug-sponsor-media', 'bug-sponsor-fallback');
+      }
+      if (showInBar && bbarBox) {
+        bbarBox.classList.toggle('no-tag', !showTag);
+        if (bbarTag) {
+          bbarTag.textContent = tagText;
+          bbarTag.style.display = showTag ? 'block' : 'none';
+        }
+        populateSponsorSlot(bbarSlot, imgSrc, item.name, 'bbar-sponsor-media', 'bbar-sponsor-fallback');
       }
     }
 
@@ -4799,6 +4957,8 @@
       const chkTickerCrawl = document.getElementById('chk-setup-ticker-crawl');
       if (chkTickerCrawl) chkTickerCrawl.checked = state.ticker.showCrawl !== false;
       bugModeSel.value = state.scorebugMode || 'compact';
+      const barPosSel = document.getElementById('set-bar-position');
+      if (barPosSel) barPosSel.value = state.ticker?.position === 'top' ? 'top' : 'bottom';
       setInputIfNotFocused('set-ticker-tag', state.ticker.tag || 'HOCKEY LIVE');
       setInputIfNotFocused('set-ticker-speed', state.ticker.speedSec || 26);
       const bbarH = clampNum(state.ticker.heightPx, 54, 150, 119);
@@ -4820,6 +4980,8 @@
       setInputIfNotFocused('set-goal-sec', state.settings.goalBannerSec);
       setInputIfNotFocused('set-info-sec', state.settings.infoBannerSec);
       setInputIfNotFocused('set-sponsor-tag', state.sponsorLoop.tag);
+      const spPlaceSel = document.getElementById('set-sponsor-placement');
+      if (spPlaceSel) spPlaceSel.value = state.sponsorLoop?.placement === 'in-bar' ? 'in-bar' : 'floating';
       setInputIfNotFocused('set-sponsor-interval', state.sponsorLoop.intervalSec);
       const chkSponsorTag = document.getElementById('chk-sponsor-show-tag');
       if (chkSponsorTag) chkSponsorTag.checked = state.sponsorLoop.showTag !== false;
@@ -4958,12 +5120,14 @@
     /* --- Tickers --- */
     function updateTickerConfig(key, val) {
       if (key === 'speedSec') state.ticker[key] = clampNum(val, 10, 90, 26);
+      else if (key === 'position') state.ticker.position = val === 'top' ? 'top' : 'bottom';
       else if (key === 'heightPx') {
         state.ticker[key] = clampNum(val, 54, 150, 119);
         const lbl = document.getElementById('set-ticker-height-val');
         if (lbl) lbl.textContent = `${state.ticker[key]}px`;
       } else state.ticker[key] = val;
-      renderScorebug(); renderBottomTicker();
+      if (key === 'position') { applyScorebugModeVisibility(); renderAll(); }
+      else { renderScorebug(); renderBottomTicker(); }
       if (key === 'tag' || key === 'heightPx') scheduleDebouncedStateSync(220);
       else { saveState(); publishState(); }
     }
@@ -5000,6 +5164,7 @@
     function toggleSponsorLoop() { state.sponsorLoop.enabled = !state.sponsorLoop.enabled; saveState(); renderAll(); publishState(); }
     function updateSponsorConfig(key, val) {
       if (key === 'intervalSec') state.sponsorLoop.intervalSec = clampNum(val, 3, 120, 8);
+      else if (key === 'placement') state.sponsorLoop.placement = val === 'in-bar' ? 'in-bar' : 'floating';
       else if (key === 'backingOpacity') {
         const pct = clampNum(val, 0, 100, 86);
         state.sponsorLoop.backingOpacity = pct;
@@ -5009,7 +5174,12 @@
       } else {
         state.sponsorLoop[key] = val;
       }
-      renderSponsorLoop();
+      if (key === 'placement') {
+        renderAll();
+      } else {
+        renderSponsorLoop();
+        renderBottomTicker();
+      }
       if (key === 'intervalSec') startSponsorTimer();
       if (key === 'tag' || key === 'backingOpacity') scheduleDebouncedStateSync(220);
       else { saveState(); publishState(); }

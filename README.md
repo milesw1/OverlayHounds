@@ -1,4 +1,7 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11h)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11i)
+
+## V11i Update
+1. **Top / Bottom Scorebar Position Toggle & Incorporated Sponsor Logo**: Toggle the full-width broadcast bar/ticker between Bottom and Top of screen (with updated drag-snap guides), and switch the sponsor rotator between the draggable Floating Corner Box or docked directly inside the right side of the full-width broadcast bar and compact scorebug.
 
 ## V11b Update
 1. **Larger Goal Takeover Cutout & Pregame Starting Lineup**: Enlarged the full-screen goal takeover player photo by 50% with text layered cleanly over the bottom edge, and added a Hounds Starting Lineup selector (LW, C, RW, LD, RD, G) with a 1080p pregame overlay.
@@ -11,7 +14,7 @@
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11h · UPDATED 2026-12-14` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11i · UPDATED 2026-12-18` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.
