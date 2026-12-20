@@ -1,4 +1,9 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11i)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11j)
+
+## V11j Update
+1. **Top / Bottom Full Bar Scoreboard Segmented Toggle**: Added dedicated one-tap `Full Bar: Top | Bottom` segmented toggle controls in both the Game Mode toolbar and Setup & Layout (with top-bar-aware default position reset and updated Broadcast Bar labels).
+2. **Sync, Clock & Overlay Bug Fixes**: Fixed the `Auto-Pop Goal Banner` checkbox bug, ensured goals always sync even when auto-banners are off, fixed Studio SSE reconnect/wake resync, prevented sleeping tabs from rewinding a running clock, hardened asset deletion/rename against non-media files (like `manifest.json`), prevented stale image error callbacks, blocked hotkeys behind the Broadcast PIN modal, and fixed simultaneous banner + takeover `LIVE` pad indicators.
+3. **Server & Client Performance Improvements**: Consolidated SSE heartbeats into a single per-room loop with client deduplication and dead-socket cleanup, made asset uploads non-blocking atomic writes, pre-warmed compressed `index.html` caching with `/favicon.ico` handling, separated clock ticks from full scorebug DOM updates, memoized producer controls/trigger pads/positions, and added lazy thumbnail loading with `DocumentFragment` batching.
 
 ## V11i Update
 1. **Top / Bottom Scorebar Position Toggle & Incorporated Sponsor Logo**: Toggle the full-width broadcast bar/ticker between Bottom and Top of screen (with updated drag-snap guides), and switch the sponsor rotator between the draggable Floating Corner Box or docked directly inside the right side of the full-width broadcast bar and compact scorebug.
@@ -14,7 +19,7 @@
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11i · UPDATED 2026-12-18` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11j · UPDATED 2026-12-19` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.

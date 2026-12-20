@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11i</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11j</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='16' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -269,6 +270,40 @@
       white-space: nowrap;
     }
     .preview-size-btn.active { background: var(--accent-blue); color: #fff; }
+    .bar-pos-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .bar-pos-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-dim);
+      padding: 0 5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .bar-pos-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+    .bar-pos-btn:hover { color: var(--text); }
+    .bar-pos-btn.active { background: var(--accent-blue); color: #fff; }
+    .bar-pos-group.setup-full { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 3px; }
+    .bar-pos-group.setup-full .bar-pos-btn { font-size: 11px; padding: 7px 10px; }
     .stage-canvas-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     #view-game[data-preview="small"] {
@@ -1090,6 +1125,7 @@
       .btn { min-height: 36px; }
       .btn-xs { min-height: 32px; padding: 5px 9px; font-size: 11px; }
       .period-pill, .pill-toggle { min-height: 34px; padding: 5px 9px; }
+      .bar-pos-btn, .preview-size-btn { min-height: 30px; padding: 5px 9px; }
       .draggable-graphic:not(.locked):not(.inactive) .resize-handle {
         opacity: 0.85;
         width: 30px;
@@ -1111,7 +1147,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11i · 2026-12-18</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11j · 2026-12-19</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1209,7 +1245,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11i · UPDATED 2026-12-18</span>
+        <span class="version-stamp">V11j · UPDATED 2026-12-19</span>
       </div>
 
       <nav class="nav-tabs">
@@ -1237,7 +1273,11 @@
               <button class="preview-size-btn" data-preview-size="small" onclick="setStagePreviewSize('small')">Small</button>
               <button class="preview-size-btn" data-preview-size="off" onclick="setStagePreviewSize('off')">Off</button>
             </div>
-            <button class="btn" id="btn-bar-pos-toggle" onclick="toggleBarPosition()" title="Switch full-width scorebar/ticker between Bottom and Top of screen">Bar: Bottom</button>
+            <div class="bar-pos-group" id="bar-pos-toggle-group" role="group" aria-label="Full bar scoreboard position" title="Place the full-width broadcast scoreboard bar at the Top or Bottom of screen">
+              <span class="bar-pos-label">Full Bar</span>
+              <button type="button" class="bar-pos-btn" data-bar-pos="top" aria-pressed="false" onclick="setBarPosition('top')">Top</button>
+              <button type="button" class="bar-pos-btn active" data-bar-pos="bottom" aria-pressed="true" onclick="setBarPosition('bottom')">Bottom</button>
+            </div>
             <button class="btn" id="btn-sponsor-place-toggle" onclick="toggleSponsorPlacement()" title="Switch sponsor logo between floating corner box and incorporated inside the scorebar/scorebug">Sponsor: Floating</button>
             <div class="stage-canvas-controls">
               <button class="btn" id="btn-lock-layout" onclick="toggleLayoutLock()">Layout: Unlocked</button>
@@ -1693,17 +1733,17 @@
           <label>Active Scoreboard Display Mode</label>
           <select id="set-bug-mode" onchange="setScorebugMode(this.value)">
             <option value="compact">Compact Scorebug (130% Default Corner Box)</option>
-            <option value="bottom-bar">Full-Width Broadcast Bar + Ticker (1920&times;119)</option>
-            <option value="ticker-only">Full-Width Ticker Crawl Only (No Score in Bar)</option>
+            <option value="bottom-bar">Full-Width Broadcast Bar + Ticker (Top or Bottom)</option>
+            <option value="ticker-only">Full-Width Ticker Crawl Only (Top or Bottom)</option>
             <option value="hidden">Hidden (Banners &amp; Takeovers Only)</option>
           </select>
         </div>
         <div class="form-row">
-          <label>Full-Width Bar Position</label>
-          <select id="set-bar-position" onchange="updateTickerConfig('position', this.value)">
-            <option value="bottom">Bottom of Screen</option>
-            <option value="top">Top of Screen</option>
-          </select>
+          <label>Full Bar Scoreboard Position</label>
+          <div class="bar-pos-group setup-full" role="group" aria-label="Full bar scoreboard position in setup">
+            <button type="button" class="bar-pos-btn" data-bar-pos="top" aria-pressed="false" onclick="setBarPosition('top')">Top of Screen</button>
+            <button type="button" class="bar-pos-btn active" data-bar-pos="bottom" aria-pressed="true" onclick="setBarPosition('bottom')">Bottom of Screen</button>
+          </div>
         </div>
         <div class="list-item-row" style="margin-bottom:8px;">
           <span><strong>Show Shots on Goal (SOG)</strong></span>
@@ -1718,7 +1758,7 @@
           <input type="checkbox" id="chk-setup-show-period" onchange="toggleShowPeriod(this.checked)" />
         </div>
         <div class="list-item-row" style="margin-bottom:6px;">
-          <span><strong>Show Bottom Bar Tag Pill</strong></span>
+          <span><strong>Show Broadcast Bar Tag Pill</strong></span>
           <input type="checkbox" id="chk-setup-ticker-tag" onchange="updateTickerConfig('showTag', this.checked)" />
         </div>
         <div class="list-item-row" style="margin-bottom:8px;">
@@ -1726,7 +1766,7 @@
           <input type="checkbox" id="chk-setup-ticker-crawl" onchange="updateTickerConfig('showCrawl', this.checked)" />
         </div>
         <div class="form-grid-2">
-          <div class="form-row"><label>Bottom Bar Tag Label</label><input type="text" id="set-ticker-tag" maxlength="20" oninput="updateTickerConfig('tag', this.value)" /></div>
+          <div class="form-row"><label>Broadcast Bar Tag Label</label><input type="text" id="set-ticker-tag" maxlength="20" oninput="updateTickerConfig('tag', this.value)" /></div>
           <div class="form-row"><label>Scroll Loop Speed (Seconds)</label><input type="number" id="set-ticker-speed" min="10" max="90" onchange="updateTickerConfig('speedSec', Number(this.value))" /></div>
         </div>
         <div class="form-row">
@@ -1734,7 +1774,7 @@
           <input type="range" id="set-ticker-height" min="54" max="150" step="2" value="119" oninput="updateTickerConfig('heightPx', Number(this.value))" />
         </div>
         <div class="form-row">
-          <label>Add or Edit Bottom Ticker Message</label>
+          <label>Add or Edit Ticker Crawl Message</label>
           <div class="input-action-row">
             <input type="text" id="new-ticker-msg" placeholder="e.g. U10 AA SOO JR. GREYHOUNDS • NEXT GAME 4:30 PM" />
             <button class="btn btn-blue" id="btn-save-ticker" onclick="saveTickerMessage()">+ Add</button>
@@ -2192,7 +2232,7 @@
       } catch (e) {}
     }
 
-    async function uploadFileToAssetsApi(filename, dataUrl, folder = '') {
+    async function uploadFileToAssetsApi(filename, dataUrl, folder = '', skipRefresh = false) {
       if (isOverlayMode || !serverAvailable) return null;
       try {
         const res = await fetch('./api/assets', {
@@ -2213,7 +2253,7 @@
           showStudioToast(data.error || 'Could not upload asset to /assets/.', 'error');
           return null;
         }
-        await refreshServerAssets(false);
+        if (!skipRefresh) await refreshServerAssets(false);
         return data.asset;
       } catch (e) {
         return null;
@@ -2238,7 +2278,7 @@
     }
 
     /* =========================================================
-       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11i)
+       APPLICATION STATE & CONFIG.JSON FLAT-FILE DEFAULTS (v11j)
        ========================================================= */
     const STORAGE_KEY = 'hockey_broadcast_state_v9';
     const PRESETS_STORAGE_KEY = 'hockey_broadcast_team_presets_v9';
@@ -2356,15 +2396,30 @@
     let editingSlateIdx = null;
     let editingSlateId = '';
 
-    // Render diff signatures (prevents iframe/video restarts, marquee resets, and logo flicker)
+    // Render diff signatures & hot DOM cache (prevents iframe/video restarts, marquee resets, and redundant DOM work)
+    const domElCache = new Map();
+    function getEl(id) {
+      let el = domElCache.get(id);
+      if (el && el.isConnected) return el;
+      el = document.getElementById(id);
+      if (el) domElCache.set(id, el);
+      return el;
+    }
     const renderedLogoSig = new Map();
+    const lastAppliedPosSig = new Map();
+    let lastAppliedFadeMs = -1;
     let lastCompactBugSig = '';
     let lastBottomBarSig = '';
     let lastKeeperSig = '';
     let lastKeeperPillsPeriod = '';
+    let lastGameControlsSig = '';
+    let lastTriggerPadsSig = '';
     let lastSponsorTimerSec = 0;
     let lastTickerSig = '';
     let lastTickerHeightPx = 0;
+    let lastTickerViewW = 0;
+    let tickerMeasureRafId = 0;
+    let assetsRefreshDebounceTimer = null;
     let lastBannerSig = '';
     let lastAlertSig = '';
     let lastTakeoverSig = '';
@@ -2826,7 +2881,17 @@
       }
       setupKeyboardShortcuts();
       renderAll();
-      if (!isKeeperMode) startSponsorTimer();
+      if (!isKeeperMode) {
+        startSponsorTimer();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            if (state.scorebugMode === 'bottom-bar' || state.scorebugMode === 'ticker-only') {
+              lastTickerSig = '';
+              renderBottomTicker();
+            }
+          }).catch(() => {});
+        }
+      }
       updateCleanViewUrls();
       initBroadcastChannel();
 
@@ -2992,8 +3057,17 @@
        STAGE SCALING, DRAG/RESIZE & KEYBOARD SHORTCUTS
        ========================================================= */
     function setupStageScaler() {
-      const canvas = document.getElementById('broadcast-canvas');
+      const canvas = getEl('broadcast-canvas');
       if (!canvas) return;
+      let scaleRafId = 0;
+      const schedule = (fn) => () => {
+        if (scaleRafId) return;
+        scaleRafId = requestAnimationFrame(() => {
+          scaleRafId = 0;
+          fn();
+        });
+      };
+
       if (isOverlayMode) {
         const rescaleOverlay = () => {
           const vw = window.innerWidth;
@@ -3011,13 +3085,14 @@
           const offsetY = Math.round((vh - 1080 * scale) / 2);
           canvas.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
         };
-        window.addEventListener('resize', rescaleOverlay);
-        window.addEventListener('orientationchange', rescaleOverlay);
+        const throttledOverlay = schedule(rescaleOverlay);
+        window.addEventListener('resize', throttledOverlay, { passive: true });
+        window.addEventListener('orientationchange', throttledOverlay, { passive: true });
         rescaleOverlay();
         return;
       }
 
-      const box = document.getElementById('stage-aspect-box');
+      const box = getEl('stage-aspect-box');
       if (!box) return;
       const rescale = () => {
         const rect = box.getBoundingClientRect();
@@ -3027,15 +3102,16 @@
         const offsetY = Math.round((rect.height - 1080 * scale) / 2);
         canvas.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
       };
+      const throttledRescale = schedule(rescale);
       rescaleStageCanvas = rescale;
-      new ResizeObserver(rescale).observe(box);
-      window.addEventListener('resize', rescale);
+      new ResizeObserver(throttledRescale).observe(box);
+      window.addEventListener('resize', throttledRescale, { passive: true });
       window.addEventListener('orientationchange', () => {
-        rescale();
+        throttledRescale();
         setTimeout(rescale, 180);
-      });
+      }, { passive: true });
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', rescale);
+        window.visualViewport.addEventListener('resize', throttledRescale, { passive: true });
       }
       rescale();
     }
@@ -3046,6 +3122,10 @@
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
 
+        // Block all hotkeys while server Broadcast PIN lock modal is active
+        const adminPinModal = getEl('admin-pin-modal');
+        if (adminPinModal && adminPinModal.classList.contains('open')) return;
+
         if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
           e.preventDefault();
           undoLastAction();
@@ -3054,7 +3134,7 @@
         if (e.metaKey || e.ctrlKey || e.altKey) return;
 
         const openModals = ['sync-modal', 'assets-modal', 'match-export-modal', 'goal-scorer-modal']
-          .map((id) => document.getElementById(id))
+          .map((id) => getEl(id))
           .filter((el) => el && el.classList.contains('open'));
 
         if (e.key === 'Escape') {
@@ -3118,9 +3198,24 @@
       state.showPeriod = !!enabled;
       saveState(); renderAll(); publishState();
     }
-    function toggleBarPosition() {
-      state.ticker.position = state.ticker?.position === 'top' ? 'bottom' : 'top';
+    function setBarPosition(pos) {
+      const next = pos === 'top' ? 'top' : 'bottom';
+      if (state.ticker?.position === next) return;
+      state.ticker.position = next;
       saveState(); renderAll(); publishState();
+      if (!isOverlayMode && !isKeeperMode) {
+        const inBarMode = state.scorebugMode === 'bottom-bar' || state.scorebugMode === 'ticker-only';
+        const label = next === 'top' ? 'Top' : 'Bottom';
+        showStudioToast(
+          inBarMode
+            ? `Full bar scoreboard moved to ${label}`
+            : `Full bar position set to ${label} (switch Layout to Full Bar to preview)`,
+          'info'
+        );
+      }
+    }
+    function toggleBarPosition() {
+      setBarPosition(state.ticker?.position === 'top' ? 'bottom' : 'top');
     }
     function toggleSponsorPlacement() {
       state.sponsorLoop.placement = state.sponsorLoop?.placement === 'in-bar' ? 'floating' : 'in-bar';
@@ -3132,10 +3227,10 @@
       saveState(); renderAll(); publishState();
     }
     function applyScorebugModeVisibility() {
-      const compactEl = document.getElementById('scorebug-node');
-      const bottomBarEl = document.getElementById('bottom-bar-layer');
-      const bbarScoreCluster = document.getElementById('bbar-score-cluster');
-      const cycleBtn = document.getElementById('btn-bug-mode-cycle');
+      const compactEl = getEl('scorebug-node');
+      const bottomBarEl = getEl('bottom-bar-layer');
+      const bbarScoreCluster = getEl('bbar-score-cluster');
+      const cycleBtn = getEl('btn-bug-mode-cycle');
       const m = state.scorebugMode || 'compact';
       const isTopBar = state.ticker?.position === 'top';
       const cycleLabel = (m === 'bottom-bar')
@@ -3143,7 +3238,7 @@
         : (m === 'ticker-only')
           ? (isTopBar ? 'Layout: Top Ticker Only' : 'Layout: Bottom Ticker Only')
           : (BUG_MODE_LABELS[m] || 'Layout: Compact Bug');
-      if (cycleBtn) cycleBtn.textContent = cycleLabel;
+      if (cycleBtn && cycleBtn.textContent !== cycleLabel) cycleBtn.textContent = cycleLabel;
       if (compactEl) compactEl.style.display = (m === 'compact') ? 'block' : 'none';
       if (bottomBarEl) {
         const wasActive = bottomBarEl.classList.contains('active');
@@ -3151,8 +3246,7 @@
         bottomBarEl.classList.toggle('active', isBarActive);
         bottomBarEl.classList.toggle('pos-top', isTopBar);
         if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
-        if (isBarActive && !wasActive) { lastTickerHeightPx = 0; }
-        if (bbarScoreCluster) bbarScoreCluster.style.display = (m === 'bottom-bar') ? 'flex' : 'none';
+        if (isBarActive && !wasActive) { lastTickerHeightPx = 0; lastTickerSig = ''; }
       }
     }
 
@@ -3473,12 +3567,16 @@
     }
 
     function applyElementPositions() {
+      const locked = !!state.layoutLocked;
       ['scorebug', 'sponsor', 'banner', 'alert'].forEach((key) => {
-        const el = document.getElementById(`${key}-node`);
+        const el = getEl(`${key}-node`);
         const p = state.positions[key];
         if (!el || !p) return;
+        const sig = `${p.x}|${p.y}|${p.scale}|${locked}`;
+        if (lastAppliedPosSig.get(key) === sig) return;
+        lastAppliedPosSig.set(key, sig);
         el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) scale(${p.scale})`;
-        el.classList.toggle('locked', !!state.layoutLocked);
+        el.classList.toggle('locked', locked);
       });
     }
 
@@ -3489,7 +3587,19 @@
       renderAll();
       showStudioToast(state.snapEnabled ? 'Smart asset & guide snapping ON' : 'Snapping OFF (freehand positioning)', 'info');
     }
-    function resetDefaultPositions() { state.positions = JSON.parse(JSON.stringify(DEFAULT_POSITIONS)); saveState(); applyElementPositions(); renderNumericCoords(); publishState(); showStudioToast('Positions reset to defaults', 'info'); }
+    function resetDefaultPositions() {
+      const next = cloneSimple(DEFAULT_POSITIONS);
+      const barActive = state.scorebugMode === 'bottom-bar' || state.scorebugMode === 'ticker-only';
+      if (barActive && state.ticker?.position === 'top') {
+        const topClearY = clampNum(state.ticker?.heightPx, 54, 150, 119) + 16;
+        next.banner.y = topClearY;
+        next.alert.y = topClearY;
+        next.sponsor.y = Math.max(DEFAULT_POSITIONS.sponsor.y, topClearY);
+      }
+      state.positions = next;
+      saveState(); applyElementPositions(); renderNumericCoords(); publishState();
+      showStudioToast('Positions reset to defaults', 'info');
+    }
 
     /* =========================================================
        UNDO STACK, PERIOD STATS & MATCH EXPORT
@@ -3503,6 +3613,13 @@
       return state.periodStats[p];
     }
 
+    function cloneSimple(obj) {
+      if (typeof structuredClone === 'function') {
+        try { return structuredClone(obj); } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
     function pushUndoSnapshot(label) {
       if (isOverlayMode) return;
       undoStack.push({
@@ -3510,9 +3627,9 @@
         home: { score: state.home.score, sog: state.home.sog, pp: !!state.home.pp, en: !!state.home.en },
         away: { score: state.away.score, sog: state.away.sog, pp: !!state.away.pp, en: !!state.away.en },
         period: state.period,
-        clockRemainingSec: state.clockRemainingSec,
-        gameLog: JSON.parse(JSON.stringify(state.gameLog || [])),
-        periodStats: JSON.parse(JSON.stringify(state.periodStats || {}))
+        clockRemainingSec: getLiveClockRemainingSec(),
+        gameLog: cloneSimple(state.gameLog || []),
+        periodStats: cloneSimple(state.periodStats || {})
       });
       if (undoStack.length > MAX_UNDO_STACK) undoStack.shift();
       renderUndoButtons();
@@ -3549,13 +3666,16 @@
       state.periodStats = snap.periodStats || {};
       lastRenderedWholeSec = null;
 
+      overlayClockBaseSec = state.clockRemainingSec;
+      overlayClockBaseLocalMs = state.clockSyncedAt;
       saveState();
+      renderClockDisplay(state.clockRemainingSec, true);
       renderScorebug();
       renderGameControls();
       renderKeeperUI();
+      renderActiveBanner();
       renderActiveTakeover();
       renderUndoButtons();
-      publishClockTick();
       publishState();
       showStudioToast(`Undid: ${snap.label}`, 'warn');
     }
@@ -3758,6 +3878,7 @@
       if (!list) return completeGoal('home', null);
       if (subtitle) subtitle.textContent = `${state.home.shortName} goal · choose a player or skip attribution`;
       list.textContent = '';
+      const frag = document.createDocumentFragment();
       normalizeHomePlayers(state.home.players).forEach((player) => {
         const btn = document.createElement('button');
         btn.className = 'btn';
@@ -3768,7 +3889,8 @@
         if (pSrc) {
           photo.classList.add('player-photo-checker');
           const img = document.createElement('img');
-          img.src = pSrc; img.alt = ''; img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center center;';
+          img.src = pSrc; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+          img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center center;';
           photo.appendChild(img);
         } else photo.textContent = `#${player.number}`;
         const name = document.createElement('span');
@@ -3779,8 +3901,9 @@
           closeGoalScorerPicker();
           completeGoal('home', player);
         });
-        list.appendChild(btn);
+        frag.appendChild(btn);
       });
+      list.appendChild(frag);
       document.getElementById('goal-scorer-modal')?.classList.add('open');
     }
 
@@ -3828,12 +3951,16 @@
         if (cell) { cell.classList.add('flash'); setTimeout(() => cell.classList.remove('flash'), 650); }
       });
       const hasScorerPhoto = side === 'home' && scorer && !!resolveAssetSrc(scorer.photo, scorer.photoKey);
+      const nonce = Date.now();
       if (hasScorerPhoto && state.settings?.houndsPlayerTakeover !== false) {
-        triggerTakeover({ id: 'goal-home-player-takeover', type: 'playerGoal', side: 'home', scorer: { ...scorer }, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+        triggerTakeover({ id: 'goal-home-player-takeover', type: 'playerGoal', side: 'home', scorer: { ...scorer }, durationSec: state.settings.goalBannerSec, _nonce: nonce }, true);
       }
       if (state.settings?.autoGoalBanner !== false) {
-        triggerBanner({ id: `goal-${side}`, type: 'goal', side, scorer: scorer ? { ...scorer } : null, durationSec: state.settings.goalBannerSec, _nonce: Date.now() });
+        triggerBanner({ id: `goal-${side}`, type: 'goal', side, scorer: scorer ? { ...scorer } : null, durationSec: state.settings.goalBannerSec, _nonce: nonce }, true);
+      } else {
+        renderActiveBanner();
       }
+      publishState();
     }
 
     function adjustScore(side, delta) {
@@ -3851,7 +3978,7 @@
       const bucket = ensurePeriodBucket(periodKey);
       const statKey = side === 'home' ? 'homeGoals' : 'awayGoals';
       bucket[statKey] = Math.max(0, bucket[statKey] + delta);
-      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveTakeover(); publishState();
+      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveBanner(); renderActiveTakeover(); publishState();
     }
 
     function adjustSog(side, delta) {
@@ -3862,7 +3989,7 @@
       const bucket = ensurePeriodBucket(state.period);
       if (side === 'home') bucket.homeSog = Math.max(0, bucket.homeSog + delta);
       else bucket.awaySog = Math.max(0, bucket.awaySog + delta);
-      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveTakeover(); publishState();
+      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveBanner(); renderActiveTakeover(); publishState();
     }
 
     function toggleFlag(side, flag) {
@@ -3875,7 +4002,7 @@
       if (state.period === p) return;
       pushUndoSnapshot(`Period -> ${p}`);
       state.period = p;
-      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveTakeover(); publishState();
+      saveState(); renderScorebug(); renderGameControls(); renderKeeperUI(); renderActiveBanner(); renderActiveTakeover(); publishState();
     }
 
     function confirmResetGame() {
@@ -3940,29 +4067,37 @@
       return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
     }
 
+    function getLiveClockRemainingSec(nowMs = Date.now()) {
+      if (!state.clockRunning) return Math.max(0, Number(state.clockRemainingSec) || 0);
+      if (clockIntervalId && clockLastWallMs) {
+        return Math.max(0, state.clockRemainingSec - Math.max(0, (nowMs - clockLastWallMs) / 1000));
+      }
+      if (overlayClockIntervalId && overlayClockBaseLocalMs) {
+        return Math.max(0, overlayClockBaseSec - Math.max(0, (nowMs - overlayClockBaseLocalMs) / 1000));
+      }
+      return Math.max(0, Number(state.clockRemainingSec) || 0);
+    }
+
     function renderClockDisplay(sec, force = false) {
       const formatted = formatClock(sec);
       if (!force && formatted === lastRenderedClockText) return;
       lastRenderedClockText = formatted;
-      lastKeeperSig = '';
-      lastCompactBugSig = '';
-      lastBottomBarSig = '';
       if (isKeeperMode) {
-        const keeperClock = document.getElementById('keeper-clock-readout');
-        if (keeperClock) keeperClock.textContent = formatted;
+        const keeperClock = getEl('keeper-clock-readout');
+        if (keeperClock && keeperClock.textContent !== formatted) keeperClock.textContent = formatted;
         return;
       }
       const mode = state.scorebugMode || 'compact';
       if (mode === 'compact') {
-        const bugTime = document.getElementById('bug-time');
-        if (bugTime) bugTime.textContent = formatted;
+        const bugTime = getEl('bug-time');
+        if (bugTime && bugTime.textContent !== formatted) bugTime.textContent = formatted;
       } else if (mode === 'bottom-bar') {
-        const bbarTime = document.getElementById('bbar-time');
-        if (bbarTime) bbarTime.textContent = formatted;
+        const bbarTime = getEl('bbar-time');
+        if (bbarTime && bbarTime.textContent !== formatted) bbarTime.textContent = formatted;
       }
       if (!isOverlayMode) {
-        const ctrlClock = document.getElementById('ctrl-clock-time');
-        if (ctrlClock) ctrlClock.textContent = formatted;
+        const ctrlClock = getEl('ctrl-clock-time');
+        if (ctrlClock && ctrlClock.textContent !== formatted) ctrlClock.textContent = formatted;
       }
     }
 
@@ -3973,13 +4108,9 @@
     }
 
     function toggleClock() {
+      const now = Date.now();
       if (state.clockRunning) {
-        const now = Date.now();
-        if (clockIntervalId && clockLastWallMs) {
-          state.clockRemainingSec = Math.max(0, state.clockRemainingSec - (now - clockLastWallMs) / 1000);
-        } else if (overlayClockIntervalId && overlayClockBaseLocalMs) {
-          state.clockRemainingSec = Math.max(0, overlayClockBaseSec - (now - overlayClockBaseLocalMs) / 1000);
-        }
+        state.clockRemainingSec = getLiveClockRemainingSec(now);
         stopClockInternal();
         state.clockSyncedAt = now;
         renderClockDisplay(state.clockRemainingSec, true);
@@ -3988,15 +4119,14 @@
         if (overlayClockIntervalId) { clearInterval(overlayClockIntervalId); overlayClockIntervalId = null; }
         if (state.clockRemainingSec <= 0) state.clockRemainingSec = state.periodMinutes * 60;
         state.clockRunning = true;
-        clockLastWallMs = Date.now();
-        state.clockSyncedAt = clockLastWallMs;
-        lastClockPublishMs = clockLastWallMs;
+        clockLastWallMs = now;
+        state.clockSyncedAt = now;
+        lastClockPublishMs = now;
         if (clockIntervalId) clearInterval(clockIntervalId);
         clockIntervalId = setInterval(tickProducerClock, 200);
       }
       renderGameControls();
       renderKeeperUI();
-      publishClockTick();
       publishState();
     }
 
@@ -4018,10 +4148,9 @@
       }
       if (state.clockRemainingSec <= 0) {
         stopClockInternal();
-        renderClockDisplay(0);
+        renderClockDisplay(0, true);
         renderGameControls();
         renderKeeperUI();
-        publishClockTick();
         publishState();
       }
     }
@@ -4030,19 +4159,24 @@
       // If another controller (e.g. Keeper or Studio) started/paused the clock, yield our local producer loop
       if (clockIntervalId) { clearInterval(clockIntervalId); clockIntervalId = null; }
 
+      const wasRunning = !!state.clockRunning;
       let adjustedSec = Math.max(0, Number(clockSec) || 0);
       if (running && typeof syncedAt === 'number' && syncedAt > 0) {
-        const refNow = (typeof serverTime === 'number' && serverTime > 0) ? serverTime : Date.now();
-        const elapsed = Math.max(0, Math.min(30, (refNow - syncedAt) / 1000));
+        const hasServerTime = typeof serverTime === 'number' && serverTime > 0;
+        const refNow = hasServerTime ? serverTime : Date.now();
+        const maxElapsed = hasServerTime ? 7200 : 300;
+        const elapsed = Math.max(0, Math.min(maxElapsed, (refNow - syncedAt) / 1000));
         adjustedSec = Math.max(0, adjustedSec - elapsed);
       }
       state.clockRemainingSec = adjustedSec;
-      state.clockRunning = !!running;
+      state.clockRunning = !!running && adjustedSec > 0;
       overlayClockBaseSec = adjustedSec;
       overlayClockBaseLocalMs = Date.now();
-      renderClockDisplay(adjustedSec, true);
-      renderGameControls();
-      renderKeeperUI();
+      renderClockDisplay(adjustedSec);
+      if (wasRunning !== state.clockRunning) {
+        renderGameControls();
+        renderKeeperUI();
+      }
 
       if (overlayClockIntervalId) { clearInterval(overlayClockIntervalId); overlayClockIntervalId = null; }
       if (state.clockRunning && adjustedSec > 0) {
@@ -4067,15 +4201,16 @@
     }
 
     function adjustClock(deltaSec) {
+      const now = Date.now();
       pushUndoSnapshot(`Clock ${deltaSec > 0 ? '+' : ''}${deltaSec}s`);
-      state.clockRemainingSec = Math.max(0, state.clockRemainingSec + deltaSec);
-      clockLastWallMs = Date.now();
+      state.clockRemainingSec = Math.max(0, Math.min(7200, getLiveClockRemainingSec(now) + deltaSec));
+      clockLastWallMs = now;
       overlayClockBaseSec = state.clockRemainingSec;
-      overlayClockBaseLocalMs = clockLastWallMs;
-      state.clockSyncedAt = clockLastWallMs;
+      overlayClockBaseLocalMs = now;
+      state.clockSyncedAt = now;
       lastRenderedWholeSec = null;
       renderClockDisplay(state.clockRemainingSec, true);
-      saveState(); publishClockTick(); publishState();
+      saveState(); publishState();
     }
 
     function resetClock() {
@@ -4085,7 +4220,7 @@
       state.clockSyncedAt = Date.now();
       lastRenderedWholeSec = null;
       renderClockDisplay(state.clockRemainingSec, true);
-      renderGameControls(); renderKeeperUI(); saveState(); publishClockTick(); publishState();
+      renderGameControls(); renderKeeperUI(); saveState(); publishState();
     }
 
     /* =========================================================
@@ -4141,12 +4276,13 @@
       }
     }
 
-    function triggerBanner(bannerObj) {
+    function triggerBanner(bannerObj, skipPublish = false) {
       if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
       if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
       state.activeBanner = bannerObj;
       lastBannerSig = '';
-      renderActiveBanner(); renderTriggerPads(); publishState();
+      renderActiveBanner(); renderTriggerPads();
+      if (!skipPublish) publishState();
       if (bannerObj.durationSec && bannerObj.durationSec > 0) {
         bannerTimeout = setTimeout(() => clearBanner(), bannerObj.durationSec * 1000);
       }
@@ -4155,28 +4291,36 @@
       if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
       if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
       if (!state.activeBanner) return false;
+      state.activeBanner = null;
       lastBannerSig = '';
-      const inner = document.getElementById('banner-inner');
-      const node = document.getElementById('banner-node');
+      const inner = getEl('banner-inner');
+      const node = getEl('banner-node');
       if (inner) inner.classList.remove('visible');
-      clearBannerFadeTimeout = setTimeout(() => {
-        clearBannerFadeTimeout = null;
-        state.activeBanner = null;
-        lastBannerSig = '';
+      if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
+      if (!skipPublish) publishState();
+      const fadeDelay = isKeeperMode ? 0 : (Number(state.settings?.fadeMs) || 300);
+      if (fadeDelay <= 0) {
         if (inner) inner.innerHTML = '';
         if (node) node.classList.add('inactive');
-        if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
-        if (!skipPublish) publishState();
-      }, isKeeperMode ? 0 : (state.settings.fadeMs || 300));
+      } else {
+        clearBannerFadeTimeout = setTimeout(() => {
+          clearBannerFadeTimeout = null;
+          if (!state.activeBanner) {
+            if (inner) inner.innerHTML = '';
+            if (node) node.classList.add('inactive');
+          }
+        }, fadeDelay);
+      }
       return true;
     }
 
-    function triggerTakeover(tkObj) {
+    function triggerTakeover(tkObj, skipPublish = false) {
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
       state.activeTakeover = tkObj;
       lastTakeoverSig = '';
-      renderActiveTakeover(); renderTriggerPads(); publishState();
+      renderActiveTakeover(); renderTriggerPads();
+      if (!skipPublish) publishState();
       if (tkObj.durationSec && tkObj.durationSec > 0) {
         takeoverTimeout = setTimeout(() => clearTakeover(), tkObj.durationSec * 1000);
       }
@@ -4185,21 +4329,26 @@
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
       if (!state.activeTakeover) return false;
+      state.activeTakeover = null;
       lastTakeoverSig = '';
       lastTakeoverType = '';
       lastTakeoverId = '';
-      const layer = document.getElementById('takeover-layer');
+      const layer = getEl('takeover-layer');
       if (layer) layer.classList.remove('visible');
-      clearTakeoverFadeTimeout = setTimeout(() => {
-        clearTakeoverFadeTimeout = null;
-        state.activeTakeover = null;
-        lastTakeoverSig = '';
-        lastTakeoverType = '';
-        lastTakeoverId = '';
+      if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
+      if (!skipPublish) publishState();
+      const fadeDelay = isKeeperMode ? 0 : (Number(state.settings?.fadeMs) || 300);
+      if (fadeDelay <= 0) {
         if (layer) { layer.classList.remove('active'); layer.innerHTML = ''; }
-        if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
-        if (!skipPublish) publishState();
-      }, isKeeperMode ? 0 : (state.settings.fadeMs || 300));
+      } else {
+        clearTakeoverFadeTimeout = setTimeout(() => {
+          clearTakeoverFadeTimeout = null;
+          if (!state.activeTakeover && layer) {
+            layer.classList.remove('active');
+            layer.innerHTML = '';
+          }
+        }, fadeDelay);
+      }
       return true;
     }
     function clearAllLiveOverlays() {
@@ -4218,8 +4367,21 @@
     /* =========================================================
        RENDERING FUNCTIONS (SAFE DOM + ZERO-FLICKER DIFFING)
        ========================================================= */
+    function syncBarPositionButtons() {
+      const pos = state.ticker?.position === 'top' ? 'top' : 'bottom';
+      document.querySelectorAll('.bar-pos-btn').forEach((btn) => {
+        const active = btn.dataset.barPos === pos;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
     function renderAll() {
-      document.documentElement.style.setProperty('--fade-ms', `${state.settings.fadeMs}ms`);
+      const fadeMs = Number(state.settings?.fadeMs) || 300;
+      if (fadeMs !== lastAppliedFadeMs) {
+        lastAppliedFadeMs = fadeMs;
+        document.documentElement.style.setProperty('--fade-ms', `${fadeMs}ms`);
+      }
       if (isKeeperMode) {
         renderKeeperUI();
         renderUndoButtons();
@@ -4228,29 +4390,24 @@
       applyScorebugModeVisibility();
       applyElementPositions();
       renderScorebug();
-      renderSponsorLoop();
+      renderSponsorLoop(true);
       renderBottomTicker();
       renderActiveBanner();
       renderCustomAlert();
       renderActiveTakeover();
       if (isOverlayMode) return;
-      const lockBtn = document.getElementById('btn-lock-layout');
+      const lockBtn = getEl('btn-lock-layout');
       if (lockBtn) { lockBtn.textContent = state.layoutLocked ? 'Layout: Locked' : 'Layout: Unlocked'; lockBtn.classList.toggle('btn-amber', state.layoutLocked); }
-      const snapBtn = document.getElementById('btn-snap-toggle');
+      const snapBtn = getEl('btn-snap-toggle');
       if (snapBtn) {
         const on = state.snapEnabled !== false;
         snapBtn.textContent = on ? 'Snap: ON' : 'Snap: OFF';
         snapBtn.classList.toggle('btn-blue', on);
       }
-      const spBtn = document.getElementById('btn-sponsor-toggle');
+      const spBtn = getEl('btn-sponsor-toggle');
       if (spBtn) { spBtn.textContent = state.sponsorLoop.enabled ? 'Sponsor Loop: ON' : 'Sponsor Loop: OFF'; spBtn.classList.toggle('btn-green', state.sponsorLoop.enabled); }
-      const barPosBtn = document.getElementById('btn-bar-pos-toggle');
-      if (barPosBtn) {
-        const isTop = state.ticker?.position === 'top';
-        barPosBtn.textContent = isTop ? 'Bar: Top' : 'Bar: Bottom';
-        barPosBtn.classList.toggle('btn-blue', isTop);
-      }
-      const spPlaceBtn = document.getElementById('btn-sponsor-place-toggle');
+      syncBarPositionButtons();
+      const spPlaceBtn = getEl('btn-sponsor-place-toggle');
       if (spPlaceBtn) {
         const inBar = state.sponsorLoop?.placement === 'in-bar';
         spPlaceBtn.textContent = inBar ? 'Sponsor: In Bar' : 'Sponsor: Floating';
@@ -4271,11 +4428,13 @@
       const hColor = sanitizeHexColor(state.home.color, '#c8102e');
       const aColor = sanitizeHexColor(state.away.color, '#1d4ed8');
       const clockText = formatClock(state.clockRemainingSec);
-      const sig = `${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${hColor}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${aColor}|${state.period}|${clockText}|${!!state.showClock}|${!!state.clockRunning}`;
+      const keeperClockEl = getEl('keeper-clock-readout');
+      if (keeperClockEl && keeperClockEl.textContent !== clockText) keeperClockEl.textContent = clockText;
+      const sig = `${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${hColor}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${aColor}|${state.period}|${!!state.showClock}|${!!state.clockRunning}`;
       if (sig === lastKeeperSig) return;
       lastKeeperSig = sig;
 
-      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      const setTxt = (id, txt) => { const el = getEl(id); if (el) el.textContent = txt; };
       setTxt('keeper-home-name', state.home.shortName);
       setTxt('keeper-home-score', String(state.home.score));
       setTxt('keeper-home-meta', `SOG ${state.home.sog}${state.home.pp ? ' • PP' : ''}${state.home.en ? ' • EN' : ''}`);
@@ -4285,12 +4444,11 @@
       setTxt('keeper-away-meta', `SOG ${state.away.sog}${state.away.pp ? ' • PP' : ''}${state.away.en ? ' • EN' : ''}`);
       setTxt('keeper-away-goal-sub', state.away.shortName);
       setTxt('keeper-period-readout', state.period);
-      setTxt('keeper-clock-readout', clockText);
 
-      const hBtn = document.getElementById('keeper-home-goal-btn'); if (hBtn) hBtn.style.background = hColor;
-      const aBtn = document.getElementById('keeper-away-goal-btn'); if (aBtn) aBtn.style.background = aColor;
+      const hBtn = getEl('keeper-home-goal-btn'); if (hBtn) hBtn.style.background = hColor;
+      const aBtn = getEl('keeper-away-goal-btn'); if (aBtn) aBtn.style.background = aColor;
 
-      const toggleCls = (id, cls, on) => { const el = document.getElementById(id); if (el) el.classList.toggle(cls, !!on); };
+      const toggleCls = (id, cls, on) => { const el = getEl(id); if (el) el.classList.toggle(cls, !!on); };
       toggleCls('keeper-home-pp', 'active-pp', state.home.pp);
       toggleCls('keeper-home-en', 'active-en', state.home.en);
       toggleCls('keeper-away-pp', 'active-pp', state.away.pp);
@@ -4359,7 +4517,7 @@
     }
 
     function renderTeamLogoInto(containerId, teamObj, sizePx = 38) {
-      const container = document.getElementById(containerId);
+      const container = getEl(containerId);
       if (!container) return;
       const src = resolveAssetSrc(teamObj.logoPath, teamObj.logoKey);
       const fallbackData = teamObj.logoKey ? (mediaBlobCache.get(teamObj.logoKey) || '') : '';
@@ -4373,16 +4531,20 @@
       container.textContent = '';
       if (src) {
         const img = document.createElement('img');
+        img.decoding = 'async';
         img.src = src;
         img.alt = shortName;
+        let triedFallback = false;
         img.addEventListener('error', () => {
-          if (safeFallback && img.src !== safeFallback) {
+          if (img.parentNode !== container) return;
+          if (!triedFallback && safeFallback && img.src !== safeFallback) {
+            triedFallback = true;
             img.src = safeFallback;
           } else {
             container.textContent = '';
             container.appendChild(createFallbackBadgeEl(color, shortName, sizePx));
           }
-        }, { once: true });
+        });
         container.appendChild(img);
       } else {
         container.appendChild(createFallbackBadgeEl(color, shortName, sizePx));
@@ -4399,43 +4561,46 @@
       const showPer = state.showPeriod !== false;
       const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
       const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
-      const commonTeamSig = `${homeColor}|${state.home.logoPath}|${state.home.logoKey}|${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${awayColor}|${state.away.logoPath}|${state.away.logoKey}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${state.period}|${timeFormatted}|${showClk}|${showSog}|${showLogos}|${showPer}`;
+      const commonTeamSig = `${homeColor}|${state.home.logoPath}|${state.home.logoKey}|${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${awayColor}|${state.away.logoPath}|${state.away.logoKey}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${state.period}|${showClk}|${showSog}|${showLogos}|${showPer}`;
 
       if (mode === 'compact') {
+        const bugTimeEl = getEl('bug-time');
+        if (bugTimeEl && bugTimeEl.textContent !== timeFormatted) bugTimeEl.textContent = timeFormatted;
         if (lastCompactBugSig !== commonTeamSig) {
           lastCompactBugSig = commonTeamSig;
-          document.getElementById('bug-home-bar').style.background = homeColor;
+          getEl('bug-home-bar').style.background = homeColor;
           if (showLogos) renderTeamLogoInto('bug-home-logo', state.home, 38);
-          document.getElementById('bug-home-logo').style.display = showLogos ? 'flex' : 'none';
-          document.getElementById('bug-home-team').classList.toggle('no-logo', !showLogos);
-          document.getElementById('bug-home-name').textContent = state.home.shortName;
-          document.getElementById('bug-home-score').textContent = state.home.score;
-          document.getElementById('bug-home-sog').textContent = `SOG ${state.home.sog}`;
-          document.getElementById('bug-home-sog').style.display = showSog ? 'inline' : 'none';
-          document.getElementById('bug-home-team').classList.toggle('no-sog', !showSog && !state.home.pp && !state.home.en);
-          document.getElementById('bug-home-pp').style.display = state.home.pp ? 'inline-block' : 'none';
-          document.getElementById('bug-home-en').style.display = state.home.en ? 'inline-block' : 'none';
+          getEl('bug-home-logo').style.display = showLogos ? 'flex' : 'none';
+          getEl('bug-home-team').classList.toggle('no-logo', !showLogos);
+          getEl('bug-home-name').textContent = state.home.shortName;
+          getEl('bug-home-score').textContent = state.home.score;
+          getEl('bug-home-sog').textContent = `SOG ${state.home.sog}`;
+          getEl('bug-home-sog').style.display = showSog ? 'inline' : 'none';
+          getEl('bug-home-team').classList.toggle('no-sog', !showSog && !state.home.pp && !state.home.en);
+          getEl('bug-home-pp').style.display = state.home.pp ? 'inline-block' : 'none';
+          getEl('bug-home-en').style.display = state.home.en ? 'inline-block' : 'none';
 
-          document.getElementById('bug-away-bar').style.background = awayColor;
+          getEl('bug-away-bar').style.background = awayColor;
           if (showLogos) renderTeamLogoInto('bug-away-logo', state.away, 38);
-          document.getElementById('bug-away-logo').style.display = showLogos ? 'flex' : 'none';
-          document.getElementById('bug-away-team').classList.toggle('no-logo', !showLogos);
-          document.getElementById('bug-away-name').textContent = state.away.shortName;
-          document.getElementById('bug-away-score').textContent = state.away.score;
-          document.getElementById('bug-away-sog').textContent = `SOG ${state.away.sog}`;
-          document.getElementById('bug-away-sog').style.display = showSog ? 'inline' : 'none';
-          document.getElementById('bug-away-team').classList.toggle('no-sog', !showSog && !state.away.pp && !state.away.en);
-          document.getElementById('bug-away-pp').style.display = state.away.pp ? 'inline-block' : 'none';
-          document.getElementById('bug-away-en').style.display = state.away.en ? 'inline-block' : 'none';
+          getEl('bug-away-logo').style.display = showLogos ? 'flex' : 'none';
+          getEl('bug-away-team').classList.toggle('no-logo', !showLogos);
+          getEl('bug-away-name').textContent = state.away.shortName;
+          getEl('bug-away-score').textContent = state.away.score;
+          getEl('bug-away-sog').textContent = `SOG ${state.away.sog}`;
+          getEl('bug-away-sog').style.display = showSog ? 'inline' : 'none';
+          getEl('bug-away-team').classList.toggle('no-sog', !showSog && !state.away.pp && !state.away.en);
+          getEl('bug-away-pp').style.display = state.away.pp ? 'inline-block' : 'none';
+          getEl('bug-away-en').style.display = state.away.en ? 'inline-block' : 'none';
 
-          document.getElementById('bug-period').textContent = state.period;
-          document.getElementById('bug-period').style.display = showPer ? 'block' : 'none';
-          document.getElementById('bug-time').textContent = timeFormatted;
-          document.getElementById('bug-time').style.display = showClk ? 'block' : 'none';
-          document.getElementById('bug-clock-box').style.display = (showClk || showPer) ? 'flex' : 'none';
-          document.getElementById('bug-clock-box').classList.toggle('no-clock', !showClk);
+          getEl('bug-period').textContent = state.period;
+          getEl('bug-period').style.display = showPer ? 'block' : 'none';
+          if (bugTimeEl) bugTimeEl.style.display = showClk ? 'block' : 'none';
+          getEl('bug-clock-box').style.display = (showClk || showPer) ? 'flex' : 'none';
+          getEl('bug-clock-box').classList.toggle('no-clock', !showClk);
         }
       } else if (mode === 'bottom-bar') {
+        const bbarTimeEl = getEl('bbar-time');
+        if (bbarTimeEl && bbarTimeEl.textContent !== timeFormatted) bbarTimeEl.textContent = timeFormatted;
         const bbarHeightPx = clampNum(state.ticker?.heightPx, 54, 150, 119);
         const bbarSig = `${commonTeamSig}|${bbarHeightPx}`;
         if (lastBottomBarSig !== bbarSig) {
@@ -4443,46 +4608,50 @@
           const bbarScale = +(bbarHeightPx / 54).toFixed(3);
           const bbarLogoPx = Math.round(32 * bbarScale);
 
-          document.getElementById('bbar-home-bar').style.background = homeColor;
+          getEl('bbar-home-bar').style.background = homeColor;
           if (showLogos) renderTeamLogoInto('bbar-home-logo', state.home, bbarLogoPx);
-          document.getElementById('bbar-home-logo').style.display = showLogos ? 'flex' : 'none';
-          document.getElementById('bbar-home-name').textContent = state.home.shortName;
+          getEl('bbar-home-logo').style.display = showLogos ? 'flex' : 'none';
+          getEl('bbar-home-name').textContent = state.home.shortName;
           const homeBadges = [state.home.pp ? 'PP' : '', state.home.en ? 'EN' : ''].filter(Boolean).join(' • ');
           const homeMeta = showSog ? `SOG ${state.home.sog}${homeBadges ? ' • ' + homeBadges : ''}` : homeBadges;
-          document.getElementById('bbar-home-sog').textContent = homeMeta;
-          document.getElementById('bbar-home-team').classList.toggle('no-sog', !homeMeta);
-          document.getElementById('bbar-home-score').textContent = state.home.score;
+          getEl('bbar-home-sog').textContent = homeMeta;
+          getEl('bbar-home-team').classList.toggle('no-sog', !homeMeta);
+          getEl('bbar-home-score').textContent = state.home.score;
 
-          document.getElementById('bbar-away-bar').style.background = awayColor;
+          getEl('bbar-away-bar').style.background = awayColor;
           if (showLogos) renderTeamLogoInto('bbar-away-logo', state.away, bbarLogoPx);
-          document.getElementById('bbar-away-logo').style.display = showLogos ? 'flex' : 'none';
-          document.getElementById('bbar-away-name').textContent = state.away.shortName;
+          getEl('bbar-away-logo').style.display = showLogos ? 'flex' : 'none';
+          getEl('bbar-away-name').textContent = state.away.shortName;
           const awayBadges = [state.away.pp ? 'PP' : '', state.away.en ? 'EN' : ''].filter(Boolean).join(' • ');
           const awayMeta = showSog ? `SOG ${state.away.sog}${awayBadges ? ' • ' + awayBadges : ''}` : awayBadges;
-          document.getElementById('bbar-away-sog').textContent = awayMeta;
-          document.getElementById('bbar-away-team').classList.toggle('no-sog', !awayMeta);
-          document.getElementById('bbar-away-score').textContent = state.away.score;
+          getEl('bbar-away-sog').textContent = awayMeta;
+          getEl('bbar-away-team').classList.toggle('no-sog', !awayMeta);
+          getEl('bbar-away-score').textContent = state.away.score;
 
-          document.getElementById('bbar-period').textContent = state.period;
-          document.getElementById('bbar-period').style.display = showPer ? 'inline' : 'none';
-          document.getElementById('bbar-time').textContent = timeFormatted;
-          document.getElementById('bbar-time').style.display = showClk ? 'inline' : 'none';
-          const bbarClockEl = document.querySelector('#bottom-bar-layer .bbar-clock');
+          getEl('bbar-period').textContent = state.period;
+          getEl('bbar-period').style.display = showPer ? 'inline' : 'none';
+          if (bbarTimeEl) bbarTimeEl.style.display = showClk ? 'inline' : 'none';
+          const bbarClockEl = getEl('bbar-score-cluster')?.querySelector('.bbar-clock');
           if (bbarClockEl) bbarClockEl.style.display = (showClk || showPer) ? 'flex' : 'none';
         }
       }
     }
 
     function renderBottomTicker() {
-      const barEl = document.getElementById('bottom-bar-layer');
-      const tagEl = document.getElementById('bbar-ticker-tag');
-      const trackEl = document.getElementById('bbar-marquee-track');
-      if (!tagEl || !trackEl) return;
+      const barEl = getEl('bottom-bar-layer');
+      const tagEl = getEl('bbar-ticker-tag');
+      const trackEl = getEl('bbar-marquee-track');
+      if (!barEl || !tagEl || !trackEl) return;
       const heightPx = clampNum(state.ticker?.heightPx, 54, 150, 119);
-      if (barEl) {
-        barEl.style.setProperty('--bbar-scale', (heightPx / 54).toFixed(3));
-        barEl.classList.toggle('pos-top', state.ticker?.position === 'top');
+      barEl.style.setProperty('--bbar-scale', (heightPx / 54).toFixed(3));
+      barEl.classList.toggle('pos-top', state.ticker?.position === 'top');
+
+      if (!barEl.classList.contains('active')) {
+        lastTickerSig = '';
+        lastTickerViewW = 0;
+        return;
       }
+
       const tag = state.ticker.tag || 'HOCKEY LIVE';
       const color = sanitizeHexColor(state.home.color, '#c8102e');
       const speedSec = Math.max(10, Number(state.ticker.speedSec) || 26);
@@ -4496,32 +4665,36 @@
       tagEl.style.background = color;
       tagEl.style.display = (showTag && showCrawl) ? 'flex' : 'none';
       if (viewportEl) viewportEl.style.display = showCrawl ? 'flex' : 'none';
-      if (!showCrawl) return;
+      if (!showCrawl) {
+        lastTickerSig = '';
+        lastTickerViewW = 0;
+        return;
+      }
       trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
 
       const sponsorInBar = !!(state.sponsorLoop?.enabled && state.sponsorLoop?.placement === 'in-bar' && (state.sponsorLoop.items || []).length > 0);
-      const sig = JSON.stringify({ msgs, showTag, sponsorInBar, mode: state.scorebugMode || 'compact' });
-      tagEl.style.background = color;
-      trackEl.style.setProperty('--ticker-dur', `${speedSec}s`);
+      const viewW = viewportEl ? viewportEl.clientWidth : 0;
+      const sig = JSON.stringify({ msgs, showTag, tag, sponsorInBar, mode: state.scorebugMode || 'compact' });
 
-
-      if (sig === lastTickerSig && heightPx === lastTickerHeightPx) return;
+      if (sig === lastTickerSig && heightPx === lastTickerHeightPx && viewW === lastTickerViewW) return;
       lastTickerSig = sig;
       lastTickerHeightPx = heightPx;
-      lastTickerSig = sig;
+      lastTickerViewW = viewW;
+
       const segmentHtml = msgs.map((m) => `<span>${escapeHTML(m)}</span><span class="sep">&#9670;</span>`).join('');
       trackEl.innerHTML = segmentHtml;
-      const viewW = trackEl.parentElement ? trackEl.parentElement.clientWidth : 0;
       const singleW = trackEl.scrollWidth;
       const repeats = (viewW > 0 && singleW > 0 && singleW < viewW) ? Math.min(12, Math.ceil(viewW / singleW)) : 1;
       const halfHtml = segmentHtml.repeat(repeats);
       trackEl.innerHTML = halfHtml + halfHtml;
       const applyShift = () => {
+        tickerMeasureRafId = 0;
         const halfW = Math.round(trackEl.scrollWidth / 2);
         trackEl.style.setProperty('--ticker-shift', halfW > 0 ? `-${halfW}px` : '-50%');
       };
       applyShift();
-      requestAnimationFrame(applyShift);
+      if (tickerMeasureRafId) cancelAnimationFrame(tickerMeasureRafId);
+      tickerMeasureRafId = requestAnimationFrame(applyShift);
     }
 
     function populateSponsorSlot(slotEl, imgSrc, name, mediaClass, fallbackClass) {
@@ -4533,9 +4706,11 @@
       if (imgSrc) {
         const img = document.createElement('img');
         img.className = mediaClass;
+        img.decoding = 'async';
         img.src = imgSrc;
         img.alt = name || 'Sponsor';
         img.addEventListener('error', () => {
+          if (img.parentNode !== slotEl) return;
           slotEl.textContent = '';
           const fb = document.createElement('div');
           fb.className = fallbackClass;
@@ -4551,21 +4726,21 @@
       }
     }
 
-    function renderSponsorLoop() {
+    function renderSponsorLoop(fromRenderAll = false) {
       const targetSec = Math.max(3, Number(state.sponsorLoop?.intervalSec) || 8);
       if (!isKeeperMode && lastSponsorTimerSec && lastSponsorTimerSec !== targetSec) {
         startSponsorTimer();
       }
-      const node = document.getElementById('sponsor-node');
-      const inner = document.getElementById('sponsor-bug-inner');
-      const tagEl = document.getElementById('sponsor-tag-text');
-      const slotEl = document.getElementById('sponsor-slot-content');
-      const bugBox = document.getElementById('bug-sponsor-box');
-      const bugTag = document.getElementById('bug-sponsor-tag');
-      const bugSlot = document.getElementById('bug-sponsor-content');
-      const bbarBox = document.getElementById('bbar-sponsor-box');
-      const bbarTag = document.getElementById('bbar-sponsor-tag');
-      const bbarSlot = document.getElementById('bbar-sponsor-content');
+      const node = getEl('sponsor-node');
+      const inner = getEl('sponsor-bug-inner');
+      const tagEl = getEl('sponsor-tag-text');
+      const slotEl = getEl('sponsor-slot-content');
+      const bugBox = getEl('bug-sponsor-box');
+      const bugTag = getEl('bug-sponsor-tag');
+      const bugSlot = getEl('bug-sponsor-content');
+      const bbarBox = getEl('bbar-sponsor-box');
+      const bbarTag = getEl('bbar-sponsor-tag');
+      const bbarSlot = getEl('bbar-sponsor-content');
       if (!node || !inner || !slotEl) return;
 
       const items = state.sponsorLoop.items || [];
@@ -4580,7 +4755,7 @@
       node.style.display = showFloating ? 'block' : 'none';
       if (bugBox) bugBox.style.display = showInCompact ? 'flex' : 'none';
       if (bbarBox) bbarBox.style.display = showInBar ? 'flex' : 'none';
-      if (wasInBar !== showInBar) renderBottomTicker();
+      if (!fromRenderAll && wasInBar !== showInBar) renderBottomTicker();
       if (!enabled) return;
 
       const tagText = state.sponsorLoop.tag || 'PRESENTED BY';
@@ -4698,7 +4873,7 @@
         const scorer = (b.side === 'home' && b.scorer) ? b.scorer : null;
         const playerPhoto = scorer ? resolveAssetSrc(scorer.photo, scorer.photoKey) : '';
         const useTsnOverlay = (b.side === 'home' && !!scorer && state.settings?.houndsPlayerOverlay !== false);
-        sig = `goal|${b._nonce || ''}|${b.side}|${useTsnOverlay ? 'tsn' : 'strip'}|${tm.fullName}|${tmColor}|${logoSrc}|${scorer?.id || ''}|${playerPhoto}|${state.home.score}|${state.away.score}|${state.period}`;
+        sig = `goal|${b._nonce || ''}|${b.side}|${useTsnOverlay ? 'tsn' : 'strip'}|${tm.fullName}|${tmColor}|${logoSrc}|${scorer?.id || ''}|${playerPhoto}|${state.home.shortName}|${state.away.shortName}|${state.home.score}|${state.away.score}|${state.period}|${clockPart}`;
         if (sig === lastBannerSig) { requestAnimationFrame(() => inner.classList.add('visible')); return; }
         if (useTsnOverlay) {
           const cutoutHtml = playerPhoto
@@ -4780,7 +4955,7 @@
           ...lu.defense.map((id, i) => ({ pos: ['LD', 'RD'][i], player: byId.get(id) || null, isGoalie: false })),
           { pos: 'G', player: byId.get(lu.goalie) || null, isGoalie: true }
         ];
-        const sig = `lineup|${color}|${homeSrc}|${state.home.fullName}|${state.away.fullName}|${cardData.map((c) => c.player ? `${c.player.id}:${c.player.photo}` : '').join(',')}`;
+        const sig = `lineup|${color}|${homeSrc}|${state.home.fullName}|${state.home.shortName}|${state.away.fullName}|${state.away.shortName}|${cardData.map((c) => c.player ? `${c.player.id}:${c.player.number}:${c.player.name}:${c.player.photo}:${c.player.photoKey}` : '').join(',')}`;
         if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'startingLineup'; lastTakeoverId = tk.id;
         const renderCard = ({ pos, player, isGoalie }) => {
@@ -4840,32 +5015,40 @@
 
     function renderGameControls() {
       if (isOverlayMode || isKeeperMode) return;
-      const elHomeLabel = document.getElementById('ctrl-home-label');
+      const elHomeLabel = getEl('ctrl-home-label');
       if (!elHomeLabel) return;
-      elHomeLabel.textContent = state.home.shortName;
-      document.getElementById('ctrl-home-score').textContent = state.home.score;
-      document.getElementById('ctrl-home-sog').textContent = state.home.sog;
-      document.getElementById('btn-home-pp').classList.toggle('active-pp', state.home.pp);
-      document.getElementById('btn-home-en').classList.toggle('active-en', state.home.en);
-      document.getElementById('ctrl-away-label').textContent = state.away.shortName;
-      document.getElementById('ctrl-away-score').textContent = state.away.score;
-      document.getElementById('ctrl-away-sog').textContent = state.away.sog;
-      document.getElementById('btn-away-pp').classList.toggle('active-pp', state.away.pp);
-      document.getElementById('btn-away-en').classList.toggle('active-en', state.away.en);
+      const clockText = formatClock(state.clockRemainingSec);
+      const ctrlClockEl = getEl('ctrl-clock-time');
+      if (ctrlClockEl && ctrlClockEl.textContent !== clockText) ctrlClockEl.textContent = clockText;
 
-      const chkClk = document.getElementById('chk-game-show-clock');
+      const a = state.customAlert || {};
+      const sig = `${state.home.shortName}|${state.home.score}|${state.home.sog}|${!!state.home.pp}|${!!state.home.en}|${state.away.shortName}|${state.away.score}|${state.away.sog}|${!!state.away.pp}|${!!state.away.en}|${!!state.showClock}|${!!state.clockRunning}|${state.period}|${a.badge || ''}|${a.title || ''}|${a.subtitle || ''}|${a.color || ''}|${!!a.visible}`;
+      if (sig === lastGameControlsSig) return;
+      lastGameControlsSig = sig;
+
+      elHomeLabel.textContent = state.home.shortName;
+      getEl('ctrl-home-score').textContent = state.home.score;
+      getEl('ctrl-home-sog').textContent = state.home.sog;
+      getEl('btn-home-pp').classList.toggle('active-pp', state.home.pp);
+      getEl('btn-home-en').classList.toggle('active-en', state.home.en);
+      getEl('ctrl-away-label').textContent = state.away.shortName;
+      getEl('ctrl-away-score').textContent = state.away.score;
+      getEl('ctrl-away-sog').textContent = state.away.sog;
+      getEl('btn-away-pp').classList.toggle('active-pp', state.away.pp);
+      getEl('btn-away-en').classList.toggle('active-en', state.away.en);
+
+      const chkClk = getEl('chk-game-show-clock');
       if (chkClk) chkClk.checked = !!state.showClock;
-      const clkWrap = document.getElementById('game-clock-controls');
+      const clkWrap = getEl('game-clock-controls');
       if (clkWrap) clkWrap.style.display = state.showClock ? 'flex' : 'none';
 
-      document.getElementById('ctrl-clock-time').textContent = formatClock(state.clockRemainingSec);
-      const clockBtn = document.getElementById('btn-clock-toggle');
+      const clockBtn = getEl('btn-clock-toggle');
       if (clockBtn) {
         clockBtn.textContent = state.clockRunning ? 'Pause' : 'Start';
         clockBtn.classList.toggle('btn-amber', state.clockRunning);
         clockBtn.classList.toggle('btn-green', !state.clockRunning);
       }
-      const pillsEl = document.getElementById('period-pills');
+      const pillsEl = getEl('period-pills');
       if (pillsEl) {
         if (!pillsEl.children.length) {
           PERIOD_LIST.forEach((p) => {
@@ -4882,13 +5065,12 @@
         });
       }
 
-      const a = state.customAlert;
-      const ab = document.getElementById('alert-badge-input'); if (ab && document.activeElement !== ab) ab.value = a.badge || '';
-      const at = document.getElementById('alert-title-input'); if (at && document.activeElement !== at) at.value = a.title || '';
-      const as = document.getElementById('alert-sub-input'); if (as && document.activeElement !== as) as.value = a.subtitle || '';
-      const ac = document.getElementById('alert-color-select'); if (ac) ac.value = a.color || '#d97706';
-      const aBtn = document.getElementById('btn-toggle-alert');
-      const aStat = document.getElementById('alert-live-status');
+      const ab = getEl('alert-badge-input'); if (ab && document.activeElement !== ab) ab.value = a.badge || '';
+      const at = getEl('alert-title-input'); if (at && document.activeElement !== at) at.value = a.title || '';
+      const as = getEl('alert-sub-input'); if (as && document.activeElement !== as) as.value = a.subtitle || '';
+      const ac = getEl('alert-color-select'); if (ac) ac.value = a.color || '#d97706';
+      const aBtn = getEl('btn-toggle-alert');
+      const aStat = getEl('alert-live-status');
       if (aBtn && aStat) {
         aBtn.textContent = a.visible ? 'Hide' : 'Show';
         aBtn.classList.toggle('btn-red', a.visible);
@@ -4900,14 +5082,24 @@
 
     function renderTriggerPads() {
       if (isOverlayMode || isKeeperMode) return;
-      const grid = document.getElementById('trigger-pads-grid');
-      const liveBadge = document.getElementById('live-overlay-badge');
+      const grid = getEl('trigger-pads-grid');
+      const liveBadge = getEl('live-overlay-badge');
       if (!grid) return;
       const allPads = getAllTriggerPads();
-      const activeId = (state.activeTakeover && state.activeTakeover.id) || (state.activeBanner && state.activeBanner.id) || null;
-      if (liveBadge) { liveBadge.textContent = activeId ? 'ON AIR' : 'READY'; liveBadge.style.color = activeId ? 'var(--accent)' : 'var(--text-dim)'; }
+      const activeTakeoverId = state.activeTakeover?.id || null;
+      const activeBannerId = state.activeBanner?.id || null;
+      const anyLive = !!(activeTakeoverId || activeBannerId);
+      const padsSig = JSON.stringify({
+        activeTakeoverId,
+        activeBannerId,
+        pads: allPads.map((p) => [p.id, p.kind, p.type, p.title, p.subtitle, p.durationSec])
+      });
+      if (padsSig === lastTriggerPadsSig) return;
+      lastTriggerPadsSig = padsSig;
+
+      if (liveBadge) { liveBadge.textContent = anyLive ? 'ON AIR' : 'READY'; liveBadge.style.color = anyLive ? 'var(--accent)' : 'var(--text-dim)'; }
       grid.innerHTML = allPads.map((pad, idx) => {
-        const isLive = activeId === pad.id;
+        const isLive = pad.kind === 'takeover' ? (activeTakeoverId === pad.id) : (activeBannerId === pad.id);
         const isStatic = !pad.durationSec || pad.durationSec <= 0;
         const isYt = pad.type === 'youtube';
         const badgeCls = isYt ? 'yt' : (isStatic ? 'static' : '');
@@ -4957,8 +5149,7 @@
       const chkTickerCrawl = document.getElementById('chk-setup-ticker-crawl');
       if (chkTickerCrawl) chkTickerCrawl.checked = state.ticker.showCrawl !== false;
       bugModeSel.value = state.scorebugMode || 'compact';
-      const barPosSel = document.getElementById('set-bar-position');
-      if (barPosSel) barPosSel.value = state.ticker?.position === 'top' ? 'top' : 'bottom';
+      syncBarPositionButtons();
       setInputIfNotFocused('set-ticker-tag', state.ticker.tag || 'HOCKEY LIVE');
       setInputIfNotFocused('set-ticker-speed', state.ticker.speedSec || 26);
       const bbarH = clampNum(state.ticker.heightPx, 54, 150, 119);
@@ -5391,7 +5582,7 @@
       if (field === 'logoPath' && val && !isSafeMediaUrl(val)) return showStudioToast('Invalid logo path or URL.', 'error');
       state[side][field] = val;
       if (field === 'logoPath') state[side].logoKey = '';
-      renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveTakeover();
+      renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveBanner(); renderCustomAlert(); renderActiveTakeover();
       if (field === 'logoPath' || field === 'color' || field === 'shortName') {
         renderTeamLogoInto(`prev-${side}-logo`, state[side], 38);
       }
@@ -5452,7 +5643,8 @@
           players.push({ id: `home-${number.toLowerCase()}`, number, name: name.slice(0, 50), photo: photo.slice(0, 500) });
         }
         state.home.players = normalizeHomePlayers(players);
-        saveState(); renderHomeRosterList(); publishState();
+        state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
+        saveState(); renderHomeRosterList(); renderActiveTakeover(); publishState();
         showStudioToast(`Imported ${players.length} Home roster players.`, 'success');
       } catch (err) {
         showStudioToast(err.message || 'Could not import roster CSV.', 'error');
@@ -5607,7 +5799,8 @@
       const removed = state.home.players[index];
       if (removed?.photoKey) deleteMediaAsset(removed.photoKey);
       state.home.players.splice(index, 1);
-      saveState(); renderHomeRosterList(); publishState();
+      state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
+      saveState(); renderHomeRosterList(); renderActiveTakeover(); publishState();
     }
 
     function renderHomeRosterList() {
@@ -5624,6 +5817,7 @@
         return;
       }
       list.style.cssText = 'max-height:220px;overflow-y:auto;';
+      const frag = document.createDocumentFragment();
       players.forEach((player, index) => {
         const row = document.createElement('div');
         row.className = 'list-item-row';
@@ -5664,8 +5858,9 @@
 
         actions.append(uploadLbl, testBtn, del);
         row.append(label, actions);
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.appendChild(frag);
       renderStartingLineupSelects();
     }
 
@@ -5719,21 +5914,36 @@
     }
 
     function updateSetting(key, val) {
-      const bounds = key === 'fadeMs' ? [0, 2000, 300] : [2, 30, 6];
-      state.settings[key] = clampNum(val, bounds[0], bounds[1], bounds[2]);
-      document.documentElement.style.setProperty('--fade-ms', `${state.settings.fadeMs}ms`);
+      if (key === 'autoGoalBanner' || key === 'houndsPlayerOverlay' || key === 'houndsPlayerTakeover') {
+        state.settings[key] = !!val;
+      } else {
+        const bounds = key === 'fadeMs' ? [0, 2000, 300] : [2, 30, 6];
+        state.settings[key] = clampNum(val, bounds[0], bounds[1], bounds[2]);
+        if (key === 'fadeMs') {
+          lastAppliedFadeMs = state.settings.fadeMs;
+          document.documentElement.style.setProperty('--fade-ms', `${state.settings.fadeMs}ms`);
+        }
+      }
       saveState(); renderTriggerPads(); publishState();
     }
     function setPeriodMinutes(mins) { state.periodMinutes = clampNum(mins, 1, 60, 15); resetClock(); }
 
     function handleLogoUpload(e, side) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
+      if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+        e.target.value = '';
+        return showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+      }
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = async () => {
-          const ratio = Math.min(1, 256 / Math.max(img.width, img.height));
-          const c = document.createElement('canvas'); c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+          const maxDim = Math.max(img.width || 0, img.height || 0);
+          if (!maxDim) return showStudioToast('Could not read image dimensions.', 'error');
+          const ratio = Math.min(1, 256 / maxDim);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           const cleanPng = c.toDataURL('image/png');
           const key = `${side}_logo`;
@@ -5742,6 +5952,7 @@
           const uploaded = await uploadFileToAssetsApi(`${stem}.png`, cleanPng);
           state[side].logoKey = key;
           state[side].logoPath = uploaded ? uploaded.url : '';
+          renderedLogoSig.clear();
           saveState(); renderAll(); publishState();
           showStudioToast(uploaded ? `Saved ${uploaded.name} to /assets/ for ${side.toUpperCase()}` : `${side.toUpperCase()} logo saved locally`, 'success');
         };
@@ -6017,7 +6228,8 @@
       assetPickerContext = null;
       inspectedAssetKey = '';
       closeAssetInspector();
-      const m = document.getElementById('assets-modal');
+      pauseMediaElementsIn(getEl('assets-grid'));
+      const m = getEl('assets-modal');
       if (m) m.classList.remove('open', 'drag-over');
     }
 
@@ -6120,13 +6332,18 @@
       renderAssetInspector(asset);
     }
 
+    function pauseMediaElementsIn(root) {
+      if (!root) return;
+      root.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} });
+    }
+
     function closeAssetInspector() {
       inspectedAssetKey = '';
-      const insp = document.getElementById('asset-inspector');
-      const grid = document.getElementById('assets-grid');
-      const controls = document.getElementById('assets-browser-controls');
-      const backBtn = document.getElementById('assets-btn-back-grid');
-      if (insp) { insp.classList.remove('open'); insp.textContent = ''; }
+      const insp = getEl('asset-inspector');
+      const grid = getEl('assets-grid');
+      const controls = getEl('assets-browser-controls');
+      const backBtn = getEl('assets-btn-back-grid');
+      if (insp) { pauseMediaElementsIn(insp); insp.classList.remove('open'); insp.textContent = ''; }
       if (grid) grid.style.display = 'grid';
       if (controls) controls.style.display = 'block';
       if (backBtn) backBtn.style.display = 'none';
@@ -6484,42 +6701,74 @@
       }
     }
 
-    function uploadAssetFilesBatch(files) {
-      if (!files || !files.length) return;
-      const folderChoice = document.getElementById('assets-upload-folder')?.value === 'player' ? 'player' : '';
-      files.forEach((file) => {
-        if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
-          showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
-          return;
-        }
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = async () => {
-          if (!isSafeMediaUrl(reader.result)) {
-            showStudioToast(`Unsupported format: ${file.name}`, 'error');
-            return;
-          }
-          if (serverAvailable) {
-            const uploaded = await uploadFileToAssetsApi(file.name, reader.result, folderChoice);
-            if (uploaded) {
-              showStudioToast(`Uploaded ${uploaded.name} to /assets/`, 'success');
-              if (assetPickerContext && files.length === 1) {
-                assignAssetToTarget(uploaded, assetPickerContext);
-              }
-            }
-          } else {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 60) || `asset-${Date.now()}.png`;
-            const key = `asset_local_${safeName}`;
-            await saveMediaAsset(key, reader.result);
-            await refreshServerAssets(false);
-            showStudioToast(`Saved ${safeName} to local library (Static Mode)`, 'success');
-            if (assetPickerContext && files.length === 1) {
-              const found = serverAssets.find((a) => a.mediaKey === key);
-              if (found) assignAssetToTarget(found, assetPickerContext);
-            }
-          }
-        };
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read file'));
         reader.readAsDataURL(file);
       });
+    }
+
+    async function uploadAssetFilesBatch(files) {
+      if (!files || !files.length) return;
+      const folderChoice = getEl('assets-upload-folder')?.value === 'player' ? 'player' : '';
+      let uploadedCount = 0;
+      let lastUploaded = null;
+      let lastLocalKey = '';
+      for (const file of files) {
+        if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+          showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+          continue;
+        }
+        let dataUrl = '';
+        try {
+          dataUrl = await readFileAsDataUrl(file);
+        } catch (e) {
+          showStudioToast(`Could not read ${file.name}.`, 'error');
+          continue;
+        }
+        if (!isSafeMediaUrl(dataUrl)) {
+          showStudioToast(`Unsupported format: ${file.name}`, 'error');
+          continue;
+        }
+        if (serverAvailable) {
+          const uploaded = await uploadFileToAssetsApi(file.name, dataUrl, folderChoice, true);
+          if (uploaded) {
+            uploadedCount += 1;
+            lastUploaded = uploaded;
+          }
+        } else {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 60) || `asset-${Date.now()}.png`;
+          const key = `asset_local_${safeName}`;
+          await saveMediaAsset(key, dataUrl);
+          uploadedCount += 1;
+          lastLocalKey = key;
+        }
+      }
+      if (uploadedCount > 0) {
+        await refreshServerAssets(false);
+        if (serverAvailable) {
+          showStudioToast(
+            uploadedCount === 1 && lastUploaded
+              ? `Uploaded ${lastUploaded.name} to /assets/`
+              : `Uploaded ${uploadedCount} files to /assets/`,
+            'success'
+          );
+          if (assetPickerContext && files.length === 1 && lastUploaded) {
+            assignAssetToTarget(lastUploaded, assetPickerContext);
+          }
+        } else {
+          showStudioToast(
+            uploadedCount === 1 ? 'Saved file to local library (Static Mode)' : `Saved ${uploadedCount} files to local library (Static Mode)`,
+            'success'
+          );
+          if (assetPickerContext && files.length === 1 && lastLocalKey) {
+            const found = serverAssets.find((a) => a.mediaKey === lastLocalKey);
+            if (found) assignAssetToTarget(found, assetPickerContext);
+          }
+        }
+      }
     }
 
     function handleAssetsModalUpload(e) {
@@ -6589,6 +6838,7 @@
         return;
       }
 
+      const frag = document.createDocumentFragment();
       filtered.forEach(({ asset, folder, usages }) => {
         const card = document.createElement('div');
         card.className = 'asset-card';
@@ -6646,6 +6896,7 @@
           thumb.appendChild(playBadge);
         } else {
           const img = document.createElement('img');
+          img.loading = 'lazy';
           img.decoding = 'async';
           img.src = asset.url;
           img.alt = asset.name;
@@ -6773,8 +7024,9 @@
         meta.appendChild(actions);
         card.appendChild(thumb);
         card.appendChild(meta);
-        grid.appendChild(card);
+        frag.appendChild(card);
       });
+      grid.appendChild(frag);
     }
 
     /* =========================================================
@@ -6960,6 +7212,7 @@
         return;
       }
 
+      const frag = document.createDocumentFragment();
       teamPresets.forEach((team, idx) => {
         const row = document.createElement('div');
         row.className = 'team-preset-row';
@@ -7019,8 +7272,9 @@
 
         row.appendChild(info);
         row.appendChild(btns);
-        container.appendChild(row);
+        frag.appendChild(row);
       });
+      container.appendChild(frag);
     }
 
     function renderNumericCoords() {
@@ -7391,13 +7645,25 @@
       const room = sanitizeRoomId(state.fixedRoomName || 'soo-greyhounds-red');
       if (!room) return false;
 
+      const now = Date.now();
+      const liveClockSec = getLiveClockRemainingSec(now);
+      if (state.clockRunning) {
+        state.clockRemainingSec = liveClockSec;
+        state.clockSyncedAt = now;
+        if (clockIntervalId) clockLastWallMs = now;
+        if (overlayClockIntervalId) {
+          overlayClockBaseSec = liveClockSec;
+          overlayClockBaseLocalMs = now;
+        }
+      }
+
       if (broadcastChannel) {
         try {
           broadcastChannel.postMessage({
             type: 'state',
-            state: { ...state, _updatedAt: Date.now() },
-            clock: { clockRemainingSec: state.clockRemainingSec, clockRunning: state.clockRunning, clockSyncedAt: state.clockSyncedAt || Date.now() },
-            serverTime: Date.now(),
+            state: { ...state, clockRemainingSec: liveClockSec, _updatedAt: now },
+            clock: { clockRemainingSec: liveClockSec, clockRunning: state.clockRunning, clockSyncedAt: now },
+            serverTime: now,
             senderClientId: CLIENT_ID
           });
         } catch (e) {}
@@ -7413,7 +7679,7 @@
       let ok = false;
 
       try {
-        const payload = { ...state, _updatedAt: Date.now(), _clientId: CLIENT_ID };
+        const payload = { ...state, clockRemainingSec: liveClockSec, _updatedAt: now, _clientId: CLIENT_ID };
         const endpoint = `./api/rooms/${encodeURIComponent(room)}/state`;
         const res = await fetch(endpoint, {
           method: 'PUT',
@@ -7457,7 +7723,7 @@
       if (!room) return;
       const now = Date.now();
       const clockPayload = {
-        clockRemainingSec: state.clockRemainingSec,
+        clockRemainingSec: getLiveClockRemainingSec(now),
         clockRunning: !!state.clockRunning,
         clockSyncedAt: now,
         _clientId: CLIENT_ID
@@ -7540,6 +7806,7 @@
       };
 
       const fetchSnapshotFallback = async () => {
+        if (role === 'studio' && publishInFlight) return;
         try {
           const res = await fetch(`./api/rooms/${encodeURIComponent(room)}/state?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) return;
@@ -7547,7 +7814,11 @@
           if (typeof data.viewers === 'number') liveViewerCount = data.viewers;
           if (typeof data.keepers === 'number') liveKeeperCount = data.keepers;
           if (data.exists && data.state) {
-            applyIncomingRoomState(data.state, data.clock, data.serverTime);
+            if (typeof data.seq !== 'number' || data.seq > lastReceivedSeq) {
+              applyIncomingRoomState(data.state, data.clock, data.serverTime);
+            } else if (data.clock && (role !== 'studio' || !clockIntervalId)) {
+              syncOverlayClockLoop(data.clock.clockRemainingSec, data.clock.clockRunning, data.clock.clockSyncedAt, data.serverTime);
+            }
           }
         } catch (e) {}
       };
@@ -7586,6 +7857,11 @@
                 }
                 setLiveStatusUI(true, 'CONNECTED');
               } else {
+                if (!publishInFlight && msg.exists && msg.state && typeof msg.seq === 'number' && msg.seq > lastReceivedSeq) {
+                  applyIncomingRoomState(msg.state, msg.clock, msg.serverTime);
+                } else if (msg.clock && !clockIntervalId && state.clockRunning !== !!msg.clock.clockRunning) {
+                  syncOverlayClockLoop(msg.clock.clockRemainingSec, msg.clock.clockRunning, msg.clock.clockSyncedAt, msg.serverTime);
+                }
                 setLiveStatusUI(true, 'CONNECTED');
               }
             } catch (err) {}
@@ -7623,7 +7899,13 @@
 
           liveEventSource.addEventListener('assets', () => {
             resetWatchdog();
-            if (role === 'studio') refreshServerAssets(false);
+            if (role === 'studio') {
+              if (assetsRefreshDebounceTimer) clearTimeout(assetsRefreshDebounceTimer);
+              assetsRefreshDebounceTimer = setTimeout(() => {
+                assetsRefreshDebounceTimer = null;
+                refreshServerAssets(false);
+              }, 200);
+            }
           });
 
           liveEventSource.addEventListener('presets', (e) => {
@@ -7672,11 +7954,10 @@
 
       connectSSE();
 
-      const resyncNow = () => {
-        if (role === 'overlay' || role === 'keeper') {
-          fetchSnapshotFallback();
-        }
-        if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+      const resyncNow = (ev) => {
+        fetchSnapshotFallback();
+        const forceReconnect = ev && ev.type === 'online';
+        if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED || (forceReconnect && liveEventSource.readyState !== EventSource.OPEN)) {
           if (liveReconnectTimer) { clearTimeout(liveReconnectTimer); liveReconnectTimer = null; }
           liveReconnectAttempts = 0;
           connectSSE();

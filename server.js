@@ -112,7 +112,17 @@ function getSafeAssetPath(filename, folder = "") {
   return getSafePathInDir(base, filename);
 }
 
+const fileWriteGenerations = new Map();
+const activeAsyncRoomWrites = new Set();
+
+function bumpFileWriteGeneration(filePath) {
+  const next = (fileWriteGenerations.get(filePath) || 0) + 1;
+  fileWriteGenerations.set(filePath, next);
+  return next;
+}
+
 function writeJsonAtomic(filePath, dataObj, pretty = true) {
+  bumpFileWriteGeneration(filePath);
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const rand = crypto.randomBytes(4).toString('hex');
@@ -133,8 +143,10 @@ function writeJsonAtomic(filePath, dataObj, pretty = true) {
 
 const pendingFileQueues = new Map();
 function writeJsonAtomicAsync(filePath, dataObj, pretty = false) {
+  const gen = bumpFileWriteGeneration(filePath);
   const prev = pendingFileQueues.get(filePath) || Promise.resolve();
   const task = prev.catch(() => {}).then(async () => {
+    if (fileWriteGenerations.get(filePath) !== gen) return;
     const dir = path.dirname(filePath);
     await fs.promises.mkdir(dir, { recursive: true });
     const rand = crypto.randomBytes(4).toString('hex');
@@ -142,6 +154,10 @@ function writeJsonAtomicAsync(filePath, dataObj, pretty = false) {
     const jsonText = pretty ? JSON.stringify(dataObj, null, 2) : JSON.stringify(dataObj);
     try {
       await fs.promises.writeFile(tmpPath, jsonText, 'utf8');
+      if (fileWriteGenerations.get(filePath) !== gen) {
+        await fs.promises.unlink(tmpPath).catch(() => {});
+        return;
+      }
       await fs.promises.rename(tmpPath, filePath);
     } catch (err) {
       await fs.promises.unlink(tmpPath).catch(() => {});
@@ -192,8 +208,14 @@ function flushRoomToDiskNow(roomId, room, asyncWrite = false) {
     const filePath = getRoomSnapshotPath(roomId);
     const snapshot = buildRoomSnapshotObj(room);
     if (asyncWrite) {
-      writeJsonAtomicAsync(filePath, snapshot, false).catch(() => {});
+      activeAsyncRoomWrites.add(roomId);
+      writeJsonAtomicAsync(filePath, snapshot, false)
+        .catch(() => {})
+        .finally(() => {
+          if (!pendingFileQueues.has(filePath)) activeAsyncRoomWrites.delete(roomId);
+        });
     } else {
+      activeAsyncRoomWrites.delete(roomId);
       writeJsonAtomic(filePath, snapshot, false);
     }
   } catch {
@@ -211,11 +233,14 @@ function scheduleRoomDiskSave(roomId, room) {
 }
 
 function flushAllPendingRoomSaves() {
-  for (const [roomId, timer] of diskSaveTimers.entries()) {
-    clearTimeout(timer);
-    diskSaveTimers.delete(roomId);
+  const toFlush = new Set([...diskSaveTimers.keys(), ...activeAsyncRoomWrites]);
+  for (const roomId of toFlush) {
+    if (diskSaveTimers.has(roomId)) {
+      clearTimeout(diskSaveTimers.get(roomId));
+      diskSaveTimers.delete(roomId);
+    }
     const room = rooms.get(roomId);
-    if (room) flushRoomToDiskNow(roomId, room);
+    if (room) flushRoomToDiskNow(roomId, room, false);
   }
 }
 
@@ -277,11 +302,13 @@ function evictIdleRoomsIfNeeded() {
     }
   }
   if (oldestKey) {
-    if (diskSaveTimers.has(oldestKey)) {
-      clearTimeout(diskSaveTimers.get(oldestKey));
-      diskSaveTimers.delete(oldestKey);
+    if (diskSaveTimers.has(oldestKey) || activeAsyncRoomWrites.has(oldestKey)) {
+      if (diskSaveTimers.has(oldestKey)) {
+        clearTimeout(diskSaveTimers.get(oldestKey));
+        diskSaveTimers.delete(oldestKey);
+      }
       const evicted = rooms.get(oldestKey);
-      if (evicted) flushRoomToDiskNow(oldestKey, evicted);
+      if (evicted) flushRoomToDiskNow(oldestKey, evicted, false);
     }
     rooms.delete(oldestKey);
   }
@@ -355,16 +382,19 @@ function sendSseEvent(res, eventName, dataObj) {
   return writeSseFrame(res, formatSseFrame(eventName, dataObj));
 }
 
-function removeSseClient(room, clientEntry) {
-  if (clientEntry.heartbeat) {
-    clearInterval(clientEntry.heartbeat);
-    clientEntry.heartbeat = null;
-  }
-  if (room.clients.delete(clientEntry)) {
+function removeSseClient(room, clientEntry, destroySocket = false) {
+  const removed = room.clients.delete(clientEntry);
+  if (removed) {
     totalSseClients = Math.max(0, totalSseClients - 1);
-    return true;
   }
-  return false;
+  if (destroySocket && clientEntry.res && !clientEntry.res.destroyed) {
+    try {
+      clientEntry.res.destroy();
+    } catch {
+      // Ignore socket teardown errors
+    }
+  }
+  return removed;
 }
 
 function broadcastToRoom(room, eventName, dataObj, excludeClientId = '') {
@@ -378,7 +408,7 @@ function broadcastToRoom(room, eventName, dataObj, excludeClientId = '') {
   if (deadClients.length) {
     let removed = false;
     for (const dead of deadClients) {
-      if (removeSseClient(room, dead)) removed = true;
+      if (removeSseClient(room, dead, true)) removed = true;
     }
     if (removed && eventName !== 'presence') {
       broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
@@ -398,7 +428,7 @@ function broadcastToAllStudios(eventName, dataObj) {
     if (deadClients.length) {
       let removed = false;
       for (const dead of deadClients) {
-        if (removeSseClient(room, dead)) removed = true;
+        if (removeSseClient(room, dead, true)) removed = true;
       }
       if (removed) {
         broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
@@ -406,6 +436,27 @@ function broadcastToAllStudios(eventName, dataObj) {
     }
   }
 }
+
+setInterval(() => {
+  const now = Date.now();
+  for (const room of rooms.values()) {
+    if (!room.clients.size) continue;
+    const frame = formatSseFrame('heartbeat', { t: now, ...countRoomPresence(room) });
+    const deadClients = [];
+    for (const client of room.clients) {
+      if (!writeSseFrame(client.res, frame)) deadClients.push(client);
+    }
+    if (deadClients.length) {
+      let removed = false;
+      for (const dead of deadClients) {
+        if (removeSseClient(room, dead, true)) removed = true;
+      }
+      if (removed) {
+        broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: now });
+      }
+    }
+  }
+}, 15000).unref();
 
 /* =========================================================
    OPTIONAL SERVER-WIDE ADMIN_PIN + ROOM PRODUCER PIN
@@ -705,28 +756,40 @@ function syncAssetsManifestFile(asyncWrite = true) {
   }
 }
 
+function acceptsEncoding(req, encoding) {
+  const ae = String(req.get('Accept-Encoding') || '');
+  if (!ae) return false;
+  const parts = ae.split(',');
+  for (const rawPart of parts) {
+    const segs = rawPart.trim().split(';');
+    if (segs[0].trim().toLowerCase() !== encoding) continue;
+    let q = 1;
+    for (let i = 1; i < segs.length; i++) {
+      const m = /^q\s*=\s*([0-9.]+)$/i.exec(segs[i].trim());
+      if (m) q = Number(m[1]);
+    }
+    if (Number.isFinite(q) && q > 0) return true;
+  }
+  return false;
+}
+
 function sendJsonCompressed(req, res, payloadObj) {
   const jsonText = JSON.stringify(payloadObj);
-  if (jsonText.length < 1024) {
+  if (jsonText.length < 1024 || !acceptsEncoding(req, 'gzip')) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return res.send(jsonText);
   }
-  const ae = String(req.get('Accept-Encoding') || '');
-  if (/(?:^|[,\s])gzip(?=$|[,\s;])/i.test(ae)) {
-    zlib.gzip(jsonText, { level: 6 }, (err, compressed) => {
-      if (err) {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        return res.send(jsonText);
-      }
+  zlib.gzip(jsonText, { level: 6 }, (err, compressed) => {
+    if (res.headersSent || res.writableEnded || res.destroyed) return;
+    if (err) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Content-Encoding', 'gzip');
-      res.setHeader('Vary', 'Accept-Encoding');
-      res.send(compressed);
-    });
-    return;
-  }
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.send(jsonText);
+      return res.send(jsonText);
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.send(compressed);
+  });
 }
 
 syncAssetsManifestFile(false);
@@ -828,7 +891,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v11i',
+    version: 'v11j',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     storageWritable,
@@ -872,17 +935,26 @@ app.get('/api/rooms/:room/state', validateRoomParam, (req, res) => {
 });
 
 app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
-  if (totalSseClients >= MAX_SSE_TOTAL) {
-    return res.status(503).json({ error: 'Server stream capacity reached' });
-  }
   const room = getOrCreateRoom(req.roomId);
-  if (room.clients.size >= MAX_SSE_PER_ROOM) {
-    return res.status(503).json({ error: 'Room viewer limit reached' });
-  }
-
   const rawRole = String(req.query.role || 'overlay');
   const role = rawRole === 'studio' ? 'studio' : (rawRole === 'keeper' ? 'keeper' : 'overlay');
   const clientId = typeof req.query.clientId === 'string' ? req.query.clientId.slice(0, 64) : '';
+
+  // Deduplicate reconnecting SSE sockets from the same browser tab to avoid ghost presence counts
+  if (clientId) {
+    for (const existing of Array.from(room.clients)) {
+      if (existing.clientId === clientId) {
+        removeSseClient(room, existing, true);
+      }
+    }
+  }
+
+  if (totalSseClients >= MAX_SSE_TOTAL) {
+    return res.status(503).json({ error: 'Server stream capacity reached' });
+  }
+  if (room.clients.size >= MAX_SSE_PER_ROOM) {
+    return res.status(503).json({ error: 'Room viewer limit reached' });
+  }
 
   req.setTimeout(0);
   res.setTimeout(0);
@@ -896,7 +968,7 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders();
 
-  const clientEntry = { res, role, clientId, heartbeat: null };
+  const clientEntry = { res, role, clientId };
   room.clients.add(clientEntry);
   totalSseClients += 1;
 
@@ -915,15 +987,10 @@ app.get('/api/rooms/:room/stream', validateRoomParam, (req, res) => {
   broadcastToRoom(room, 'presence', { ...presence, serverTime: Date.now() }, clientId);
 
   const onDisconnect = () => {
-    if (removeSseClient(room, clientEntry)) {
+    if (removeSseClient(room, clientEntry, false)) {
       broadcastToRoom(room, 'presence', { ...countRoomPresence(room), serverTime: Date.now() });
     }
   };
-
-  clientEntry.heartbeat = setInterval(() => {
-    const ok = sendSseEvent(res, 'heartbeat', { t: Date.now(), ...countRoomPresence(room) });
-    if (!ok) onDisconnect();
-  }, 15000);
 
   res.on('close', onDisconnect);
   res.on('error', onDisconnect);
@@ -953,7 +1020,7 @@ app.put(
     room.state = { ...sanitized, _seq: room.seq, _updatedAt: room.updatedAt };
     if (typeof sanitized.clockRemainingSec === 'number') {
       room.clock = {
-        clockRemainingSec: Math.max(0, sanitized.clockRemainingSec),
+        clockRemainingSec: Math.min(7200, Math.max(0, sanitized.clockRemainingSec)),
         clockRunning: !!sanitized.clockRunning,
         clockSyncedAt: room.updatedAt,
       };
@@ -1082,7 +1149,7 @@ app.post(
   '/api/assets',
   writeRateLimit,
   express.json({ limit: '12mb' }),
-  (req, res) => {
+  async (req, res) => {
     const auth = authorizeWriteRequest(req);
     if (!auth.ok) return res.status(auth.status).json(auth.body);
     const rawDataUrl = String(req.body?.dataUrl || '').trim();
@@ -1109,8 +1176,12 @@ app.post(
       .slice(0, 48) || `asset-${Date.now()}`;
 
     const folder = req.body?.folder === 'player' ? 'player' : '';
-    if (folder === 'player' && !fs.existsSync(PLAYER_ASSETS_DIR)) {
-      fs.mkdirSync(PLAYER_ASSETS_DIR, { recursive: true });
+    if (folder === 'player') {
+      try {
+        await fs.promises.mkdir(PLAYER_ASSETS_DIR, { recursive: true });
+      } catch {
+        return res.status(500).json({ error: 'Could not prepare player assets directory.' });
+      }
     }
     let finalName = `${baseStem}${verified.ext}`;
     let fullPath = getSafeAssetPath(finalName, folder);
@@ -1120,16 +1191,22 @@ app.post(
       return res.status(400).json({ error: `Asset library limit (${MAX_ASSET_FILES} files) reached. Delete unused assets first.` });
     }
     if (fullPath && fs.existsSync(fullPath) && req.body?.overwrite !== true) {
-      finalName = `${baseStem}-${Date.now().toString(36).slice(-4)}${verified.ext}`;
-      fullPath = getSafeAssetPath(finalName, folder);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const suffix = crypto.randomBytes(3).toString('hex');
+        finalName = `${baseStem}-${suffix}${verified.ext}`;
+        fullPath = getSafeAssetPath(finalName, folder);
+        if (fullPath && !fs.existsSync(fullPath)) break;
+      }
     }
     if (!fullPath) {
       return res.status(400).json({ error: 'Invalid asset filename.' });
     }
 
+    const tmpPath = `${fullPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     try {
-      fs.writeFileSync(fullPath, buf);
-      const stat = fs.statSync(fullPath);
+      await fs.promises.writeFile(tmpPath, buf);
+      await fs.promises.rename(tmpPath, fullPath);
+      const stat = await fs.promises.stat(fullPath);
       const relName = folder ? `${folder}/${finalName}` : finalName;
       const asset = {
         name: relName,
@@ -1146,10 +1223,16 @@ app.post(
       broadcastToAllStudios('assets', { action: 'added', asset });
       res.json({ ok: true, asset });
     } catch {
+      await fs.promises.unlink(tmpPath).catch(() => {});
       res.status(500).json({ error: 'Failed to save asset file.' });
     }
   }
 );
+
+function isAllowedMediaFilename(filename) {
+  const ext = path.extname(filename).toLowerCase();
+  return ALLOWED_IMAGE_EXTS.has(ext) || ALLOWED_VIDEO_EXTS.has(ext);
+}
 
 function handleDeleteAsset(req, res, forcedFolder = '') {
   const auth = authorizeWriteRequest(req);
@@ -1158,7 +1241,7 @@ function handleDeleteAsset(req, res, forcedFolder = '') {
   const folder = forcedFolder || (rawName.startsWith('player/') ? 'player' : '');
   const filename = (!forcedFolder && folder) ? rawName.slice(7) : rawName;
   const fullPath = getSafeAssetPath(filename, folder);
-  if (!fullPath) return res.status(400).json({ error: 'Invalid filename' });
+  if (!fullPath || !isAllowedMediaFilename(filename)) return res.status(400).json({ error: 'Invalid filename' });
   if (!fs.existsSync(fullPath)) {
     const bundledBase = folder === 'player' ? path.resolve(BUNDLED_ASSETS_DIR, 'player') : BUNDLED_ASSETS_DIR;
     const bundledPath = USING_VOLUME ? getSafePathInDir(bundledBase, filename) : null;
@@ -1191,7 +1274,7 @@ app.post(
     const oldFolder = rawOld.startsWith('player/') ? 'player' : '';
     const oldFilename = oldFolder ? rawOld.slice(7) : rawOld;
     const oldPath = getSafeAssetPath(oldFilename, oldFolder);
-    if (!oldPath) return res.status(400).json({ error: 'Invalid source filename.' });
+    if (!oldPath || !isAllowedMediaFilename(oldFilename)) return res.status(400).json({ error: 'Invalid source filename.' });
 
     if (!fs.existsSync(oldPath)) {
       const bundledBase = oldFolder === 'player' ? path.resolve(BUNDLED_ASSETS_DIR, 'player') : BUNDLED_ASSETS_DIR;
@@ -1227,7 +1310,8 @@ app.post(
     if (oldRelName === newRelName) {
       return res.status(400).json({ error: 'New filename is the same as the current name.' });
     }
-    if (fs.existsSync(newPath)) {
+    const isCaseOnlyRename = oldPath.toLowerCase() === newPath.toLowerCase();
+    if (!isCaseOnlyRename && fs.existsSync(newPath)) {
       return res.status(409).json({ error: `"${newRelName}" already exists.` });
     }
 
@@ -1261,9 +1345,9 @@ app.delete('/api/assets/:filename', writeRateLimit, (req, res) => handleDeleteAs
 /* =========================================================
    SAVED TEAMS & OPPONENT PRESETS FLAT-FILE API
    ========================================================= */
-app.get('/api/presets/teams', (_req, res) => {
+app.get('/api/presets/teams', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ teams: cachedTeamPresets });
+  sendJsonCompressed(req, res, { teams: cachedTeamPresets });
 });
 
 app.put(
@@ -1315,11 +1399,16 @@ app.use((req, res, next) => {
 });
 
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
-let indexCache = { mtimeMs: -1, raw: null, gzip: null, br: null, etag: '' };
+let indexCache = { mtimeMs: -1, checkedAt: 0, raw: null, gzip: null, br: null, etag: '' };
 
 function getCachedIndexHtml() {
+  const now = Date.now();
+  if (indexCache.raw && now - indexCache.checkedAt < 2000) {
+    return indexCache;
+  }
   const stat = fs.statSync(INDEX_HTML_PATH);
   if (indexCache.raw && indexCache.mtimeMs === stat.mtimeMs) {
+    indexCache.checkedAt = now;
     return indexCache;
   }
   const raw = fs.readFileSync(INDEX_HTML_PATH);
@@ -1328,8 +1417,17 @@ function getCachedIndexHtml() {
     params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 },
   });
   const etag = `"${crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16)}"`;
-  indexCache = { mtimeMs: stat.mtimeMs, raw, gzip, br, etag };
+  indexCache = { mtimeMs: stat.mtimeMs, checkedAt: now, raw, gzip, br, etag };
   return indexCache;
+}
+
+try { getCachedIndexHtml(); } catch {}
+
+function etagMatches(ifNoneMatchHeader, etag) {
+  if (!ifNoneMatchHeader) return false;
+  const raw = String(ifNoneMatchHeader).trim();
+  if (raw === '*') return true;
+  return raw.split(',').some((tag) => tag.trim().replace(/^W\//i, '') === etag);
 }
 
 function sendIndexHtml(req, res) {
@@ -1338,16 +1436,15 @@ function sendIndexHtml(req, res) {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('ETag', entry.etag);
     res.setHeader('Vary', 'Accept-Encoding');
-    if (req.get('If-None-Match') === entry.etag) {
+    if (etagMatches(req.get('If-None-Match'), entry.etag)) {
       return res.status(304).end();
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    const ae = String(req.get('Accept-Encoding') || '');
-    if (/(?:^|[,\s])br(?=$|[,\s;])/i.test(ae)) {
+    if (acceptsEncoding(req, 'br')) {
       res.setHeader('Content-Encoding', 'br');
       return res.send(entry.br);
     }
-    if (/(?:^|[,\s])gzip(?=$|[,\s;])/i.test(ae)) {
+    if (acceptsEncoding(req, 'gzip')) {
       res.setHeader('Content-Encoding', 'gzip');
       return res.send(entry.gzip);
     }
@@ -1358,6 +1455,7 @@ function sendIndexHtml(req, res) {
 }
 
 app.get(['/', '/index.html'], sendIndexHtml);
+app.get('/favicon.ico', (_req, res) => res.status(204).end());
 
 if (USING_VOLUME) {
   app.use(
@@ -1365,7 +1463,9 @@ if (USING_VOLUME) {
     express.static(UPLOADED_ASSETS_DIR, {
       dotfiles: 'ignore',
       fallthrough: true,
-      maxAge: '1h',
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
+      },
     })
   );
 }
@@ -1379,7 +1479,7 @@ app.use(
       if (normalized.endsWith('/config.json')) {
         res.setHeader('Cache-Control', 'no-store');
       } else if (normalized.includes('/assets/')) {
-        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
       }
     },
   })
@@ -1409,7 +1509,7 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? `persistent volume (${STORAGE_ROOT})` : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v11i listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11j listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
   if (!storageWritable) {
     console.warn(`WARNING: Storage directory "${STORAGE_ROOT}" is not writable — room state and uploads will not persist to disk.`);
   }
