@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11l</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11m</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='16' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1285,6 +1285,10 @@
       flex-direction: column;
       justify-content: space-between;
       background:
+        radial-gradient(circle at 18% 52%, var(--home-color, #c8102e) 0%, transparent 48%),
+        radial-gradient(circle at 82% 52%, var(--away-color, #1d4ed8) 0%, transparent 48%),
+        linear-gradient(125deg, #0b1120 0%, #060911 50%, #0b1224 100%);
+      background:
         radial-gradient(circle at 18% 52%, color-mix(in srgb, var(--home-color, #c8102e) 76%, transparent) 0%, transparent 52%),
         radial-gradient(circle at 82% 52%, color-mix(in srgb, var(--away-color, #1d4ed8) 72%, transparent) 0%, transparent 52%),
         linear-gradient(125deg, #0b1120 0%, #060911 50%, #0b1224 100%);
@@ -1733,6 +1737,72 @@
     .pg-seq-chip.is-matchup { border-color: rgba(250, 204, 21, 0.55); color: #fde68a; }
     .pg-seq-chip.is-lineup { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
     .pg-seq-chip.is-hype { border-color: rgba(244, 114, 182, 0.55); color: #fbcfe8; }
+    .pg-vs-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 4px solid var(--away-color, #1d4ed8);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .pg-vs-chip img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7)); }
+    .pg-vs-chip-tag { font-family: var(--font-ui); font-size: 13px; font-weight: 900; letter-spacing: 0.14em; color: #facc15; text-transform: uppercase; }
+    .pg-vs-chip-name { font-size: 26px; font-weight: 900; letter-spacing: 0.04em; color: #f8fafc; text-transform: uppercase; }
+    .takeover-slate.dual-team {
+      background:
+        radial-gradient(circle at 24% 46%, var(--tk-color, #c8102e) 0%, transparent 52%),
+        radial-gradient(circle at 76% 46%, var(--away-color, #1d4ed8) 0%, transparent 52%),
+        linear-gradient(135deg, #0b1120 0%, #060911 52%, #0b1224 100%);
+    }
+    .takeover-crest-pair {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      margin-bottom: 6px;
+    }
+    .takeover-crest-pair .takeover-crest { width: 280px; height: 280px; }
+    .takeover-crest-monogram {
+      width: 230px;
+      height: 230px;
+      border-radius: 34px;
+      background: linear-gradient(150deg, var(--mono-color, #1d4ed8) 0%, rgba(9, 13, 22, 0.94) 80%);
+      border: 3px solid rgba(255, 255, 255, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 68px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
+      animation: crestFloat 3.6s ease-in-out infinite;
+      padding: 12px;
+    }
+    .takeover-vs-pill {
+      width: 108px;
+      height: 108px;
+      border-radius: 22px;
+      transform: rotate(-8deg);
+      background: linear-gradient(145deg, #facc15 0%, #f59e0b 55%, #b45309 100%);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 36px rgba(250, 204, 21, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      font-weight: 900;
+      font-style: italic;
+      color: #090d16;
+      flex-shrink: 0;
+    }
 
     .espn-info-strip { display: inline-flex; align-items: center; height: 64px; background: linear-gradient(180deg, #161d2b 0%, #0b0f18 100%); border-radius: 6px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16); font-family: var(--font-tv); }
     .info-pill-tag { height: 100%; padding: 0 18px; display: flex; align-items: center; font-size: 22px; font-weight: 900; letter-spacing: 0.06em; color: #fff; text-transform: uppercase; }
@@ -2160,7 +2230,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11l · 2026-12-23</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11m · 2026-12-23</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -2258,7 +2328,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11l · UPDATED 2026-12-23</span>
+        <span class="version-stamp">V11m · UPDATED 2026-12-23</span>
       </div>
 
       <nav class="nav-tabs">
@@ -2612,7 +2682,10 @@
       <section class="panel-card">
         <div class="panel-title">
           <span>Active Teams, Colors &amp; Crests</span>
-          <button class="btn btn-xs" onclick="openAssetsModal(null)">Open /assets/</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-xs" onclick="swapHomeAwayTeams()" title="Swap Home and Away teams">Swap Home/Away</button>
+            <button class="btn btn-xs" onclick="openAssetsModal(null)">Open /assets/</button>
+          </div>
         </div>
         <div class="form-grid-2">
           <div>
@@ -2817,15 +2890,35 @@
         <p style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
           Dynamic 1080p pregame broadcast loop combining Home vs Away logos &amp; colors, custom game preview/hype cards, Starting Lineup, and your Player Spotlight/Roster (with jersey sponsors).
         </p>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <div id="prev-pg-home-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
-            <span id="prev-pg-matchup-label" style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SOO RED vs GUEST</span>
-            <div id="prev-pg-away-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
+        <div style="display:flex;flex-direction:column;gap:7px;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <div id="prev-pg-home-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
+              <span id="prev-pg-matchup-label" style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SOO RED vs GUEST</span>
+              <div id="prev-pg-away-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'away', accept: 'image', title: 'Select Opponent / Away Team Logo' })">Away Logo</button>
+              <label class="btn btn-xs" style="cursor:pointer;">Upload Away<input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(event, 'away')" /></label>
+            </div>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'away', accept: 'image', title: 'Select Opponent / Away Team Logo' })">Away Logo</button>
-            <label class="btn btn-xs" style="cursor:pointer;">Upload Away<input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(event, 'away')" /></label>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="sel-pregame-opponent" onchange="applyPregameOpponentPreset(this.value)" style="flex:1 1 160px;min-width:140px;" aria-label="Switch Opponent from Saved Teams">
+              <option value="">— Load Opponent Preset —</option>
+            </select>
+            <input type="text" id="pg-quick-away-short" maxlength="16" placeholder="Away Short" oninput="updateTeamConfig('away', 'shortName', this.value)" style="width:94px;flex:0 1 94px;" />
+            <input type="text" id="pg-quick-away-full" maxlength="36" placeholder="Away Full Name" oninput="updateTeamConfig('away', 'fullName', this.value)" style="flex:1 1 120px;min-width:110px;" />
+            <input type="color" id="pg-quick-away-color" onchange="updateTeamConfig('away', 'color', this.value)" title="Opponent color" style="width:34px;height:28px;flex:0 0 34px;padding:1px;" />
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:5px;border-top:1px solid var(--border);">
+            <span style="font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;">Warmup Countdown</span>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="btn btn-xs" onclick="setPregameCountdown(15)">15m</button>
+              <button class="btn btn-xs" onclick="setPregameCountdown(10)">10m</button>
+              <button class="btn btn-xs" onclick="setPregameCountdown(5)">5m</button>
+              <button class="btn btn-xs" onclick="setPregameCountdown(3)">3m</button>
+              <button class="btn btn-green btn-xs" id="btn-pg-clock-toggle" onclick="toggleClock()">Start</button>
+            </div>
           </div>
         </div>
         <div class="form-grid-2">
@@ -3491,7 +3584,7 @@
 
     const DEFAULT_FULLSCREEN_SLATES = [
       { id: 'tk-goal-hype', title: 'Full-Screen Goal Hype', kicker: 'LIGHT THE LAMP', headline: '{HOME} GOAL!', subline: '{HOME} {HSCORE} — {AWAY} {ASCORE}', useHomeColor: true, bgColor: '#c8102e', showCrest: true, durationSec: 5 },
-      { id: 'tk-intro', title: 'Full-Screen Intro Open', kicker: 'HOCKEY NIGHT BROADCAST', headline: '{HOME_FULL}', subline: '{HOME} VS {AWAY}', useHomeColor: true, bgColor: '#c8102e', showCrest: true, durationSec: 0 },
+      { id: 'tk-intro', title: 'Full-Screen Intro Open', kicker: 'HOCKEY NIGHT BROADCAST', headline: '{HOME} VS {AWAY}', subline: '{HOME_FULL} • {AWAY_FULL}', useHomeColor: true, bgColor: '#c8102e', showCrest: true, showAwayCrest: true, durationSec: 0 },
       { id: 'tk-intermission', title: 'Intermission Slate', kicker: '{PERIOD} INTERMISSION', headline: 'WE WILL BE RIGHT BACK', subline: '{HOME} {HSCORE}  |  {AWAY} {ASCORE}  •  SOG {HSOG}-{ASOG}', useHomeColor: true, bgColor: '#c8102e', showCrest: true, durationSec: 0 }
     ];
 
@@ -4515,6 +4608,17 @@
           e.preventDefault();
           if (e.shiftKey) adjustSog('away', 1);
           else scoreGoal('away');
+        } else if (state.activeTakeover && (state.activeTakeover.type === 'playerSlideshow' || state.activeTakeover.type === 'pregameHype')) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepPlayerSlideshow(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepPlayerSlideshow(1);
+          } else if (e.key === 'p' || e.key === 'P') {
+            e.preventDefault();
+            togglePlayerSlideshowAutoPlay();
+          }
         }
       });
     }
@@ -5583,13 +5687,24 @@
     /* =========================================================
        DYNAMIC PADS & RESOLVERS (/assets/ PATHS + INDEXEDDB)
        ========================================================= */
-    function resolveAssetSrc(pathStr, mediaKey) {
-      if (pathStr && isSafeMediaUrl(pathStr)) return pathStr.trim();
+    function resolveAssetSrc(pathStr, mediaKey, rev = 0) {
+      if (pathStr && isSafeMediaUrl(pathStr)) {
+        const clean = pathStr.trim();
+        if (rev && !clean.startsWith('data:') && !clean.startsWith('blob:')) {
+          return `${clean}${clean.includes('?') ? '&' : '?'}v=${rev}`;
+        }
+        return clean;
+      }
       if (mediaKey) {
         const cached = mediaBlobCache.get(mediaKey);
         if (cached && isSafeMediaUrl(cached)) return cached;
       }
       return '';
+    }
+
+    function resolveTeamLogoSrc(teamObj) {
+      if (!teamObj) return '';
+      return resolveAssetSrc(teamObj.logoPath, teamObj.logoKey, Number(teamObj.logoRev) || 0);
     }
 
     function resolveTokens(str) {
@@ -5718,7 +5833,11 @@
       lastTakeoverType = '';
       lastTakeoverId = '';
       const layer = getEl('takeover-layer');
-      if (layer) layer.classList.remove('visible');
+      if (layer) {
+        layer.classList.remove('visible');
+        delete layer.dataset.structSig;
+        delete layer.dataset.slideSig;
+      }
       if (!isKeeperMode && !isOverlayMode) {
         renderTriggerPads();
         renderSlideshowLiveBar();
@@ -5907,7 +6026,7 @@
     function renderTeamLogoInto(containerId, teamObj, sizePx = 38) {
       const container = getEl(containerId);
       if (!container) return;
-      const src = resolveAssetSrc(teamObj.logoPath, teamObj.logoKey);
+      const src = resolveTeamLogoSrc(teamObj);
       const fallbackData = teamObj.logoKey ? (mediaBlobCache.get(teamObj.logoKey) || '') : '';
       const safeFallback = (fallbackData && isSafeMediaUrl(fallbackData)) ? fallbackData : '';
       const color = sanitizeHexColor(teamObj.color, '#334155');
@@ -6043,7 +6162,8 @@
       const tag = state.ticker.tag || 'HOCKEY LIVE';
       const color = sanitizeHexColor(state.home.color, '#c8102e');
       const speedSec = Math.max(10, Number(state.ticker.speedSec) || 26);
-      const msgs = (state.ticker.messages && state.ticker.messages.length) ? state.ticker.messages : ['LIVE YOUTH HOCKEY BROADCAST'];
+      const rawMsgs = (state.ticker.messages && state.ticker.messages.length) ? state.ticker.messages : ['LIVE YOUTH HOCKEY BROADCAST'];
+      const msgs = rawMsgs.map((m) => resolveTokens(m));
 
       const showTag = state.ticker.showTag !== false;
       const showCrawl = state.ticker.showCrawl !== false;
@@ -6199,11 +6319,23 @@
       if (!rootEl) return;
       const homeFallback = mediaBlobCache.get('home_logo');
       const safeHomeFallback = (homeFallback && isSafeMediaUrl(homeFallback)) ? homeFallback : '';
+      const awayFallback = mediaBlobCache.get('away_logo');
+      const safeAwayFallback = (awayFallback && isSafeMediaUrl(awayFallback)) ? awayFallback : '';
       rootEl.querySelectorAll('img').forEach((img) => {
         img.addEventListener('error', () => {
-          if (safeHomeFallback && img.dataset.fallbackTried !== '1' && img.getAttribute('src')?.includes('home.png')) {
+          const srcAttr = img.getAttribute('src') || '';
+          if (safeHomeFallback && img.dataset.fallbackTried !== '1' && (srcAttr.includes('home.png') || img.dataset.teamSide === 'home')) {
             img.dataset.fallbackTried = '1';
             img.src = safeHomeFallback;
+          } else if (safeAwayFallback && img.dataset.fallbackTried !== '1' && img.dataset.teamSide === 'away') {
+            img.dataset.fallbackTried = '1';
+            img.src = safeAwayFallback;
+          } else if (img.dataset.fallbackMonogram) {
+            const mono = document.createElement('div');
+            mono.className = img.dataset.fallbackClass || 'pg-team-monogram';
+            if (img.dataset.fallbackColor) mono.style.setProperty('--mono-color', img.dataset.fallbackColor);
+            mono.textContent = img.dataset.fallbackMonogram;
+            img.replaceWith(mono);
           } else {
             img.style.display = 'none';
           }
@@ -6346,14 +6478,16 @@
         const players = normalizeHomePlayers(state.home.players);
         const byId = new Map(players.map((p) => [p.id, p]));
         const lu = normalizeStartingLineup(state.home.startingLineup, players);
-        const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+        const homeSrc = resolveTeamLogoSrc(state.home);
+        const awaySrc = resolveTeamLogoSrc(state.away);
         const color = sanitizeHexColor(state.home.color, '#c8102e');
+        const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
         const cardData = [
           ...lu.forwards.map((id, i) => ({ pos: ['LW', 'C', 'RW'][i], player: byId.get(id) || null, isGoalie: false })),
           ...lu.defense.map((id, i) => ({ pos: ['LD', 'RD'][i], player: byId.get(id) || null, isGoalie: false })),
           { pos: 'G', player: byId.get(lu.goalie) || null, isGoalie: true }
         ];
-        const sig = `lineup|${color}|${homeSrc}|${state.home.fullName}|${state.home.shortName}|${state.away.fullName}|${state.away.shortName}|${cardData.map((c) => c.player ? `${c.player.id}:${c.player.number}:${c.player.name}:${c.player.photo}:${c.player.photoKey}` : '').join(',')}`;
+        const sig = `lineup|${color}|${awayColor}|${homeSrc}|${awaySrc}|${state.home.fullName}|${state.home.shortName}|${state.away.fullName}|${state.away.shortName}|${cardData.map((c) => c.player ? `${c.player.id}:${c.player.number}:${c.player.name}:${c.player.photo}:${c.player.photoKey}` : '').join(',')}`;
         if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'startingLineup'; lastTakeoverId = tk.id;
         const renderCard = ({ pos, player, isGoalie }) => {
@@ -6365,8 +6499,10 @@
           const nameText = player ? escapeHTML(player.name) : 'TBD';
           return `<div class="lineup-card"><div class="lineup-card-top" style="background:${color};"></div><div class="lineup-card-pos ${isGoalie ? 'goalie' : ''}">${escapeHTML(pos)}</div><div class="lineup-card-photo">${mediaHtml}</div><div class="lineup-card-footer"><span class="lineup-card-num">${numText}</span><span class="lineup-card-name">${nameText}</span></div></div>`;
         };
-        const crestHtml = homeSrc ? `<img class="lineup-header-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
-        layer.innerHTML = `<div class="lineup-slate" style="--tk-color:${color};"><div class="lineup-header">${crestHtml}<div><div class="lineup-kicker">STARTING LINEUP</div><div class="lineup-title">${escapeHTML(state.home.fullName)}</div><div class="lineup-sub">${escapeHTML(state.home.shortName)} VS ${escapeHTML(state.away.shortName)}</div></div></div><div class="lineup-section-label">FORWARDS</div><div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div><div class="lineup-section-label">DEFENSE &amp; GOALIE</div><div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div></div>`;
+        const crestHtml = homeSrc ? `<img class="lineup-header-crest" data-team-side="home" src="${escapeHTML(homeSrc)}" alt="" />` : '';
+        const awayCrestHtml = awaySrc ? `<img class="lineup-header-crest" data-team-side="away" src="${escapeHTML(awaySrc)}" alt="" />` : '';
+        const awaySub = state.away.fullName && state.away.fullName !== 'VISITING TEAM' ? state.away.fullName : state.away.shortName;
+        layer.innerHTML = `<div class="lineup-slate" style="--tk-color:${color};"><div class="lineup-header">${crestHtml}<div><div class="lineup-kicker">STARTING LINEUP</div><div class="lineup-title">${escapeHTML(state.home.fullName)}</div><div class="lineup-sub">${escapeHTML(state.home.shortName)} VS ${escapeHTML(awaySub)}</div></div>${awayCrestHtml}</div><div class="lineup-section-label">FORWARDS</div><div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div><div class="lineup-section-label">DEFENSE &amp; GOALIE</div><div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div></div>`;
       } else if (tk.type === 'playerSlideshow') {
         renderPlayerSlideshowTakeover(layer, tk);
         return;
@@ -6392,13 +6528,19 @@
           : '';
         layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};"><div class="takeover-goal-top">JR. GREYHOUNDS RED GOAL</div>${photoHtml}<div class="takeover-player-text"><div class="takeover-kicker" style="margin-top:0;">${crestInline}${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div>${goalSponsorsHtml}</div></div>`;
       } else {
-        const s = tk.slateData || (state.fullScreenSlates || []).find((x) => x.id === tk.id) || DEFAULT_FULLSCREEN_SLATES[0];
-        const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+        const s = (state.fullScreenSlates || []).find((x) => x.id === tk.id) || tk.slateData || DEFAULT_FULLSCREEN_SLATES[0];
+        const homeSrc = resolveTeamLogoSrc(state.home);
+        const awaySrc = resolveTeamLogoSrc(state.away);
         const color = sanitizeHexColor(s.useHomeColor !== false ? state.home.color : (s.bgColor || state.home.color), '#c8102e');
+        const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
         const kicker = resolveTokens(s.kicker || '');
         const headline = resolveTokens(s.headline || '');
         const subline = resolveTokens(s.subline || '');
-        const structSig = `slate|${tk.id}|${color}|${s.showCrest !== false}|${homeSrc}`;
+        const rawCombined = `${s.kicker || ''} ${s.headline || ''} ${s.subline || ''}`;
+        const showAwayCrest = s.showAwayCrest !== undefined
+          ? !!s.showAwayCrest
+          : (s.id === 'tk-intro' || /\{AWAY(?:_FULL)?\}/i.test(rawCombined));
+        const structSig = `slate|${tk.id}|${color}|${awayColor}|${s.showCrest !== false}|${showAwayCrest}|${homeSrc}|${awaySrc}|${state.home.shortName}|${state.away.shortName}`;
         if (lastTakeoverType === 'slate' && lastTakeoverId === tk.id && layer.dataset.structSig === structSig) {
           // Update live tokens in place without restarting CSS animations!
           const kEl = layer.querySelector('.takeover-kicker');
@@ -6413,8 +6555,20 @@
         lastTakeoverType = 'slate';
         lastTakeoverId = tk.id;
         layer.dataset.structSig = structSig;
-        const logoTag = (s.showCrest !== false && homeSrc) ? `<img class="takeover-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
-        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};">${logoTag}${kicker ? `<div class="takeover-kicker">${escapeHTML(kicker)}</div>` : ''}<div class="takeover-headline">${escapeHTML(headline)}</div>${subline ? `<div class="takeover-subline">${escapeHTML(subline)}</div>` : ''}</div>`;
+        let logoTag = '';
+        if (s.showCrest !== false && showAwayCrest) {
+          const homeEl = homeSrc
+            ? `<img class="takeover-crest" data-team-side="home" data-fallback-monogram="${escapeHTML(state.home.shortName)}" data-fallback-class="takeover-crest-monogram" data-fallback-color="${color}" src="${escapeHTML(homeSrc)}" alt="" />`
+            : `<div class="takeover-crest-monogram" style="--mono-color:${color};">${escapeHTML(state.home.shortName)}</div>`;
+          const awayEl = awaySrc
+            ? `<img class="takeover-crest" data-team-side="away" data-fallback-monogram="${escapeHTML(state.away.shortName)}" data-fallback-class="takeover-crest-monogram" data-fallback-color="${awayColor}" src="${escapeHTML(awaySrc)}" alt="" />`
+            : `<div class="takeover-crest-monogram" style="--mono-color:${awayColor};">${escapeHTML(state.away.shortName)}</div>`;
+          logoTag = `<div class="takeover-crest-pair">${homeEl}<div class="takeover-vs-pill">VS</div>${awayEl}</div>`;
+        } else if (s.showCrest !== false && homeSrc) {
+          logoTag = `<img class="takeover-crest" data-team-side="home" src="${escapeHTML(homeSrc)}" alt="" />`;
+        }
+        const dualCls = showAwayCrest ? ' dual-team' : '';
+        layer.innerHTML = `<div class="takeover-slate${dualCls}" style="--tk-color:${color};--away-color:${awayColor};">${logoTag}${kicker ? `<div class="takeover-kicker">${escapeHTML(kicker)}</div>` : ''}<div class="takeover-headline">${escapeHTML(headline)}</div>${subline ? `<div class="takeover-subline">${escapeHTML(subline)}</div>` : ''}</div>`;
       }
       attachLogoFallbacks(layer);
       layer.classList.add('active');
@@ -6455,6 +6609,12 @@
         clockBtn.textContent = state.clockRunning ? 'Pause' : 'Start';
         clockBtn.classList.toggle('btn-amber', state.clockRunning);
         clockBtn.classList.toggle('btn-green', !state.clockRunning);
+      }
+      const pgClockBtn = getEl('btn-pg-clock-toggle');
+      if (pgClockBtn) {
+        pgClockBtn.textContent = state.clockRunning ? 'Pause' : 'Start';
+        pgClockBtn.classList.toggle('btn-amber', state.clockRunning);
+        pgClockBtn.classList.toggle('btn-green', !state.clockRunning);
       }
       const pillsEl = getEl('period-pills');
       if (pillsEl) {
@@ -6652,8 +6812,12 @@
           <input type="text" id="ed-slate-subline" value="${escapeHTML(s.subline)}" placeholder="Subline" />
           <div class="form-grid-3" style="align-items:center;">
             <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="ed-slate-crest" ${s.showCrest !== false ? 'checked' : ''} /> Home Crest</label>
+            <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="ed-slate-awaycrest" ${(s.showAwayCrest !== undefined ? s.showAwayCrest : (s.id === 'tk-intro' || /\{AWAY(?:_FULL)?\}/i.test(`${s.kicker || ''} ${s.headline || ''} ${s.subline || ''}`))) ? 'checked' : ''} /> Away Crest (VS)</label>
             <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="ed-slate-usehome" ${s.useHomeColor !== false ? 'checked' : ''} /> Home Color</label>
-            <input type="color" id="ed-slate-color" value="${sanitizeHexColor(s.bgColor || state.home.color, '#c8102e')}" style="height:28px;" />
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="font-size:11px;color:var(--text-dim);">Custom Color:</label>
+            <input type="color" id="ed-slate-color" value="${sanitizeHexColor(s.bgColor || state.home.color, '#c8102e')}" style="height:28px;width:64px;" />
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
             <label style="font-size:11px;color:var(--text-dim);">Duration (0 = Static):</label>
@@ -6674,13 +6838,14 @@
         headline: (document.getElementById('ed-slate-headline').value || 'LIVE').trim(),
         subline: (document.getElementById('ed-slate-subline').value || '').trim(),
         showCrest: document.getElementById('ed-slate-crest').checked,
+        showAwayCrest: !!document.getElementById('ed-slate-awaycrest')?.checked,
         useHomeColor: document.getElementById('ed-slate-usehome').checked,
         bgColor: sanitizeHexColor(document.getElementById('ed-slate-color').value, state.home.color),
         durationSec: Math.max(0, Number(document.getElementById('ed-slate-dur').value) || 0)
       };
       if (editingSlateIdx >= 0) state.fullScreenSlates[editingSlateIdx] = obj;
       else state.fullScreenSlates.push(obj);
-      closeSlateEditor(); saveState(); renderSlatesList(); renderTriggerPads(); publishState();
+      closeSlateEditor(); saveState(); renderSlatesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
     }
     function removeSlate(idx) {
       if (state.fullScreenSlates.length <= 1) return showStudioToast('Keep at least one full-screen slate.', 'warn');
@@ -7015,15 +7180,57 @@
     function updateTeamConfig(side, field, val) {
       if (field === 'color') val = sanitizeHexColor(val, side === 'home' ? '#c8102e' : '#1d4ed8');
       if (field === 'logoPath' && val && !isSafeMediaUrl(val)) return showStudioToast('Invalid logo path or URL.', 'error');
+      const prevShort = String(state[side]?.shortName || '').trim();
+      const prevFull = String(state[side]?.fullName || '').trim();
       state[side][field] = val;
-      if (field === 'logoPath') state[side].logoKey = '';
+      if (field === 'shortName') {
+        const nextShort = String(val || '').trim();
+        const isGenericFull = !prevFull
+          || prevFull.toLowerCase() === prevShort.toLowerCase()
+          || (side === 'away' && (prevFull.toUpperCase() === 'VISITING TEAM' || prevFull.toUpperCase() === 'GUEST'));
+        if (nextShort && isGenericFull) {
+          state[side].fullName = nextShort;
+          setInputIfNotFocused(`set-${side}-full`, nextShort);
+          if (side === 'away') setInputIfNotFocused('pg-quick-away-full', nextShort);
+        }
+      }
+      if (field === 'logoPath') {
+        state[side].logoKey = '';
+        state[side].logoRev = Date.now();
+        renderedLogoSig.clear();
+      }
+      lastTakeoverSig = '';
       renderScorebug(); renderBottomTicker(); renderGameControls(); renderTriggerPads(); renderActiveBanner(); renderCustomAlert(); renderActiveTakeover();
       if (field === 'logoPath' || field === 'color' || field === 'shortName') {
         renderTeamLogoInto(`prev-${side}-logo`, state[side], 38);
       }
+      if (side === 'away') {
+        setInputIfNotFocused('set-away-short', state.away.shortName);
+        setInputIfNotFocused('set-away-full', state.away.fullName);
+        const cEl = document.getElementById('set-away-color');
+        if (cEl) cEl.value = sanitizeHexColor(state.away.color, '#1d4ed8');
+      }
       renderPregameHypeEditor();
       if (field === 'shortName' || field === 'fullName') scheduleDebouncedStateSync(220);
       else { saveState(); publishState(); }
+    }
+
+    function swapHomeAwayTeams() {
+      pushUndoSnapshot('Swap Home / Away Teams');
+      const h = state.home;
+      const a = state.away;
+      const fields = ['shortName', 'fullName', 'color', 'logoPath', 'logoKey', 'logoRev', 'score', 'sog', 'pp', 'en'];
+      fields.forEach((k) => {
+        const tmp = h[k];
+        h[k] = a[k];
+        a[k] = tmp;
+      });
+      renderedLogoSig.clear();
+      lastTakeoverSig = '';
+      saveState();
+      renderAll();
+      publishState();
+      showStudioToast(`Swapped teams: ${state.home.shortName} (Home) vs ${state.away.shortName} (Away)`, 'success');
     }
 
     function parseCsvRows(text) {
@@ -7587,8 +7794,8 @@
     function buildSlideshowScorePillHtml() {
       const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
       if (ssCfg.showScoreBar === false) return '';
-      const hLogo = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
-      const aLogo = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const hLogo = resolveTeamLogoSrc(state.home);
+      const aLogo = resolveTeamLogoSrc(state.away);
       const hImg = (state.showTeamLogos !== false && hLogo) ? `<img src="${escapeHTML(hLogo)}" alt="" />` : '';
       const aImg = (state.showTeamLogos !== false && aLogo) ? `<img src="${escapeHTML(aLogo)}" alt="" />` : '';
       const clkHtml = state.showClock ? ` • <span id="ss-score-clock">${escapeHTML(formatClock(state.clockRemainingSec))}</span>` : '';
@@ -8224,8 +8431,8 @@
 
     function buildPregameHeaderRightHtml() {
       const pg = state.pregameHype || fallbackDefaultState.pregameHype;
-      const hLogo = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
-      const aLogo = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const hLogo = resolveTeamLogoSrc(state.home);
+      const aLogo = resolveTeamLogoSrc(state.away);
       const hImg = (state.showTeamLogos !== false && hLogo) ? `<img src="${escapeHTML(hLogo)}" alt="" />` : '';
       const aImg = (state.showTeamLogos !== false && aLogo) ? `<img src="${escapeHTML(aLogo)}" alt="" />` : '';
       const matchupPill = `<div class="pg-mini-matchup"><span class="pg-mini-team">${hImg}<span>${escapeHTML(state.home.shortName)}</span></span><span class="pg-mini-vs">VS</span><span class="pg-mini-team"><span>${escapeHTML(state.away.shortName)}</span>${aImg}</span></div>`;
@@ -8250,8 +8457,10 @@
       const autoPlay = tk.autoPlay !== false && total > 1;
       const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
       const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
-      const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
-      const awaySrc = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const homeSrc = resolveTeamLogoSrc(state.home);
+      const awaySrc = resolveTeamLogoSrc(state.away);
+      const homeDisplayName = String(state.home.fullName || state.home.shortName || 'HOME').trim();
+      const awayDisplayName = String(state.away.fullName || state.away.shortName || 'AWAY').trim();
       const kickerText = resolveTokens(pg.kicker || 'PREGAME HYPE SHOW • LIVE FROM THE RINK');
       const venueText = resolveTokens(pg.venue || 'GAME DAY BROADCAST');
       const sublineText = resolveTokens(pg.matchupSubline || '{HOME_FULL} VS {AWAY_FULL}');
@@ -8272,13 +8481,13 @@
         const sponsorChipHtml = buildSlideshowSponsorChipHtml(pg.showSponsor !== false, 'pg-sponsor-chip');
 
         if (item.kind === 'matchup') {
-          const homeLong = state.home.fullName.length > 18 ? ' is-long' : '';
-          const awayLong = state.away.fullName.length > 18 ? ' is-long' : '';
+          const homeLong = homeDisplayName.length > 18 ? ' is-long' : '';
+          const awayLong = awayDisplayName.length > 18 ? ' is-long' : '';
           const homeVisual = homeSrc
-            ? `<img src="${escapeHTML(homeSrc)}" alt="${escapeHTML(state.home.fullName)}" />`
+            ? `<img data-team-side="home" data-fallback-monogram="${escapeHTML(state.home.shortName)}" src="${escapeHTML(homeSrc)}" alt="${escapeHTML(homeDisplayName)}" />`
             : `<div class="pg-team-monogram">${escapeHTML(state.home.shortName)}</div>`;
           const awayVisual = awaySrc
-            ? `<img src="${escapeHTML(awaySrc)}" alt="${escapeHTML(state.away.fullName)}" />`
+            ? `<img data-team-side="away" data-fallback-monogram="${escapeHTML(state.away.shortName)}" src="${escapeHTML(awaySrc)}" alt="${escapeHTML(awayDisplayName)}" />`
             : `<div class="pg-team-monogram">${escapeHTML(state.away.shortName)}</div>`;
           const homeTagHtml = pg.homeTag ? `<div class="pg-team-tag">${escapeHTML(resolveTokens(pg.homeTag))}</div>` : '';
           const awayTagHtml = pg.awayTag ? `<div class="pg-team-tag">${escapeHTML(resolveTokens(pg.awayTag))}</div>` : '';
@@ -8290,7 +8499,7 @@
                   <div class="pg-team-card-aura"></div>
                   ${homeTagHtml}
                   <div class="pg-team-logo-wrap">${homeVisual}</div>
-                  <div class="pg-team-fullname${homeLong}">${escapeHTML(state.home.fullName)}</div>
+                  <div class="pg-team-fullname${homeLong}">${escapeHTML(homeDisplayName)}</div>
                   <div class="pg-team-shortname">${escapeHTML(state.home.shortName)}</div>
                 </div>
                 <div class="pg-vs-col">
@@ -8301,7 +8510,7 @@
                   <div class="pg-team-card-aura"></div>
                   ${awayTagHtml}
                   <div class="pg-team-logo-wrap">${awayVisual}</div>
-                  <div class="pg-team-fullname${awayLong}">${escapeHTML(state.away.fullName)}</div>
+                  <div class="pg-team-fullname${awayLong}">${escapeHTML(awayDisplayName)}</div>
                   <div class="pg-team-shortname">${escapeHTML(state.away.shortName)}</div>
                 </div>
               </div>
@@ -8361,7 +8570,7 @@
           };
           return `
             <div class="pg-lineup-stage">
-              <div class="lineup-section-label">STARTING FORWARDS &mdash; ${escapeHTML(state.home.fullName)}</div>
+              <div class="lineup-section-label">STARTING FORWARDS &mdash; ${escapeHTML(homeDisplayName)} VS ${escapeHTML(awayDisplayName)}</div>
               <div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div>
               <div class="lineup-section-label">DEFENSE &amp; GOALIE</div>
               <div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div>
@@ -8373,7 +8582,7 @@
         const playerPhoto = resolveAssetSrc(slide.photo, slide.photoKey);
         const photoHtml = playerPhoto
           ? `<img class="ss-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(slide.name)}" />`
-          : `<div class="ss-player-fallback">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<div class="ss-player-fallback-num">${slide.number ? '#' + escapeHTML(slide.number) : '★'}</div></div>`;
+          : `<div class="ss-player-fallback">${homeSrc ? `<img data-team-side="home" src="${escapeHTML(homeSrc)}" alt="" />` : ''}<div class="ss-player-fallback-num">${slide.number ? '#' + escapeHTML(slide.number) : '★'}</div></div>`;
         const roleText = slide.role ? resolveTokens(slide.role) : `${state.home.shortName} PLAYER TO WATCH`;
         const noteText = slide.note ? resolveTokens(slide.note) : '';
         const longNameCls = slide.name.length > 14 ? ' is-long' : '';
@@ -8382,7 +8591,8 @@
         const jerseySponsorsHtml = jerseySponsors.length
           ? `<div class="ss-jersey-sponsors"><div class="ss-jersey-sponsors-label">${jerseySponsors.length === 1 ? 'JERSEY SPONSOR' : 'JERSEY SPONSORS'}</div><div class="ss-jersey-sponsors-grid${jerseySponsors.length === 1 ? ' single' : ''}">${jerseySponsors.map((sp) => `<div class="ss-jersey-sponsor-card"><span class="ss-jersey-sponsor-name">${escapeHTML(sp)}</span></div>`).join('')}</div></div>`
           : '';
-        const teamChipHtml = `<div class="ss-team-chip">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="ss-team-chip-text">${escapeHTML(state.home.fullName)}</span></div>`;
+        const teamChipHtml = `<div class="ss-team-chip">${homeSrc ? `<img data-team-side="home" src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="ss-team-chip-text">${escapeHTML(homeDisplayName)}</span></div>`;
+        const vsChipHtml = `<div class="pg-vs-chip" style="--away-color:${awayColor};"><span class="pg-vs-chip-tag">TONIGHT VS</span>${awaySrc ? `<img data-team-side="away" src="${escapeHTML(awaySrc)}" alt="" />` : ''}<span class="pg-vs-chip-name">${escapeHTML(awayDisplayName)}</span></div>`;
         return `
           <div class="ss-stage" style="--tk-color:${homeColor};">
             <div class="ss-photo-col">
@@ -8396,7 +8606,7 @@
               <div class="ss-accent-rule"></div>
               ${noteText ? `<div class="ss-note">${escapeHTML(noteText)}</div>` : ''}
               ${jerseySponsorsHtml}
-              <div class="ss-branding-row pg-sponsor-host">${teamChipHtml}${sponsorChipHtml}</div>
+              <div class="ss-branding-row pg-sponsor-host">${teamChipHtml}${vsChipHtml}${sponsorChipHtml}</div>
             </div>
           </div>`;
       };
@@ -8709,6 +8919,29 @@
       showStudioToast('Updated pregame hype card', 'success');
     }
 
+    function applyPregameOpponentPreset(idxStr) {
+      if (idxStr === '' || idxStr === null || idxStr === undefined) return;
+      const idx = Number(idxStr);
+      if (!Number.isInteger(idx) || !teamPresets[idx]) return;
+      applyTeamPreset(idx, 'away');
+    }
+
+    function setPregameCountdown(minutes) {
+      const mins = clampNum(minutes, 1, 60, 10);
+      pushUndoSnapshot(`Warmup Countdown ${mins}m`);
+      stopClockInternal();
+      state.showClock = true;
+      state.clockRemainingSec = mins * 60;
+      state.clockSyncedAt = Date.now();
+      lastRenderedWholeSec = null;
+      renderClockDisplay(state.clockRemainingSec, true);
+      renderGameControls();
+      renderActiveTakeover();
+      saveState();
+      publishState();
+      showStudioToast(`Set pregame countdown to ${mins}:00 (click Start when ready)`, 'success');
+    }
+
     function renderPregameHypeEditor() {
       const badgeEl = getEl('pregame-count-badge');
       const cardsListEl = getEl('pregame-cards-list');
@@ -8717,6 +8950,32 @@
       if (matchLbl) matchLbl.textContent = `${state.home.shortName} vs ${state.away.shortName}`;
       renderTeamLogoInto('prev-pg-home-logo', state.home, 28);
       renderTeamLogoInto('prev-pg-away-logo', state.away, 28);
+
+      setInputIfNotFocused('pg-quick-away-short', state.away.shortName || '');
+      setInputIfNotFocused('pg-quick-away-full', state.away.fullName || '');
+      const qColor = getEl('pg-quick-away-color');
+      if (qColor) qColor.value = sanitizeHexColor(state.away.color, '#1d4ed8');
+      const oppSel = getEl('sel-pregame-opponent');
+      if (oppSel) {
+        oppSel.textContent = '';
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = '— Load Opponent Preset —';
+        oppSel.appendChild(defOpt);
+        (teamPresets || []).forEach((tp, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `${tp.shortName}${tp.fullName && tp.fullName !== tp.shortName ? ' — ' + tp.fullName : ''}`;
+          if (tp.shortName.toLowerCase() === String(state.away.shortName || '').toLowerCase()) opt.selected = true;
+          oppSel.appendChild(opt);
+        });
+      }
+      const pgClockBtn = getEl('btn-pg-clock-toggle');
+      if (pgClockBtn) {
+        pgClockBtn.textContent = state.clockRunning ? 'Pause' : 'Start';
+        pgClockBtn.classList.toggle('btn-amber', state.clockRunning);
+        pgClockBtn.classList.toggle('btn-green', !state.clockRunning);
+      }
 
       const deck = buildPregameHypeDeck();
       if (badgeEl) badgeEl.textContent = `(${deck.length} slide${deck.length === 1 ? '' : 's'})`;
@@ -8825,7 +9084,7 @@
         img.onload = async () => {
           const maxDim = Math.max(img.width || 0, img.height || 0);
           if (!maxDim) return showStudioToast('Could not read image dimensions.', 'error');
-          const ratio = Math.min(1, 256 / maxDim);
+          const ratio = Math.min(1, 512 / maxDim);
           const c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(img.width * ratio));
           c.height = Math.max(1, Math.round(img.height * ratio));
@@ -8837,7 +9096,9 @@
           const uploaded = await uploadFileToAssetsApi(`${stem}.png`, cleanPng);
           state[side].logoKey = key;
           state[side].logoPath = uploaded ? uploaded.url : '';
+          state[side].logoRev = Date.now();
           renderedLogoSig.clear();
+          lastTakeoverSig = '';
           saveState(); renderAll(); publishState();
           showStudioToast(uploaded ? `Saved ${uploaded.name} to /assets/ for ${side.toUpperCase()}` : `${side.toUpperCase()} logo saved locally`, 'success');
         };
@@ -9483,6 +9744,9 @@
       if (target === 'home' || target === 'away') {
         state[target].logoPath = pathVal;
         state[target].logoKey = isLocal ? keyVal : '';
+        state[target].logoRev = Date.now();
+        renderedLogoSig.clear();
+        lastTakeoverSig = '';
         saveState(); renderAll(); publishState();
         showStudioToast(`Assigned ${asset.name} to ${target.toUpperCase()} logo`, 'success');
       } else if (target === 'player-new') {
@@ -10108,6 +10372,9 @@
       state[side].color = sanitizeHexColor(p.color, side === 'home' ? '#c8102e' : '#1d4ed8');
       state[side].logoPath = p.logoPath || '';
       state[side].logoKey = (side === 'home' && p.logoPath === './assets/home.png') ? 'home_logo' : '';
+      state[side].logoRev = Date.now();
+      renderedLogoSig.clear();
+      lastTakeoverSig = '';
       saveState();
       renderAll();
       publishState();
@@ -10202,6 +10469,7 @@
         frag.appendChild(row);
       });
       container.appendChild(frag);
+      renderPregameHypeEditor();
     }
 
     function renderNumericCoords() {

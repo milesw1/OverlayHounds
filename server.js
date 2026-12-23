@@ -275,9 +275,10 @@ function sanitizeTeamPresets(rawList) {
     const fullName = String(item.fullName || shortName).trim().slice(0, 40) || shortName;
     const color = typeof item.color === 'string' && HEX_COLOR_RE.test(item.color.trim()) ? item.color.trim() : '#1d4ed8';
     const rawLogo = typeof item.logoPath === 'string' ? item.logoPath.trim().slice(0, 260) : '';
-    const safeLogo = (!rawLogo || rawLogo.includes('..') || rawLogo.startsWith('//'))
+    const normLogo = rawLogo.startsWith('assets/') ? `./${rawLogo}` : rawLogo;
+    const safeLogo = (!normLogo || normLogo.includes('..') || normLogo.startsWith('//'))
       ? ''
-      : (/^(\.\/assets\/|\/assets\/)[a-zA-Z0-9._\/-]+$/.test(rawLogo) || /^https:\/\//i.test(rawLogo) ? rawLogo : '');
+      : (/^(\.\/assets\/|\/assets\/)[a-zA-Z0-9._\/%-]+$/.test(normLogo) || /^https:\/\//i.test(normLogo) ? normLogo : '');
     out.push({ id, shortName, fullName, color, logoPath: safeLogo });
   }
   return out;
@@ -891,7 +892,7 @@ app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    version: 'v11l',
+    version: 'v11m',
     storage: 'flat-file-json',
     persistentVolume: USING_VOLUME,
     storageWritable,
@@ -1509,7 +1510,7 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(PORT, HOST, () => {
   const storageMode = USING_VOLUME ? `persistent volume (${STORAGE_ROOT})` : 'local folder';
   const lockMode = ADMIN_PIN_ENABLED ? 'ADMIN_PIN enabled' : 'open (no ADMIN_PIN)';
-  console.log(`Hockey Broadcast Studio v11l listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
+  console.log(`Hockey Broadcast Studio v11m listening on http://${HOST}:${PORT} [${storageMode}, ${lockMode}]`);
   if (!storageWritable) {
     console.warn(`WARNING: Storage directory "${STORAGE_ROOT}" is not writable — room state and uploads will not persist to disk.`);
   }

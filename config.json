@@ -158,11 +158,12 @@
       "id": "tk-intro",
       "title": "Full-Screen Intro Open",
       "kicker": "HOCKEY NIGHT BROADCAST",
-      "headline": "{HOME_FULL}",
-      "subline": "{HOME} VS {AWAY}",
+      "headline": "{HOME} VS {AWAY}",
+      "subline": "{HOME_FULL} \u2022 {AWAY_FULL}",
       "useHomeColor": true,
       "bgColor": "#c8102e",
       "showCrest": true,
+      "showAwayCrest": true,
       "durationSec": 0
     },
     {

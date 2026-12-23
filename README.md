@@ -1,4 +1,8 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11l)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11m)
+
+## V11m Update
+1. **100% Dynamic Opponent Sync Across All Intro, Pregame, Lineup & Ticker Graphics**: Upgraded `Full-Screen Intro Open` (`tk-intro`) and matchup slates to dynamically display **both Home & Away logos** (`VS`) and dual team-color glow, ensured `Pregame Hype Show` displays the opposing team across every slide (Matchup Preview, Custom Hype Cards, Starting Lineup, and Player Spotlight flips), auto-synced Away Full Name when editing Away Short Name from the default placeholder, added cache-busting + 512px crest uploads + broken-logo monogram fallbacks, and enabled dynamic `{HOME}`/`{AWAY}` tokens in Bottom Ticker messages.
+2. **Producer Quality-of-Life Additions**: Added a 1-click **Switch Opponent (Saved Teams)** dropdown, inline Away quick-edit fields, and **Warmup Countdown Presets** (`15m`, `10m`, `5m`, `3m` + Start/Pause) inside the Pregame Hype card, a 1-click **Swap Home / Away** button in Active Teams, and live slideshow keyboard hotkeys (`←` / `→` Prev/Next, `P` Pause/Resume).
 
 ## V11l Update
 1. **Dynamic Pregame Hype & Game Preview Slideshow**: Full-screen 1080p pregame broadcast show that dynamically blends Home & Away team colors and logos (`Matchup Preview` battle slate, optional custom `Hype / Keys to the Game` preview cards, embedded `Starting Lineup`, and automatic flip-through of your `Players` with ~50% larger photos and jersey sponsors), complete with live pregame countdown clock, broadcast sponsor rotation, and Prev/Pause/Next Studio controls.
@@ -26,7 +30,7 @@
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11l · UPDATED 2026-12-23` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11m · UPDATED 2026-12-23` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.

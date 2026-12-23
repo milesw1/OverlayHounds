@@ -1,6 +1,6 @@
 {
   "name": "hockey-broadcast-scorebug-studio",
-  "version": "11.12.0",
+  "version": "11.13.0",
   "private": true,
   "type": "module",
   "engines": {
