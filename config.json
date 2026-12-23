@@ -115,6 +115,16 @@
     "subtitle": "Arena signal fluctuating",
     "color": "#d97706"
   },
+  "playerSlideshow": {
+    "title": "Player Spotlight Slideshow",
+    "kicker": "INTERMISSION PLAYER SPOTLIGHT",
+    "intervalSec": 7,
+    "autoPlay": true,
+    "showScoreBar": true,
+    "showSponsor": true,
+    "showProgress": true,
+    "slides": []
+  },
   "fullScreenSlates": [
     {
       "id": "tk-goal-hype",

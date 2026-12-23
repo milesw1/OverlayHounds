@@ -721,6 +721,502 @@
     .lineup-card-name { font-size: 30px; font-weight: 900; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em; }
     .player-photo-checker { background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 10px 10px; }
 
+    /* =========================================================
+       INTERMISSION PLAYER SPOTLIGHT SLIDESHOW SLATE (1920x1080)
+       ========================================================= */
+    .slideshow-slate {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 28% 55%, var(--tk-color, #c8102e) 0%, rgba(18, 25, 42, 0.94) 48%, #060911 82%);
+      overflow: hidden;
+      font-family: var(--font-tv);
+      padding: 44px 76px 52px;
+      box-sizing: border-box;
+    }
+    .slideshow-slate::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: repeating-linear-gradient(-35deg, rgba(255,255,255,0.026) 0px, rgba(255,255,255,0.026) 24px, transparent 24px, transparent 58px);
+      animation: bgDrift 20s linear infinite;
+      pointer-events: none;
+    }
+    .slideshow-slate::after {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: 520px;
+      width: 190px;
+      height: 1400px;
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.03) 70%, transparent 100%);
+      transform: rotate(14deg);
+      pointer-events: none;
+    }
+    .ss-bg-crest {
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 640px;
+      height: 640px;
+      object-fit: contain;
+      opacity: 0.08;
+      filter: grayscale(15%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .ss-bg-num {
+      position: absolute;
+      right: 76px;
+      bottom: 62px;
+      font-size: 460px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.82;
+      color: rgba(255, 255, 255, 0.045);
+      letter-spacing: -0.04em;
+      pointer-events: none;
+      z-index: 1;
+      user-select: none;
+    }
+    .ss-header {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+    }
+    .ss-brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+    }
+    .ss-header-crest {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.72));
+      flex-shrink: 0;
+    }
+    .ss-kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 18px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-left: 5px solid var(--tk-color, #c8102e);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #facc15;
+      text-transform: uppercase;
+    }
+    .ss-team-title {
+      font-size: 46px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.98;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-top: 4px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+    .ss-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+    .ss-score-team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+      text-transform: uppercase;
+    }
+    .ss-score-team img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
+    }
+    .ss-score-val {
+      font-size: 44px;
+      font-weight: 900;
+      color: #facc15;
+      min-width: 34px;
+      text-align: center;
+      line-height: 1;
+    }
+    .ss-score-sep {
+      font-size: 24px;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .ss-score-period {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .ss-stage {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 700px minmax(0, 1fr);
+      align-items: center;
+      gap: 56px;
+      padding: 12px 0;
+    }
+    .ss-photo-col {
+      position: relative;
+      width: 700px;
+      height: 730px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ss-photo-halo {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--tk-color, #c8102e) 0%, rgba(250, 204, 21, 0.14) 44%, transparent 72%);
+      opacity: 0.52;
+      filter: blur(10px);
+      pointer-events: none;
+    }
+    .ss-photo-pedestal {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      bottom: 24px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, var(--tk-color, #c8102e) 25%, #facc15 50%, var(--tk-color, #c8102e) 75%, transparent 100%);
+      box-shadow: 0 0 28px var(--tk-color, #c8102e);
+      pointer-events: none;
+    }
+    .ss-player-photo {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      max-height: 700px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.92));
+      animation: ssPhotoIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ss-player-fallback {
+      position: relative;
+      z-index: 2;
+      width: 440px;
+      height: 440px;
+      border-radius: 36px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(12, 18, 32, 0.92) 70%);
+      border: 3px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72), inset 0 0 60px rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: ssPhotoIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ss-player-fallback img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      opacity: 0.9;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.7));
+    }
+    .ss-player-fallback-num {
+      font-size: 176px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.88;
+      color: #facc15;
+      text-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+    }
+    .ss-info-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-width: 0;
+      text-align: left;
+      animation: ssInfoIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ss-role-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 22px;
+      border-radius: 6px;
+      background: var(--tk-color, #c8102e);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      clip-path: polygon(4% 0, 100% 0, 96% 100%, 0% 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      margin-bottom: 18px;
+    }
+    .ss-identity-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      max-width: 100%;
+    }
+    .ss-jersey-num {
+      font-size: 146px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.88;
+      color: #facc15;
+      letter-spacing: -0.02em;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 42px rgba(250, 204, 21, 0.25);
+      flex-shrink: 0;
+    }
+    .ss-player-name {
+      font-size: 118px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 10px 34px rgba(0, 0, 0, 0.82);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .ss-player-name.is-long { font-size: 90px; }
+    .ss-accent-rule {
+      width: 100%;
+      max-width: 820px;
+      height: 6px;
+      border-radius: 999px;
+      margin: 26px 0 22px;
+      background: linear-gradient(90deg, var(--tk-color, #c8102e) 0%, #facc15 48%, rgba(255,255,255,0.08) 100%);
+    }
+    .ss-note {
+      font-family: var(--font-ui);
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+      max-width: 920px;
+      margin-bottom: 28px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+    .ss-branding-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .ss-team-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .ss-team-chip img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+    .ss-team-chip-text {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+      text-transform: uppercase;
+    }
+    .ss-sponsor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .ss-sponsor-label {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .ss-sponsor-chip img {
+      max-width: 170px;
+      max-height: 44px;
+      object-fit: contain;
+      display: block;
+    }
+    .ss-sponsor-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ss-footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-top: 14px;
+    }
+    .ss-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ss-dot {
+      width: 14px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .ss-dot.active {
+      width: 44px;
+      background: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    .ss-counter {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ss-paused-tag {
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .ss-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 6;
+      overflow: hidden;
+    }
+    .ss-progress-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      background: linear-gradient(90deg, var(--tk-color, #c8102e) 0%, #facc15 100%);
+      animation: ssProgressFill var(--slide-dur, 7s) linear forwards;
+    }
+    .ss-progress-fill.paused {
+      animation-play-state: paused;
+    }
+    @keyframes ssPhotoIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ssInfoIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes ssProgressFill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .slideshow-live-bar {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .slideshow-live-bar.active { display: flex; }
+    .slideshow-live-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .slideshow-live-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #ef4444;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .slideshow-live-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
     .espn-info-strip { display: inline-flex; align-items: center; height: 64px; background: linear-gradient(180deg, #161d2b 0%, #0b0f18 100%); border-radius: 6px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16); font-family: var(--font-tv); }
     .info-pill-tag { height: 100%; padding: 0 18px; display: flex; align-items: center; font-size: 22px; font-weight: 900; letter-spacing: 0.06em; color: #fff; text-transform: uppercase; }
     .info-body { padding: 0 22px; display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; }
@@ -1478,6 +1974,18 @@
             <span id="live-overlay-badge" style="color:var(--text-dim);">READY</span>
           </div>
           <div class="pads-grid" id="trigger-pads-grid"></div>
+          <div class="slideshow-live-bar" id="slideshow-live-bar">
+            <div class="slideshow-live-meta">
+              <span class="slideshow-live-pill">SLIDESHOW LIVE</span>
+              <span id="slideshow-live-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Player 1 / 1</span>
+            </div>
+            <div class="slideshow-live-actions">
+              <button class="btn btn-xs" onclick="stepPlayerSlideshow(-1)" title="Previous player slide">&#9664; Prev</button>
+              <button class="btn btn-amber btn-xs" id="btn-slideshow-pause" onclick="togglePlayerSlideshowAutoPlay()">Pause</button>
+              <button class="btn btn-xs" onclick="stepPlayerSlideshow(1)" title="Next player slide">Next &#9654;</button>
+              <button class="btn btn-red btn-xs" onclick="clearTakeover()">Hide</button>
+            </div>
+          </div>
         </div>
 
         <!-- Period & Optional Game Clock -->
@@ -1702,6 +2210,71 @@
         </p>
         <div id="slate-editor-form-wrap"></div>
         <div id="slates-list-container" style="max-height:220px;overflow-y:auto;"></div>
+      </section>
+
+      <!-- Card 3B: Intermission Player Spotlight Slideshow -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>Player Spotlight Slideshow <span id="slideshow-count-badge" style="font-weight:500;text-transform:none;letter-spacing:0;"></span></span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-green btn-xs" onclick="triggerPlayerSlideshow(0)">Go Live</button>
+            <button class="btn btn-xs" onclick="clearTakeover()">Hide</button>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
+          Full-screen 1080p intermission spotlight rotating through custom player name, #, photo, team logo, live score, and talking points. Falls back to Home Roster automatically if empty.
+        </p>
+        <div class="form-grid-2">
+          <div class="form-row"><label>Pad Button Name</label><input type="text" id="set-slideshow-title" maxlength="48" oninput="updateSlideshowConfig('title', this.value)" /></div>
+          <div class="form-row"><label>Rotate Every (Sec)</label><input type="number" id="set-slideshow-interval" min="3" max="60" onchange="updateSlideshowConfig('intervalSec', Number(this.value))" /></div>
+        </div>
+        <div class="form-row">
+          <label>Top Banner Kicker (supports {PERIOD}, {HOME})</label>
+          <input type="text" id="set-slideshow-kicker" maxlength="60" oninput="updateSlideshowConfig('kicker', this.value)" placeholder="INTERMISSION PLAYER SPOTLIGHT" />
+        </div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-slideshow-autoplay" onchange="updateSlideshowConfig('autoPlay', this.checked)" />
+            <span>Auto-Rotate Slides</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-slideshow-score" onchange="updateSlideshowConfig('showScoreBar', this.checked)" />
+            <span>Show Score &amp; Matchup</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-slideshow-sponsor" onchange="updateSlideshowConfig('showSponsor', this.checked)" />
+            <span>Show Sponsor Badge</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-slideshow-progress" onchange="updateSlideshowConfig('showProgress', this.checked)" />
+            <span>Show Progress Bar</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-blue btn-xs" onclick="importHomeRosterToSlideshow()">+ Load Home Roster</button>
+          <button class="btn btn-red btn-xs" onclick="clearPlayerSlideshowSlides()">Clear Custom Slides</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;">Add Custom Player Slide</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <div id="new-slide-photo-preview" class="logo-preview-box player-photo-checker" style="width:42px;height:42px;" title="Player photo preview"></div>
+            <input type="text" id="new-slide-number" placeholder="#" maxlength="4" style="width:58px;flex:0 0 58px;" />
+            <input type="text" id="new-slide-name" placeholder="Player Name" maxlength="50" style="flex:1 1 130px;min-width:110px;" />
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="new-slide-role" placeholder="Position / Tag (e.g. LW • CAPTAIN)" maxlength="40" />
+            <input type="text" id="new-slide-note" placeholder="Talking Point / Stat Note (optional)" maxlength="140" />
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <label class="btn btn-xs" style="cursor:pointer;">Upload PNG<input type="file" accept="image/png,image/webp,image/*" style="display:none;" onchange="handleNewSlidePhotoSelect(event)" /></label>
+              <button class="btn btn-xs" onclick="openAssetsModal({ target: 'slideshow-new', accept: 'image', title: 'Select Player Photo for Slideshow' })">Browse /assets/</button>
+            </div>
+            <button class="btn btn-green btn-xs" onclick="addPlayerSlideshowSlide()">+ Add Slide</button>
+          </div>
+        </div>
+        <div id="slideshow-edit-wrap"></div>
+        <div id="slideshow-slides-list" style="max-height:240px;overflow-y:auto;"></div>
       </section>
 
       <!-- Card 4: YouTube Full-Screen Video Overlays -->
@@ -2345,6 +2918,16 @@
         subtitle: 'Arena signal fluctuating',
         color: '#d97706'
       },
+      playerSlideshow: {
+        title: 'Player Spotlight Slideshow',
+        kicker: 'INTERMISSION PLAYER SPOTLIGHT',
+        intervalSec: 7,
+        autoPlay: true,
+        showScoreBar: true,
+        showSponsor: true,
+        showProgress: true,
+        slides: []
+      },
       fullScreenSlates: JSON.parse(JSON.stringify(DEFAULT_FULLSCREEN_SLATES)),
       youtubePads: [],
       customPads: [],
@@ -2386,6 +2969,8 @@
     let clearTakeoverFadeTimeout = null;
     let sponsorIndex = 0;
     let sponsorTimer = null;
+    let slideshowTimer = null;
+    let slideshowTimerKey = '';
     let resetConfirmTimer = null;
     let resetArmed = false;
 
@@ -2395,6 +2980,9 @@
     let editingYtPadIdx = -1;
     let editingSlateIdx = null;
     let editingSlateId = '';
+    let editingSlideIdx = -1;
+    let pendingNewSlidePhoto = { photo: '', photoKey: '' };
+    let pendingEditSlidePhoto = { photo: '', photoKey: '' };
 
     // Render diff signatures & hot DOM cache (prevents iframe/video restarts, marquee resets, and redundant DOM work)
     const domElCache = new Map();
@@ -2630,6 +3218,52 @@
       }).filter(Boolean);
     }
 
+    function normalizeSlideshowSlides(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(0, 60).map((slide, index) => {
+        if (!slide || typeof slide !== 'object') return null;
+        const name = String(slide.name || '').trim().slice(0, 50);
+        const number = String(slide.number ?? '').trim().replace(/[^a-zA-Z0-9-]/g, '').slice(0, 4);
+        const role = String(slide.role || '').trim().slice(0, 40);
+        const note = String(slide.note || '').trim().slice(0, 140);
+        const photo = typeof slide.photo === 'string' && isSafeMediaUrl(slide.photo) ? slide.photo.trim().slice(0, 500) : '';
+        const photoKey = typeof slide.photoKey === 'string' ? slide.photoKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '';
+        if (!name && !number) return null;
+        return {
+          id: sanitizeId(slide.id, `slide-${index + 1}`),
+          number,
+          name: name || `PLAYER #${number}`,
+          role,
+          note,
+          photo,
+          photoKey
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizePlayerSlideshow(rawOverride, rawBase, fromRemote = false) {
+      const base = (rawBase && typeof rawBase === 'object') ? rawBase : fallbackDefaultState.playerSlideshow;
+      const ov = (rawOverride && typeof rawOverride === 'object') ? rawOverride : {};
+      let slides;
+      if (Array.isArray(ov.slides)) {
+        slides = normalizeSlideshowSlides(ov.slides);
+      } else if (fromRemote && rawOverride && !('slides' in ov)) {
+        slides = [];
+      } else {
+        slides = normalizeSlideshowSlides(base.slides);
+      }
+      return {
+        title: String(ov.title ?? base.title ?? 'Player Spotlight Slideshow').trim().slice(0, 48) || 'Player Spotlight Slideshow',
+        kicker: String(ov.kicker ?? base.kicker ?? 'INTERMISSION PLAYER SPOTLIGHT').trim().slice(0, 60),
+        intervalSec: clampNum(ov.intervalSec ?? base.intervalSec, 3, 60, 7),
+        autoPlay: ov.autoPlay !== undefined ? !!ov.autoPlay : (base.autoPlay !== undefined ? !!base.autoPlay : true),
+        showScoreBar: ov.showScoreBar !== undefined ? !!ov.showScoreBar : (base.showScoreBar !== undefined ? !!base.showScoreBar : true),
+        showSponsor: ov.showSponsor !== undefined ? !!ov.showSponsor : (base.showSponsor !== undefined ? !!base.showSponsor : true),
+        showProgress: ov.showProgress !== undefined ? !!ov.showProgress : (base.showProgress !== undefined ? !!base.showProgress : true),
+        slides
+      };
+    }
+
     function mergeConfigIntoState(base, rawOverride, opts = {}) {
       if (!rawOverride || typeof rawOverride !== 'object') return base;
       const override = stripDangerousKeys(rawOverride);
@@ -2740,6 +3374,7 @@
         ticker: mergedTicker,
         sponsorLoop: mergedSponsor,
         customAlert: mergedAlert,
+        playerSlideshow: normalizePlayerSlideshow(override.playerSlideshow, base.playerSlideshow, fromRemote),
         fullScreenSlates: Array.isArray(override.fullScreenSlates) && override.fullScreenSlates.length
           ? override.fullScreenSlates.map((s) => ({ ...s, id: sanitizeId(s.id, 'tk'), bgColor: sanitizeHexColor(s.bgColor, mergedHome.color) }))
           : base.fullScreenSlates,
@@ -2974,6 +3609,7 @@
         ticker: state.ticker,
         sponsorLoop: state.sponsorLoop,
         customAlert: { ...state.customAlert, visible: false },
+        playerSlideshow: normalizePlayerSlideshow(state.playerSlideshow, fallbackDefaultState.playerSlideshow),
         fullScreenSlates: state.fullScreenSlates,
         youtubePads: state.youtubePads,
         customPads: state.customPads,
@@ -3037,6 +3673,9 @@
       if (state.away?.logoPath) urls.push(state.away.logoPath);
       if (Array.isArray(state.home?.players)) {
         state.home.players.forEach((p) => { if (p && p.photo) urls.push(p.photo); });
+      }
+      if (Array.isArray(state.playerSlideshow?.slides)) {
+        state.playerSlideshow.slides.forEach((sl) => { if (sl && sl.photo) urls.push(sl.photo); });
       }
       if (Array.isArray(state.sponsorLoop?.items)) {
         state.sponsorLoop.items.forEach((it) => { if (it && it.logoPath) urls.push(it.logoPath); });
@@ -4035,6 +4674,7 @@
       if (clearBannerFadeTimeout) { clearTimeout(clearBannerFadeTimeout); clearBannerFadeTimeout = null; }
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
+      stopSlideshowTimer();
       state.activeBanner = null;
       state.activeTakeover = null;
       lastBannerSig = '';
@@ -4094,6 +4734,10 @@
       } else if (mode === 'bottom-bar') {
         const bbarTime = getEl('bbar-time');
         if (bbarTime && bbarTime.textContent !== formatted) bbarTime.textContent = formatted;
+      }
+      if (state.activeTakeover?.type === 'playerSlideshow') {
+        const ssClock = getEl('ss-score-clock');
+        if (ssClock && ssClock.textContent !== formatted) ssClock.textContent = formatted;
       }
       if (!isOverlayMode) {
         const ctrlClock = getEl('ctrl-clock-time');
@@ -4263,12 +4907,26 @@
         id: y.id, kind: 'takeover', type: 'youtube', videoId: y.videoId, muted: !!y.muted, loop: !!y.loop, title: y.title, subtitle: 'YouTube 1080p Video', durationSec: 0
       }));
       const lineupPad = { id: 'hounds-starting-lineup', kind: 'takeover', type: 'startingLineup', title: `${state.home.shortName} Starting Lineup`, subtitle: 'Pregame 1080p Overlay', durationSec: 0 };
-      return [...baseBanners, lineupPad, ...slatePads, ...ytPads, ...(state.customPads || [])];
+      const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      const ssInfo = getEffectiveSlideshowSlides();
+      const ssSub = ssInfo.slides.length
+        ? `${ssInfo.slides.length} Player${ssInfo.slides.length === 1 ? '' : 's'}${ssInfo.usingRoster ? ' (Roster)' : ''} • ${ssCfg.autoPlay !== false ? `${clampNum(ssCfg.intervalSec, 3, 60, 7)}s Rotate` : 'Manual'}`
+        : 'Add Players in Setup';
+      const slideshowPad = {
+        id: 'player-slideshow',
+        kind: 'takeover',
+        type: 'playerSlideshow',
+        title: ssCfg.title || 'Player Spotlight Slideshow',
+        subtitle: ssSub,
+        durationSec: 0
+      };
+      return [...baseBanners, lineupPad, slideshowPad, ...slatePads, ...ytPads, ...(state.customPads || [])];
     }
 
     function activatePad(pad) {
       if (pad.kind === 'takeover') {
         if (state.activeTakeover && state.activeTakeover.id === pad.id) clearTakeover();
+        else if (pad.type === 'playerSlideshow') triggerPlayerSlideshow(0);
         else triggerTakeover(pad);
       } else {
         if (state.activeBanner && state.activeBanner.id === pad.id) clearBanner();
@@ -4329,13 +4987,17 @@
       if (takeoverTimeout) { clearTimeout(takeoverTimeout); takeoverTimeout = null; }
       if (clearTakeoverFadeTimeout) { clearTimeout(clearTakeoverFadeTimeout); clearTakeoverFadeTimeout = null; }
       if (!state.activeTakeover) return false;
+      stopSlideshowTimer();
       state.activeTakeover = null;
       lastTakeoverSig = '';
       lastTakeoverType = '';
       lastTakeoverId = '';
       const layer = getEl('takeover-layer');
       if (layer) layer.classList.remove('visible');
-      if (!isKeeperMode && !isOverlayMode) renderTriggerPads();
+      if (!isKeeperMode && !isOverlayMode) {
+        renderTriggerPads();
+        renderSlideshowLiveBar();
+      }
       if (!skipPublish) publishState();
       const fadeDelay = isKeeperMode ? 0 : (Number(state.settings?.fadeMs) || 300);
       if (fadeDelay <= 0) {
@@ -4416,6 +5078,7 @@
       renderGameControls();
       renderUndoButtons();
       renderTriggerPads();
+      renderSlideshowLiveBar();
       const setupView = document.getElementById('view-setup');
       if (setupView && !setupView.classList.contains('hidden')) {
         renderSetupForm();
@@ -4799,7 +5462,11 @@
       sponsorTimer = setInterval(() => {
         if (document.hidden) return;
         const items = state.sponsorLoop.items || [];
-        if (state.sponsorLoop.enabled && items.length > 1) { sponsorIndex = (sponsorIndex + 1) % items.length; renderSponsorLoop(); }
+        if (state.sponsorLoop.enabled && items.length > 1) {
+          sponsorIndex = (sponsorIndex + 1) % items.length;
+          renderSponsorLoop();
+          updateSlideshowSponsorChipInPlace();
+        }
       }, intervalSec * 1000);
     }
 
@@ -4920,12 +5587,18 @@
       if (!layer) return;
       const tk = state.activeTakeover;
       if (!tk) {
+        stopSlideshowTimer();
         lastTakeoverSig = '';
         lastTakeoverType = '';
         lastTakeoverId = '';
         layer.classList.remove('visible', 'active');
         layer.innerHTML = '';
+        renderSlideshowLiveBar();
         return;
+      }
+      if (tk.type !== 'playerSlideshow') {
+        stopSlideshowTimer();
+        renderSlideshowLiveBar();
       }
 
       if (tk.type === 'youtube' && tk.videoId && /^[a-zA-Z0-9_-]{11}$/.test(tk.videoId)) {
@@ -4969,6 +5642,9 @@
         };
         const crestHtml = homeSrc ? `<img class="lineup-header-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
         layer.innerHTML = `<div class="lineup-slate" style="--tk-color:${color};"><div class="lineup-header">${crestHtml}<div><div class="lineup-kicker">STARTING LINEUP</div><div class="lineup-title">${escapeHTML(state.home.fullName)}</div><div class="lineup-sub">${escapeHTML(state.home.shortName)} VS ${escapeHTML(state.away.shortName)}</div></div></div><div class="lineup-section-label">FORWARDS</div><div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div><div class="lineup-section-label">DEFENSE &amp; GOALIE</div><div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div></div>`;
+      } else if (tk.type === 'playerSlideshow') {
+        renderPlayerSlideshowTakeover(layer, tk);
+        return;
       } else if (tk.type === 'playerGoal' && tk.scorer) {
         const scorer = tk.scorer;
         const playerPhoto = resolveAssetSrc(scorer.photo, scorer.photoKey);
@@ -5187,9 +5863,19 @@
       const chkTakeover = document.getElementById('chk-hounds-player-takeover');
       if (chkTakeover) chkTakeover.checked = state.settings.houndsPlayerTakeover !== false;
 
+      const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      setInputIfNotFocused('set-slideshow-title', ssCfg.title || 'Player Spotlight Slideshow');
+      setInputIfNotFocused('set-slideshow-kicker', ssCfg.kicker ?? 'INTERMISSION PLAYER SPOTLIGHT');
+      setInputIfNotFocused('set-slideshow-interval', clampNum(ssCfg.intervalSec, 3, 60, 7));
+      const chkSsAuto = getEl('chk-slideshow-autoplay'); if (chkSsAuto) chkSsAuto.checked = ssCfg.autoPlay !== false;
+      const chkSsScore = getEl('chk-slideshow-score'); if (chkSsScore) chkSsScore.checked = ssCfg.showScoreBar !== false;
+      const chkSsSponsor = getEl('chk-slideshow-sponsor'); if (chkSsSponsor) chkSsSponsor.checked = ssCfg.showSponsor !== false;
+      const chkSsProg = getEl('chk-slideshow-progress'); if (chkSsProg) chkSsProg.checked = ssCfg.showProgress !== false;
+
       updateCleanViewUrls();
       renderTeamPresetsList();
       renderSlatesList();
+      renderSlideshowSlidesList();
       renderYouTubePadsList();
       renderTickerList();
       renderSponsorList();
@@ -5644,7 +6330,7 @@
         }
         state.home.players = normalizeHomePlayers(players);
         state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
-        saveState(); renderHomeRosterList(); renderActiveTakeover(); publishState();
+        saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
         showStudioToast(`Imported ${players.length} Home roster players.`, 'success');
       } catch (err) {
         showStudioToast(err.message || 'Could not import roster CSV.', 'error');
@@ -5758,7 +6444,7 @@
       if (nameInp) nameInp.value = '';
       pendingNewPlayerPhoto = { photo: '', photoKey: '' };
       renderNewPlayerPhotoPreview();
-      saveState(); renderHomeRosterList(); publishState();
+      saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
       showStudioToast(`Added #${number} ${name} to Hounds roster`, 'success');
     }
 
@@ -5800,7 +6486,7 @@
       if (removed?.photoKey) deleteMediaAsset(removed.photoKey);
       state.home.players.splice(index, 1);
       state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
-      saveState(); renderHomeRosterList(); renderActiveTakeover(); publishState();
+      saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
     }
 
     function renderHomeRosterList() {
@@ -5911,6 +6597,643 @@
     function triggerStartingLineupTakeover() {
       triggerTakeover({ id: 'hounds-starting-lineup', type: 'startingLineup', durationSec: 0 });
       showStudioToast('Showing Hounds Starting Lineup (1080p)', 'success');
+    }
+
+    /* =========================================================
+       INTERMISSION PLAYER SPOTLIGHT SLIDESHOW ENGINE & EDITOR
+       ========================================================= */
+    function getEffectiveSlideshowSlides() {
+      const custom = normalizeSlideshowSlides(state.playerSlideshow?.slides);
+      if (custom.length) return { slides: custom, usingRoster: false };
+      const roster = normalizeHomePlayers(state.home?.players);
+      if (roster.length) {
+        return {
+          slides: roster.map((p) => ({
+            id: p.id,
+            number: p.number,
+            name: p.name,
+            role: '',
+            note: '',
+            photo: p.photo || '',
+            photoKey: p.photoKey || ''
+          })),
+          usingRoster: true
+        };
+      }
+      return { slides: [], usingRoster: false };
+    }
+
+    function stopSlideshowTimer() {
+      if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
+      slideshowTimerKey = '';
+    }
+
+    function preloadSlideshowPhotos() {
+      const { slides } = getEffectiveSlideshowSlides();
+      slides.forEach((sl) => {
+        const src = resolveAssetSrc(sl.photo, sl.photoKey);
+        if (!src || src.startsWith('data:') || preloadedMediaUrls.has(src)) return;
+        preloadedMediaUrls.add(src);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    }
+
+    function syncSlideshowTimer() {
+      if (isKeeperMode) { stopSlideshowTimer(); return; }
+      const tk = state.activeTakeover;
+      if (!tk || tk.type !== 'playerSlideshow') { stopSlideshowTimer(); return; }
+      const { slides } = getEffectiveSlideshowSlides();
+      const autoPlay = tk.autoPlay !== false;
+      if (!autoPlay || slides.length <= 1) { stopSlideshowTimer(); return; }
+
+      const intervalSec = clampNum(state.playerSlideshow?.intervalSec, 3, 60, 7);
+      // Overlay runs a slightly longer fallback timer so Studio's SSE push keeps both locked in sync,
+      // while Moblin still rotates smoothly if Studio disconnects or runs in static mode.
+      const delayMs = isOverlayMode ? Math.round((intervalSec + 1.5) * 1000) : intervalSec * 1000;
+      const key = `${isOverlayMode ? 'ov' : 'st'}|${delayMs}|${tk.slideIndex || 0}|${tk.startedAt || 0}`;
+      if (slideshowTimer && slideshowTimerKey === key) return;
+      stopSlideshowTimer();
+      slideshowTimerKey = key;
+      slideshowTimer = setInterval(() => {
+        const curTk = state.activeTakeover;
+        if (!curTk || curTk.type !== 'playerSlideshow' || curTk.autoPlay === false) {
+          stopSlideshowTimer();
+          return;
+        }
+        const curInfo = getEffectiveSlideshowSlides();
+        if (curInfo.slides.length <= 1) return;
+        const nextIdx = ((Number(curTk.slideIndex) || 0) + 1) % curInfo.slides.length;
+        curTk.slideIndex = nextIdx;
+        curTk.startedAt = Date.now();
+        renderActiveTakeover();
+        renderSlideshowLiveBar();
+        if (!isOverlayMode && !isKeeperMode) publishState();
+      }, delayMs);
+    }
+
+    function buildSlideshowSponsorChipHtml() {
+      const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      const spItems = state.sponsorLoop?.items || [];
+      if (ssCfg.showSponsor === false || !state.sponsorLoop?.enabled || !spItems.length) return '';
+      const sp = spItems[sponsorIndex % spItems.length];
+      const spSrc = resolveAssetSrc(sp.logoPath, sp.mediaKey);
+      const spTag = state.sponsorLoop.showTag !== false ? (state.sponsorLoop.tag || 'PRESENTED BY') : '';
+      const mediaHtml = spSrc
+        ? `<img src="${escapeHTML(spSrc)}" alt="${escapeHTML(sp.name || 'Sponsor')}" />`
+        : `<span class="ss-sponsor-name">${escapeHTML(sp.name || 'SPONSOR')}</span>`;
+      return `<div class="ss-sponsor-chip" id="ss-sponsor-chip">${spTag ? `<span class="ss-sponsor-label">${escapeHTML(spTag)}</span>` : ''}${mediaHtml}</div>`;
+    }
+
+    function updateSlideshowSponsorChipInPlace() {
+      if (isKeeperMode) return;
+      const tk = state.activeTakeover;
+      if (!tk || tk.type !== 'playerSlideshow') return;
+      const layer = getEl('takeover-layer');
+      const host = layer ? layer.querySelector('.ss-branding-row') : null;
+      if (!host) return;
+      const existing = host.querySelector('#ss-sponsor-chip');
+      const html = buildSlideshowSponsorChipHtml();
+      if (!html) {
+        if (existing) existing.remove();
+        return;
+      }
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      const nextEl = wrap.firstElementChild;
+      if (!nextEl) return;
+      attachLogoFallbacks(nextEl);
+      if (existing) existing.replaceWith(nextEl);
+      else host.appendChild(nextEl);
+    }
+
+    function buildSlideshowScorePillHtml() {
+      const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      if (ssCfg.showScoreBar === false) return '';
+      const hLogo = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+      const aLogo = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const hImg = (state.showTeamLogos !== false && hLogo) ? `<img src="${escapeHTML(hLogo)}" alt="" />` : '';
+      const aImg = (state.showTeamLogos !== false && aLogo) ? `<img src="${escapeHTML(aLogo)}" alt="" />` : '';
+      const clkHtml = state.showClock ? ` • <span id="ss-score-clock">${escapeHTML(formatClock(state.clockRemainingSec))}</span>` : '';
+      const perBadge = state.showPeriod !== false ? `<span class="ss-score-period">${escapeHTML(state.period)}${clkHtml}</span>` : '';
+      return `<div class="ss-score-pill" id="ss-score-pill"><div class="ss-score-team">${hImg}<span>${escapeHTML(state.home.shortName)}</span><span class="ss-score-val">${state.home.score}</span></div><span class="ss-score-sep">&mdash;</span><div class="ss-score-team"><span class="ss-score-val">${state.away.score}</span><span>${escapeHTML(state.away.shortName)}</span>${aImg}</div>${perBadge}</div>`;
+    }
+
+    function renderPlayerSlideshowTakeover(layer, tk) {
+      const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      const { slides } = getEffectiveSlideshowSlides();
+      const total = slides.length;
+      const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
+      tk.slideIndex = idx;
+      const slide = total > 0 ? slides[idx] : null;
+      const intervalSec = clampNum(ssCfg.intervalSec, 3, 60, 7);
+      const autoPlay = tk.autoPlay !== false && total > 1;
+      const color = sanitizeHexColor(state.home.color, '#c8102e');
+      const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+      const kickerText = resolveTokens(ssCfg.kicker || 'INTERMISSION PLAYER SPOTLIGHT');
+      const playerPhoto = slide ? resolveAssetSrc(slide.photo, slide.photoKey) : '';
+      const slideContentSig = slide
+        ? `${idx}|${total}|${slide.id}|${slide.number}|${slide.name}|${slide.role}|${slide.note}|${playerPhoto}|${autoPlay}|${intervalSec}|${ssCfg.showProgress !== false}|${ssCfg.showSponsor !== false}|${tk.startedAt || 0}`
+        : `empty|${color}`;
+      const shellSig = `ss-shell|${color}|${homeSrc}|${state.home.fullName}|${kickerText}|${ssCfg.showScoreBar !== false}`;
+      const fullSig = `${shellSig}|${slideContentSig}|${state.home.shortName}|${state.home.score}|${state.away.shortName}|${state.away.score}|${state.period}`;
+
+      const buildStageInner = () => {
+        if (!slide) {
+          return `
+            <div class="ss-photo-col">
+              <div class="ss-photo-halo"></div>
+              <div class="ss-player-fallback">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<div class="ss-player-fallback-num">#</div></div>
+            </div>
+            <div class="ss-info-col">
+              <div class="ss-role-pill">NO PLAYERS CONFIGURED</div>
+              <div class="ss-player-name is-long">ADD PLAYERS IN SETUP</div>
+              <div class="ss-accent-rule"></div>
+              <div class="ss-note">Add custom slides in Setup &rarr; Player Spotlight Slideshow or populate your Home Roster.</div>
+            </div>`;
+        }
+        const photoHtml = playerPhoto
+          ? `<img class="ss-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(slide.name)}" />`
+          : `<div class="ss-player-fallback">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<div class="ss-player-fallback-num">${slide.number ? '#' + escapeHTML(slide.number) : '★'}</div></div>`;
+        const roleText = slide.role ? resolveTokens(slide.role) : `${state.home.shortName} SPOTLIGHT`;
+        const noteText = slide.note ? resolveTokens(slide.note) : '';
+        const longNameCls = slide.name.length > 14 ? ' is-long' : '';
+        const numHtml = slide.number ? `<span class="ss-jersey-num">#${escapeHTML(slide.number)}</span>` : '';
+        const teamChipHtml = `<div class="ss-team-chip">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="ss-team-chip-text">${escapeHTML(state.home.fullName)}</span></div>`;
+        const sponsorChipHtml = buildSlideshowSponsorChipHtml();
+        return `
+          <div class="ss-photo-col">
+            <div class="ss-photo-halo"></div>
+            <div class="ss-photo-pedestal"></div>
+            ${photoHtml}
+          </div>
+          <div class="ss-info-col">
+            <div class="ss-role-pill">${escapeHTML(roleText)}</div>
+            <div class="ss-identity-row">${numHtml}<div class="ss-player-name${longNameCls}">${escapeHTML(slide.name)}</div></div>
+            <div class="ss-accent-rule"></div>
+            ${noteText ? `<div class="ss-note">${escapeHTML(noteText)}</div>` : ''}
+            <div class="ss-branding-row">${teamChipHtml}${sponsorChipHtml}</div>
+          </div>`;
+      };
+
+      const buildFooterInner = () => {
+        if (!total) return '';
+        const dotsHtml = total <= 24
+          ? `<div class="ss-dots">${slides.map((_, i) => `<span class="ss-dot ${i === idx ? 'active' : ''}"></span>`).join('')}</div>`
+          : `<div class="ss-dots"><span class="ss-dot active"></span></div>`;
+        const pausedHtml = (total > 1 && !autoPlay) ? '<span class="ss-paused-tag">PAUSED</span>' : '';
+        return `${dotsHtml}<div class="ss-counter">${pausedHtml}<span>PLAYER ${idx + 1} OF ${total}</span></div>`;
+      };
+
+      const buildProgressHtml = () => {
+        if (ssCfg.showProgress === false || total <= 1) return '';
+        return `<div class="ss-progress-track"><div class="ss-progress-fill${autoPlay ? '' : ' paused'}" style="--slide-dur:${intervalSec}s;"></div></div>`;
+      };
+
+      // In-place smooth update when the slideshow shell is already mounted (prevents background flicker!)
+      if (lastTakeoverType === 'playerSlideshow' && lastTakeoverId === tk.id && layer.dataset.structSig === shellSig) {
+        const scoreHost = layer.querySelector('#ss-score-host');
+        if (scoreHost) {
+          scoreHost.innerHTML = buildSlideshowScorePillHtml();
+          attachLogoFallbacks(scoreHost);
+        }
+        if (layer.dataset.slideSig !== slideContentSig) {
+          layer.dataset.slideSig = slideContentSig;
+          const stageEl = layer.querySelector('.ss-stage');
+          const footerEl = layer.querySelector('.ss-footer');
+          const bgNumEl = layer.querySelector('.ss-bg-num');
+          const oldProg = layer.querySelector('.ss-progress-track');
+          if (bgNumEl) bgNumEl.textContent = slide?.number ? `#${slide.number}` : '';
+          if (stageEl) {
+            stageEl.innerHTML = buildStageInner();
+            attachLogoFallbacks(stageEl);
+          }
+          if (footerEl) footerEl.innerHTML = buildFooterInner();
+          if (oldProg) oldProg.remove();
+          const progHtml = buildProgressHtml();
+          if (progHtml) layer.querySelector('.slideshow-slate')?.insertAdjacentHTML('beforeend', progHtml);
+        }
+        lastTakeoverSig = fullSig;
+        layer.classList.add('active');
+        requestAnimationFrame(() => layer.classList.add('visible'));
+        syncSlideshowTimer();
+        renderSlideshowLiveBar();
+        return;
+      }
+
+      lastTakeoverSig = fullSig;
+      lastTakeoverType = 'playerSlideshow';
+      lastTakeoverId = tk.id;
+      layer.dataset.structSig = shellSig;
+      layer.dataset.slideSig = slideContentSig;
+
+      const bgCrestHtml = homeSrc ? `<img class="ss-bg-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
+      const headerCrestHtml = homeSrc ? `<img class="ss-header-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
+      const bgNumText = slide?.number ? `#${slide.number}` : '';
+
+      layer.innerHTML = `
+        <div class="slideshow-slate" style="--tk-color:${color};">
+          ${bgCrestHtml}
+          <div class="ss-bg-num">${escapeHTML(bgNumText)}</div>
+          <div class="ss-header">
+            <div class="ss-brand">
+              ${headerCrestHtml}
+              <div>
+                ${kickerText ? `<div class="ss-kicker-pill">${escapeHTML(kickerText)}</div>` : ''}
+                <div class="ss-team-title">${escapeHTML(state.home.fullName)}</div>
+              </div>
+            </div>
+            <div id="ss-score-host">${buildSlideshowScorePillHtml()}</div>
+          </div>
+          <div class="ss-stage">${buildStageInner()}</div>
+          <div class="ss-footer">${buildFooterInner()}</div>
+          ${buildProgressHtml()}
+        </div>`;
+      attachLogoFallbacks(layer);
+      layer.classList.add('active');
+      requestAnimationFrame(() => layer.classList.add('visible'));
+      syncSlideshowTimer();
+      renderSlideshowLiveBar();
+    }
+
+    function renderSlideshowLiveBar() {
+      if (isOverlayMode || isKeeperMode) return;
+      const bar = getEl('slideshow-live-bar');
+      if (!bar) return;
+      const tk = state.activeTakeover;
+      const isLive = !!(tk && tk.type === 'playerSlideshow');
+      bar.classList.toggle('active', isLive);
+      if (!isLive) return;
+      const { slides } = getEffectiveSlideshowSlides();
+      const total = slides.length;
+      const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
+      const cur = slides[idx];
+      const lbl = getEl('slideshow-live-label');
+      if (lbl) {
+        lbl.textContent = cur
+          ? `${cur.number ? '#' + cur.number + ' ' : ''}${cur.name} (${idx + 1}/${total})`
+          : 'No players configured';
+      }
+      const pauseBtn = getEl('btn-slideshow-pause');
+      if (pauseBtn) {
+        const auto = tk.autoPlay !== false;
+        pauseBtn.textContent = auto ? 'Pause' : 'Resume';
+        pauseBtn.classList.toggle('btn-amber', auto);
+        pauseBtn.classList.toggle('btn-green', !auto);
+      }
+    }
+
+    function triggerPlayerSlideshow(startIdx = 0) {
+      const { slides } = getEffectiveSlideshowSlides();
+      if (!slides.length) {
+        showStudioToast('Add players in Setup → Player Spotlight Slideshow (or Home Roster) first.', 'warn');
+      }
+      preloadSlideshowPhotos();
+      const safeIdx = slides.length ? (((Number(startIdx) || 0) % slides.length) + slides.length) % slides.length : 0;
+      triggerTakeover({
+        id: 'player-slideshow',
+        type: 'playerSlideshow',
+        slideIndex: safeIdx,
+        autoPlay: state.playerSlideshow?.autoPlay !== false,
+        startedAt: Date.now(),
+        durationSec: 0
+      });
+      renderSlideshowLiveBar();
+    }
+
+    function stepPlayerSlideshow(delta) {
+      const tk = state.activeTakeover;
+      const { slides } = getEffectiveSlideshowSlides();
+      if (!slides.length) return;
+      if (!tk || tk.type !== 'playerSlideshow') {
+        triggerPlayerSlideshow(0);
+        return;
+      }
+      const curIdx = Number(tk.slideIndex) || 0;
+      tk.slideIndex = (((curIdx + delta) % slides.length) + slides.length) % slides.length;
+      tk.startedAt = Date.now();
+      stopSlideshowTimer();
+      renderActiveTakeover();
+      renderSlideshowLiveBar();
+      publishState();
+    }
+
+    function togglePlayerSlideshowAutoPlay() {
+      const tk = state.activeTakeover;
+      if (!tk || tk.type !== 'playerSlideshow') return;
+      tk.autoPlay = tk.autoPlay === false;
+      tk.startedAt = Date.now();
+      stopSlideshowTimer();
+      renderActiveTakeover();
+      renderSlideshowLiveBar();
+      publishState();
+    }
+
+    function updateSlideshowConfig(key, val) {
+      if (!state.playerSlideshow) state.playerSlideshow = cloneSimple(fallbackDefaultState.playerSlideshow);
+      if (key === 'intervalSec') state.playerSlideshow.intervalSec = clampNum(val, 3, 60, 7);
+      else if (key === 'autoPlay' || key === 'showScoreBar' || key === 'showSponsor' || key === 'showProgress') {
+        state.playerSlideshow[key] = !!val;
+        if (key === 'autoPlay' && state.activeTakeover?.type === 'playerSlideshow') {
+          state.activeTakeover.autoPlay = !!val;
+          state.activeTakeover.startedAt = Date.now();
+        }
+      } else {
+        state.playerSlideshow[key] = String(val || '').slice(0, key === 'title' ? 48 : 60);
+      }
+      stopSlideshowTimer();
+      renderTriggerPads();
+      renderActiveTakeover();
+      renderSlideshowLiveBar();
+      if (key === 'title' || key === 'kicker') scheduleDebouncedStateSync(220);
+      else { saveState(); publishState(); }
+    }
+
+    function renderNewSlidePhotoPreview() {
+      const box = getEl('new-slide-photo-preview');
+      if (!box) return;
+      box.textContent = '';
+      const src = resolveAssetSrc(pendingNewSlidePhoto.photo, pendingNewSlidePhoto.photoKey);
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src; img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;object-position:center center;';
+        box.appendChild(img);
+      }
+    }
+
+    async function handleNewSlidePhotoSelect(event) {
+      const input = event.target;
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const cleanPng = await processTransparentPlayerImage(file);
+        const key = `player_slide_${Date.now()}`;
+        await saveMediaAsset(key, cleanPng);
+        const numVal = (getEl('new-slide-number')?.value || '').trim().replace(/^#/, '');
+        const stem = (numVal ? `player-${numVal}` : file.name.replace(/\.[^.]+$/, '')) || `slide-${Date.now()}`;
+        const uploaded = await uploadFileToAssetsApi(`${stem}.png`, cleanPng, 'player');
+        pendingNewSlidePhoto = { photo: uploaded ? uploaded.url : '', photoKey: key };
+        renderNewSlidePhotoPreview();
+        showStudioToast(uploaded ? `Saved ${uploaded.name} for slideshow` : 'Slide photo saved locally', 'success');
+      } catch (err) {
+        showStudioToast(err.message || 'Could not process player photo.', 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function addPlayerSlideshowSlide() {
+      if (!state.playerSlideshow) state.playerSlideshow = cloneSimple(fallbackDefaultState.playerSlideshow);
+      const numInp = getEl('new-slide-number');
+      const nameInp = getEl('new-slide-name');
+      const roleInp = getEl('new-slide-role');
+      const noteInp = getEl('new-slide-note');
+      const number = String(numInp?.value || '').trim().replace(/^#/, '');
+      const name = String(nameInp?.value || '').trim();
+      const role = String(roleInp?.value || '').trim().slice(0, 40);
+      const note = String(noteInp?.value || '').trim().slice(0, 140);
+      if (!name && !number) return showStudioToast('Enter a player name or jersey #.', 'warn');
+      if (number && !/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
+      if (!Array.isArray(state.playerSlideshow.slides)) state.playerSlideshow.slides = [];
+      if (state.playerSlideshow.slides.length >= 60) return showStudioToast('Slideshow is limited to 60 slides.', 'error');
+      state.playerSlideshow.slides.push({
+        id: `slide-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+        number,
+        name: (name || `PLAYER #${number}`).slice(0, 50),
+        role,
+        note,
+        photo: pendingNewSlidePhoto.photo || '',
+        photoKey: pendingNewSlidePhoto.photoKey || ''
+      });
+      if (numInp) numInp.value = '';
+      if (nameInp) nameInp.value = '';
+      if (roleInp) roleInp.value = '';
+      if (noteInp) noteInp.value = '';
+      pendingNewSlidePhoto = { photo: '', photoKey: '' };
+      renderNewSlidePhotoPreview();
+      saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast(`Added ${number ? '#' + number + ' ' : ''}${name || 'player'} to slideshow`, 'success');
+    }
+
+    function importHomeRosterToSlideshow() {
+      const roster = normalizeHomePlayers(state.home?.players);
+      if (!roster.length) return showStudioToast('No players in Home Roster yet.', 'warn');
+      if (!state.playerSlideshow) state.playerSlideshow = cloneSimple(fallbackDefaultState.playerSlideshow);
+      if (!Array.isArray(state.playerSlideshow.slides)) state.playerSlideshow.slides = [];
+      const byNum = new Map(state.playerSlideshow.slides.filter((s) => s.number).map((s) => [s.number.toLowerCase(), s]));
+      let added = 0;
+      let updated = 0;
+      for (const p of roster) {
+        if (state.playerSlideshow.slides.length >= 60) break;
+        const existing = byNum.get(p.number.toLowerCase());
+        if (existing) {
+          if (!existing.photo && p.photo) { existing.photo = p.photo; updated += 1; }
+          if (!existing.photoKey && p.photoKey) { existing.photoKey = p.photoKey; updated += 1; }
+          continue;
+        }
+        state.playerSlideshow.slides.push({
+          id: `slide-${p.number.toLowerCase()}-${Date.now().toString(36).slice(-3)}`,
+          number: p.number,
+          name: p.name,
+          role: '',
+          note: '',
+          photo: p.photo || '',
+          photoKey: p.photoKey || ''
+        });
+        added += 1;
+      }
+      saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      if (added > 0) showStudioToast(`Loaded ${added} roster player${added === 1 ? '' : 's'} into slideshow`, 'success');
+      else if (updated > 0) showStudioToast('Synced missing player photos from Home Roster', 'info');
+      else showStudioToast('All Home Roster players are already in the slideshow', 'info');
+    }
+
+    function clearPlayerSlideshowSlides() {
+      if (!state.playerSlideshow?.slides?.length) return;
+      state.playerSlideshow.slides = [];
+      closeSlideshowSlideEdit();
+      saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast('Cleared custom slideshow slides (auto-fallback to Home Roster active)', 'info');
+    }
+
+    function movePlayerSlideshowSlide(idx, dir) {
+      const list = state.playerSlideshow?.slides;
+      if (!Array.isArray(list)) return;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      closeSlideshowSlideEdit();
+      saveState(); renderSlideshowSlidesList(); renderActiveTakeover(); publishState();
+    }
+
+    function removePlayerSlideshowSlide(idx) {
+      const list = state.playerSlideshow?.slides;
+      if (!Array.isArray(list) || !list[idx]) return;
+      const removed = list[idx];
+      const usedInRoster = removed.photoKey && (state.home?.players || []).some((p) => p && p.photoKey === removed.photoKey);
+      if (removed.photoKey && !usedInRoster) deleteMediaAsset(removed.photoKey);
+      list.splice(idx, 1);
+      closeSlideshowSlideEdit();
+      saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+    }
+
+    function openSlideshowSlideEdit(idx) {
+      const sl = state.playerSlideshow?.slides?.[idx];
+      const wrap = getEl('slideshow-edit-wrap');
+      if (!sl || !wrap) return;
+      editingSlideIdx = idx;
+      pendingEditSlidePhoto = { photo: sl.photo || '', photoKey: sl.photoKey || '' };
+      wrap.innerHTML = `
+        <div class="inline-edit-box">
+          <div style="font-size:11px;font-weight:800;color:#60a5fa;">Edit Player Slide</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="ed-slide-num" value="${escapeHTML(sl.number || '')}" placeholder="#" maxlength="4" style="width:62px;flex:0 0 62px;" />
+            <input type="text" id="ed-slide-name" value="${escapeHTML(sl.name || '')}" placeholder="Player Name" maxlength="50" style="flex:1;" />
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="ed-slide-role" value="${escapeHTML(sl.role || '')}" placeholder="Position / Tag" maxlength="40" />
+            <input type="text" id="ed-slide-note" value="${escapeHTML(sl.note || '')}" placeholder="Talking Point / Note" maxlength="140" />
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="text" id="ed-slide-photo" value="${escapeHTML(sl.photo || '')}" placeholder="./assets/player/9.png (optional)" style="flex:1;" />
+            <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'slideshow-edit', idx: ${idx}, accept: 'image', title: 'Select Slide Player Photo' })">Browse</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <label class="btn btn-xs" style="cursor:pointer;">Upload PNG<input type="file" accept="image/png,image/webp,image/*" style="display:none;" onchange="replaceSlideshowSlidePhoto(event, ${idx})" /></label>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-green btn-xs" onclick="saveSlideshowSlideEdit(${idx})">Save</button>
+              <button class="btn btn-xs" onclick="closeSlideshowSlideEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function closeSlideshowSlideEdit() {
+      editingSlideIdx = -1;
+      pendingEditSlidePhoto = { photo: '', photoKey: '' };
+      const wrap = getEl('slideshow-edit-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    async function replaceSlideshowSlidePhoto(event, idx) {
+      const input = event.target;
+      const file = input.files?.[0];
+      const sl = state.playerSlideshow?.slides?.[idx];
+      if (!file || !sl) return;
+      try {
+        const cleanPng = await processTransparentPlayerImage(file);
+        const key = sl.photoKey || `player_slide_${sl.number || idx}_${Date.now()}`;
+        await saveMediaAsset(key, cleanPng);
+        const stem = (sl.number ? `player-${sl.number}` : file.name.replace(/\.[^.]+$/, '')) || `slide-${Date.now()}`;
+        const uploaded = await uploadFileToAssetsApi(`${stem}.png`, cleanPng, 'player');
+        pendingEditSlidePhoto = { photo: uploaded ? uploaded.url : '', photoKey: key };
+        const edInp = getEl('ed-slide-photo');
+        if (edInp && uploaded) edInp.value = uploaded.url;
+        showStudioToast(uploaded ? `Saved ${uploaded.name}` : 'Photo saved locally (click Save)', 'success');
+      } catch (err) {
+        showStudioToast(err.message || 'Could not upload photo.', 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function saveSlideshowSlideEdit(idx) {
+      const sl = state.playerSlideshow?.slides?.[idx];
+      if (!sl) return;
+      const number = String(getEl('ed-slide-num')?.value || '').trim().replace(/^#/, '');
+      const name = String(getEl('ed-slide-name')?.value || '').trim();
+      const role = String(getEl('ed-slide-role')?.value || '').trim().slice(0, 40);
+      const note = String(getEl('ed-slide-note')?.value || '').trim().slice(0, 140);
+      const photoPath = String(getEl('ed-slide-photo')?.value || '').trim();
+      if (!name && !number) return showStudioToast('Enter a player name or jersey #.', 'warn');
+      if (number && !/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
+      if (photoPath && !isSafeMediaUrl(photoPath)) return showStudioToast('Invalid photo path or URL.', 'error');
+      sl.number = number;
+      sl.name = (name || `PLAYER #${number}`).slice(0, 50);
+      sl.role = role;
+      sl.note = note;
+      sl.photo = photoPath;
+      sl.photoKey = photoPath ? (pendingEditSlidePhoto.photo === photoPath ? pendingEditSlidePhoto.photoKey : '') : pendingEditSlidePhoto.photoKey;
+      closeSlideshowSlideEdit();
+      saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast('Updated player slide', 'success');
+    }
+
+    function renderSlideshowSlidesList() {
+      const listEl = getEl('slideshow-slides-list');
+      const badgeEl = getEl('slideshow-count-badge');
+      if (!listEl) return;
+      const custom = normalizeSlideshowSlides(state.playerSlideshow?.slides);
+      const { slides: eff, usingRoster } = getEffectiveSlideshowSlides();
+      if (badgeEl) {
+        badgeEl.textContent = custom.length
+          ? `(${custom.length} custom)`
+          : (usingRoster ? `(auto: ${eff.length} roster)` : '(0)');
+      }
+      listEl.textContent = '';
+      if (!custom.length) {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:11px;color:var(--text-dim);padding:6px 2px;';
+        msg.textContent = usingRoster
+          ? `No custom slides yet — automatically rotating through your ${eff.length} Home Roster players. Click "+ Load Home Roster" above to customize roles, notes, or order.`
+          : 'No custom slides yet. Add players above or click "+ Load Home Roster".';
+        listEl.appendChild(msg);
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      custom.forEach((sl, idx) => {
+        const row = document.createElement('div');
+        row.className = 'list-item-row';
+
+        const left = document.createElement('span');
+        left.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0;';
+        const thumbSrc = resolveAssetSrc(sl.photo, sl.photoKey);
+        if (thumbSrc) {
+          const img = document.createElement('img');
+          img.src = thumbSrc; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+          img.className = 'player-photo-checker';
+          img.style.cssText = 'width:34px;height:34px;object-fit:contain;border-radius:6px;border:1px solid var(--border);flex-shrink:0;';
+          left.appendChild(img);
+        }
+        const txtWrap = document.createElement('span');
+        txtWrap.style.cssText = 'min-width:0;display:flex;flex-direction:column;';
+        const mainLine = document.createElement('span');
+        mainLine.style.cssText = 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+        mainLine.textContent = `${sl.number ? '#' + sl.number + ' ' : ''}${sl.name}`;
+        txtWrap.appendChild(mainLine);
+        if (sl.role || sl.note) {
+          const subLine = document.createElement('span');
+          subLine.style.cssText = 'font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          subLine.textContent = [sl.role, sl.note].filter(Boolean).join(' • ');
+          txtWrap.appendChild(subLine);
+        }
+        left.appendChild(txtWrap);
+
+        const acts = document.createElement('div');
+        acts.style.cssText = 'display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;';
+        const mk = (lbl, cls, fn, title) => {
+          const b = document.createElement('button');
+          b.className = `btn btn-xs ${cls}`;
+          b.textContent = lbl;
+          if (title) b.title = title;
+          b.addEventListener('click', fn);
+          return b;
+        };
+        acts.append(
+          mk('Show', 'btn-green', () => triggerPlayerSlideshow(idx), 'Jump live to this player'),
+          mk('↑', '', () => movePlayerSlideshowSlide(idx, -1), 'Move up'),
+          mk('↓', '', () => movePlayerSlideshowSlide(idx, 1), 'Move down'),
+          mk('Edit', 'btn-blue', () => openSlideshowSlideEdit(idx), 'Edit slide'),
+          mk('Del', 'btn-red', () => removePlayerSlideshowSlide(idx), 'Remove slide')
+        );
+        row.append(left, acts);
+        frag.appendChild(row);
+      });
+      listEl.appendChild(frag);
     }
 
     function updateSetting(key, val) {
@@ -6037,6 +7360,13 @@
         const bdg = `#${p.number}`;
         if (p.photo) add(p.photo, bdg, lbl);
         if (p.photoKey) add(p.photoKey, bdg, lbl);
+      });
+
+      (state.playerSlideshow?.slides || []).forEach((sl) => {
+        if (!sl) return;
+        const lbl = `Slideshow: ${sl.number ? '#' + sl.number + ' ' : ''}${sl.name}`;
+        if (sl.photo) add(sl.photo, 'SLIDE', lbl);
+        if (sl.photoKey) add(sl.photoKey, 'SLIDE', lbl);
       });
 
       (state.sponsorLoop?.items || []).forEach((sp) => {
@@ -6200,13 +7530,13 @@
       inspectedAssetKey = '';
       closeAssetInspector();
       const target = ctx?.target || '';
-      if (target === 'player-new' || target === 'player-edit') assetFilterKind = 'player';
+      if (target === 'player-new' || target === 'player-edit' || target === 'slideshow-new' || target === 'slideshow-edit') assetFilterKind = 'player';
       else if (ctx && ctx.accept === 'image') assetFilterKind = 'all';
       else assetFilterKind = 'all';
 
       const uploadFolderSel = document.getElementById('assets-upload-folder');
       if (uploadFolderSel) {
-        uploadFolderSel.value = (target === 'player-new' || target === 'player-edit') ? 'player' : '';
+        uploadFolderSel.value = (target === 'player-new' || target === 'player-edit' || target === 'slideshow-new' || target === 'slideshow-edit') ? 'player' : '';
       }
 
       const titleEl = document.getElementById('assets-modal-title');
@@ -6266,6 +7596,9 @@
       if (matchesOld(state.away?.logoPath)) { state.away.logoPath = newAsset.url; stateChanged = true; }
       (state.home?.players || []).forEach((p) => {
         if (p && matchesOld(p.photo)) { p.photo = newAsset.url; stateChanged = true; }
+      });
+      (state.playerSlideshow?.slides || []).forEach((sl) => {
+        if (sl && matchesOld(sl.photo)) { sl.photo = newAsset.url; stateChanged = true; }
       });
       (state.sponsorLoop?.items || []).forEach((sp) => {
         if (sp && matchesOld(sp.logoPath)) { sp.logoPath = newAsset.url; stateChanged = true; }
@@ -6592,6 +7925,15 @@
           saveState(); renderHomeRosterList(); publishState();
           showStudioToast(`Updated photo for #${state.home.players[idx].number} ${state.home.players[idx].name}`, 'success');
         }
+      } else if (target === 'slideshow-new') {
+        pendingNewSlidePhoto = { photo: pathVal, photoKey: keyVal };
+        renderNewSlidePhotoPreview();
+        showStudioToast(`Selected ${asset.name} for player slide`, 'success');
+      } else if (target === 'slideshow-edit') {
+        pendingEditSlidePhoto = { photo: pathVal, photoKey: keyVal };
+        const edInp = getEl('ed-slide-photo');
+        if (edInp) edInp.value = pathVal;
+        showStudioToast(`Selected ${asset.name} for player slide`, 'success');
       } else if (target === 'sponsor-new') {
         if (isLocal) {
           state.sponsorLoop.items.push({ id: `sp-${Date.now()}`, name: asset.name.replace(/\.[^.]+$/, ''), logoPath: '', mediaKey: keyVal });
