@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11k</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11l</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='16' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1274,6 +1274,466 @@
       flex-wrap: wrap;
     }
 
+    /* =========================================================
+       DYNAMIC PREGAME HYPE & GAME PREVIEW SLIDESHOW (1920x1080)
+       ========================================================= */
+    .pg-slate {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 18% 52%, color-mix(in srgb, var(--home-color, #c8102e) 76%, transparent) 0%, transparent 52%),
+        radial-gradient(circle at 82% 52%, color-mix(in srgb, var(--away-color, #1d4ed8) 72%, transparent) 0%, transparent 52%),
+        linear-gradient(125deg, #0b1120 0%, #060911 50%, #0b1224 100%);
+      overflow: hidden;
+      font-family: var(--font-tv);
+      padding: 28px 56px 32px;
+      box-sizing: border-box;
+    }
+    .pg-slate::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: repeating-linear-gradient(-35deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 24px, transparent 24px, transparent 58px);
+      animation: bgDrift 20s linear infinite;
+      pointer-events: none;
+    }
+    .pg-slate::after {
+      content: '';
+      position: absolute;
+      top: -160px;
+      left: 50%;
+      width: 240px;
+      height: 1450px;
+      margin-left: -120px;
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.07) 35%, rgba(250, 204, 21, 0.05) 55%, transparent 100%);
+      transform: rotate(12deg);
+      pointer-events: none;
+    }
+    .pg-header {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+    }
+    .pg-header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .pg-mini-matchup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 9px 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .pg-mini-team {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      text-transform: uppercase;
+    }
+    .pg-mini-team img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+    }
+    .pg-mini-vs {
+      font-size: 18px;
+      font-weight: 900;
+      font-style: italic;
+      color: #facc15;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .pg-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 13, 22, 0.94) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 10px 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .pg-clock-label {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #facc15;
+      text-transform: uppercase;
+    }
+    .pg-clock-val {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .pg-stage {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .pg-matchup-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      animation: ssInfoIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .pg-matchup-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+      align-items: center;
+      gap: 28px;
+    }
+    .pg-team-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 36px 34px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(16, 24, 42, 0.9) 0%, rgba(7, 11, 20, 0.94) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 0 80px color-mix(in srgb, var(--card-color, #c8102e) 22%, transparent);
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .pg-team-card-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, transparent 0%, var(--card-color, #c8102e) 25%, #facc15 50%, var(--card-color, #c8102e) 75%, transparent 100%);
+    }
+    .pg-team-card-aura {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      top: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--card-color, #c8102e) 0%, transparent 70%);
+      opacity: 0.34;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    .pg-team-tag {
+      position: relative;
+      z-index: 2;
+      padding: 5px 20px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--card-color, #c8102e) 82%, #000);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .pg-team-logo-wrap {
+      position: relative;
+      z-index: 2;
+      width: 290px;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      animation: crestFloat 3.8s ease-in-out infinite;
+    }
+    .pg-team-logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.85));
+    }
+    .pg-team-monogram {
+      width: 230px;
+      height: 230px;
+      border-radius: 36px;
+      background: linear-gradient(150deg, var(--card-color, #1d4ed8) 0%, rgba(9, 13, 22, 0.94) 80%);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75);
+      padding: 12px;
+    }
+    .pg-team-fullname {
+      position: relative;
+      z-index: 2;
+      font-size: 62px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.8);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .pg-team-fullname.is-long { font-size: 48px; }
+    .pg-team-shortname {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #facc15;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+    .pg-vs-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pg-vs-badge {
+      width: 146px;
+      height: 146px;
+      border-radius: 28px;
+      transform: rotate(-8deg);
+      background: linear-gradient(145deg, #facc15 0%, #f59e0b 55%, #b45309 100%);
+      border: 4px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), 0 0 48px rgba(250, 204, 21, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      font-weight: 900;
+      font-style: italic;
+      color: #090d16;
+      letter-spacing: 0.02em;
+    }
+    .pg-matchup-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 14px 34px;
+      border-radius: 16px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+    .pg-matchup-subline {
+      font-size: 34px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+      text-transform: uppercase;
+    }
+    .pg-matchup-venue {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pg-hype-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 54px;
+      padding: 16px 24px;
+      animation: ssInfoIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .pg-hype-media-col {
+      width: 760px;
+      height: 760px;
+      border-radius: 24px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 20px;
+    }
+    .pg-hype-media-col img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.75));
+    }
+    .pg-hype-text-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      max-width: 1260px;
+    }
+    .pg-hype-text-col.centered {
+      align-items: center;
+      text-align: center;
+    }
+    .pg-hype-teams-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 20px;
+    }
+    .pg-hype-teams-row img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.75));
+    }
+    .pg-hype-headline {
+      font-size: 98px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.94;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 10px 34px rgba(0, 0, 0, 0.82);
+    }
+    .pg-hype-headline.is-long { font-size: 74px; }
+    .pg-hype-bullets {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+      margin-bottom: 22px;
+    }
+    .pg-hype-bullet {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px;
+      border-radius: 14px;
+      background: rgba(9, 13, 22, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-left: 6px solid #facc15;
+      font-family: var(--font-ui);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #f1f5f9;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .pg-hype-bullet-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #facc15;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.8);
+    }
+    .pg-lineup-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      animation: ssInfoIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .pg-lineup-stage .lineup-row { max-width: 1680px; gap: 24px; }
+    .pg-lineup-stage .lineup-card { height: 325px; }
+    .pg-slide-kind-tag {
+      padding: 3px 12px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .pg-seq-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .pg-seq-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .pg-seq-chip:hover {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .pg-seq-chip.is-matchup { border-color: rgba(250, 204, 21, 0.55); color: #fde68a; }
+    .pg-seq-chip.is-lineup { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+    .pg-seq-chip.is-hype { border-color: rgba(244, 114, 182, 0.55); color: #fbcfe8; }
+
     .espn-info-strip { display: inline-flex; align-items: center; height: 64px; background: linear-gradient(180deg, #161d2b 0%, #0b0f18 100%); border-radius: 6px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16); font-family: var(--font-tv); }
     .info-pill-tag { height: 100%; padding: 0 18px; display: flex; align-items: center; font-size: 22px; font-weight: 900; letter-spacing: 0.06em; color: #fff; text-transform: uppercase; }
     .info-body { padding: 0 22px; display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; }
@@ -1700,7 +2160,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11k · 2026-12-22</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11l · 2026-12-23</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1798,7 +2258,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11k · UPDATED 2026-12-22</span>
+        <span class="version-stamp">V11l · UPDATED 2026-12-23</span>
       </div>
 
       <nav class="nav-tabs">
@@ -2033,7 +2493,7 @@
           <div class="pads-grid" id="trigger-pads-grid"></div>
           <div class="slideshow-live-bar" id="slideshow-live-bar">
             <div class="slideshow-live-meta">
-              <span class="slideshow-live-pill">SLIDESHOW LIVE</span>
+              <span class="slideshow-live-pill" id="slideshow-live-pill">SLIDESHOW LIVE</span>
               <span id="slideshow-live-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Player 1 / 1</span>
             </div>
             <div class="slideshow-live-actions">
@@ -2343,6 +2803,101 @@
         </div>
         <div id="slideshow-edit-wrap"></div>
         <div id="slideshow-slides-list" style="max-height:240px;overflow-y:auto;"></div>
+      </section>
+
+      <!-- Card 3C: Dynamic Pregame Hype & Game Preview Slideshow -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>Pregame Hype &amp; Game Preview <span id="pregame-count-badge" style="font-weight:500;text-transform:none;letter-spacing:0;"></span></span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-green btn-xs" onclick="triggerPregameHype(0)">Go Live</button>
+            <button class="btn btn-xs" onclick="clearTakeover()">Hide</button>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
+          Dynamic 1080p pregame broadcast loop combining Home vs Away logos &amp; colors, custom game preview/hype cards, Starting Lineup, and your Player Spotlight/Roster (with jersey sponsors).
+        </p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <div id="prev-pg-home-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
+            <span id="prev-pg-matchup-label" style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SOO RED vs GUEST</span>
+            <div id="prev-pg-away-logo" class="logo-preview-box" style="width:34px;height:34px;"></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'away', accept: 'image', title: 'Select Opponent / Away Team Logo' })">Away Logo</button>
+            <label class="btn btn-xs" style="cursor:pointer;">Upload Away<input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(event, 'away')" /></label>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row"><label>Pad Button Name</label><input type="text" id="set-pregame-title" maxlength="48" oninput="updatePregameHypeConfig('title', this.value)" /></div>
+          <div class="form-row"><label>Rotate Every (Sec)</label><input type="number" id="set-pregame-interval" min="3" max="60" onchange="updatePregameHypeConfig('intervalSec', Number(this.value))" /></div>
+        </div>
+        <div class="form-row">
+          <label>Top Banner Kicker (supports {HOME}, {AWAY}, {HOME_FULL}, {AWAY_FULL})</label>
+          <input type="text" id="set-pregame-kicker" maxlength="70" oninput="updatePregameHypeConfig('kicker', this.value)" placeholder="PREGAME HYPE SHOW • LIVE FROM THE RINK" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row"><label>Venue / Puck Drop Badge</label><input type="text" id="set-pregame-venue" maxlength="60" oninput="updatePregameHypeConfig('venue', this.value)" placeholder="GAME DAY BROADCAST" /></div>
+          <div class="form-row"><label>Matchup Sub-Banner</label><input type="text" id="set-pregame-subline" maxlength="80" oninput="updatePregameHypeConfig('matchupSubline', this.value)" placeholder="{HOME_FULL} VS {AWAY_FULL}" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row"><label>Home Tag / Record</label><input type="text" id="set-pregame-hometag" maxlength="32" oninput="updatePregameHypeConfig('homeTag', this.value)" placeholder="HOME (or 14-2-1)" /></div>
+          <div class="form-row"><label>Away Tag / Record</label><input type="text" id="set-pregame-awaytag" maxlength="32" oninput="updatePregameHypeConfig('awayTag', this.value)" placeholder="VISITOR (or 11-5-0)" /></div>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-matchup" onchange="updatePregameHypeConfig('includeMatchup', this.checked)" />
+            <span>Matchup Preview Slide</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-lineup" onchange="updatePregameHypeConfig('includeLineup', this.checked)" />
+            <span>Include Starting Lineup</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-players" onchange="updatePregameHypeConfig('includePlayers', this.checked)" />
+            <span>Flip Through Players</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-autoplay" onchange="updatePregameHypeConfig('autoPlay', this.checked)" />
+            <span>Auto-Rotate Slides</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-clock" onchange="updatePregameHypeConfig('showClock', this.checked)" />
+            <span>Show Countdown / Clock</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-sponsor" onchange="updatePregameHypeConfig('showSponsor', this.checked)" />
+            <span>Show Broadcast Sponsor</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-pregame-progress" onchange="updatePregameHypeConfig('showProgress', this.checked)" />
+            <span>Show Progress Bar</span>
+          </label>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;">Add Custom Pregame Hype / Preview Card</span>
+            <button class="btn btn-xs" onclick="addSamplePregameHypeCard()">+ Keys to Game Sample</button>
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="new-pg-kicker" placeholder="Kicker (e.g. KEYS TO THE GAME)" maxlength="50" />
+            <input type="text" id="new-pg-headline" placeholder="Big Headline (e.g. FAST START TONIGHT)" maxlength="80" />
+          </div>
+          <textarea id="new-pg-body" rows="2" placeholder="Talking points — put each bullet on a new line (supports {HOME}, {AWAY})" maxlength="360" style="width:100%;resize:vertical;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:var(--font-ui);font-size:12px;"></textarea>
+          <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <div id="new-pg-img-preview" class="logo-preview-box player-photo-checker" style="width:34px;height:34px;" title="Optional card image preview"></div>
+              <label class="btn btn-xs" style="cursor:pointer;">Upload Image<input type="file" accept="image/*" style="display:none;" onchange="handleNewPregameCardImageSelect(event)" /></label>
+              <button class="btn btn-xs" onclick="openAssetsModal({ target: 'pregame-new', accept: 'image', title: 'Select Image for Pregame Card' })">Browse /assets/</button>
+              <label style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;cursor:pointer;"><input type="checkbox" id="new-pg-showteams" checked /> Both Logos</label>
+            </div>
+            <button class="btn btn-green btn-xs" onclick="addPregameHypeCard()">+ Add Card</button>
+          </div>
+        </div>
+        <div id="pregame-edit-wrap"></div>
+        <div id="pregame-cards-list" style="max-height:200px;overflow-y:auto;"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:8px;">Live Rotation Sequence (Click any slide to jump live)</div>
+        <div id="pregame-sequence-preview" class="pg-seq-chips"></div>
       </section>
 
       <!-- Card 4: YouTube Full-Screen Video Overlays -->
@@ -2996,6 +3551,23 @@
         showProgress: true,
         slides: []
       },
+      pregameHype: {
+        title: 'Pregame Hype Show',
+        kicker: 'PREGAME HYPE SHOW • LIVE FROM THE RINK',
+        venue: 'GAME DAY BROADCAST',
+        matchupSubline: '{HOME_FULL} VS {AWAY_FULL}',
+        homeTag: 'HOME',
+        awayTag: 'VISITOR',
+        intervalSec: 7,
+        autoPlay: true,
+        includeMatchup: true,
+        includeLineup: true,
+        includePlayers: true,
+        showSponsor: true,
+        showClock: true,
+        showProgress: true,
+        hypeCards: []
+      },
       fullScreenSlates: JSON.parse(JSON.stringify(DEFAULT_FULLSCREEN_SLATES)),
       youtubePads: [],
       customPads: [],
@@ -3053,6 +3625,9 @@
     let pendingEditSlidePhoto = { photo: '', photoKey: '' };
     let editingHomePlayerIdx = -1;
     let pendingEditPlayerPhoto = { photo: '', photoKey: '' };
+    let editingPregameCardIdx = -1;
+    let pendingNewPregameImg = { imagePath: '', imageKey: '' };
+    let pendingEditPregameImg = { imagePath: '', imageKey: '' };
 
     // Render diff signatures & hot DOM cache (prevents iframe/video restarts, marquee resets, and redundant DOM work)
     const domElCache = new Map();
@@ -3340,6 +3915,60 @@
       };
     }
 
+    function normalizePregameHypeCards(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(0, 20).map((card, index) => {
+        if (!card || typeof card !== 'object') return null;
+        const kicker = String(card.kicker || '').trim().slice(0, 50);
+        const headline = String(card.headline || '').trim().slice(0, 80);
+        const body = String(card.body || '').trim().slice(0, 360);
+        const imagePath = typeof card.imagePath === 'string' && isSafeMediaUrl(card.imagePath) ? card.imagePath.trim().slice(0, 500) : '';
+        const imageKey = typeof card.imageKey === 'string' ? card.imageKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '';
+        const showTeams = card.showTeams !== false;
+        if (!headline && !kicker && !body && !imagePath && !imageKey) return null;
+        return {
+          id: sanitizeId(card.id, `pgcard-${index + 1}`),
+          kicker,
+          headline: headline || kicker || 'GAME PREVIEW',
+          body,
+          imagePath,
+          imageKey,
+          showTeams
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizePregameHype(rawOverride, rawBase, fromRemote = false) {
+      const base = (rawBase && typeof rawBase === 'object') ? rawBase : fallbackDefaultState.pregameHype;
+      const ov = (rawOverride && typeof rawOverride === 'object') ? rawOverride : {};
+      let hypeCards;
+      if (Array.isArray(ov.hypeCards)) {
+        hypeCards = normalizePregameHypeCards(ov.hypeCards);
+      } else if (fromRemote && rawOverride && !('hypeCards' in ov)) {
+        hypeCards = [];
+      } else {
+        hypeCards = normalizePregameHypeCards(base.hypeCards);
+      }
+      const boolField = (k, def = true) => (ov[k] !== undefined ? !!ov[k] : (base[k] !== undefined ? !!base[k] : def));
+      return {
+        title: String(ov.title ?? base.title ?? 'Pregame Hype Show').trim().slice(0, 48) || 'Pregame Hype Show',
+        kicker: String(ov.kicker ?? base.kicker ?? 'PREGAME HYPE SHOW • LIVE FROM THE RINK').trim().slice(0, 70),
+        venue: String(ov.venue ?? base.venue ?? 'GAME DAY BROADCAST').trim().slice(0, 60),
+        matchupSubline: String(ov.matchupSubline ?? base.matchupSubline ?? '{HOME_FULL} VS {AWAY_FULL}').trim().slice(0, 80),
+        homeTag: String(ov.homeTag ?? base.homeTag ?? 'HOME').trim().slice(0, 32),
+        awayTag: String(ov.awayTag ?? base.awayTag ?? 'VISITOR').trim().slice(0, 32),
+        intervalSec: clampNum(ov.intervalSec ?? base.intervalSec, 3, 60, 7),
+        autoPlay: boolField('autoPlay', true),
+        includeMatchup: boolField('includeMatchup', true),
+        includeLineup: boolField('includeLineup', true),
+        includePlayers: boolField('includePlayers', true),
+        showSponsor: boolField('showSponsor', true),
+        showClock: boolField('showClock', true),
+        showProgress: boolField('showProgress', true),
+        hypeCards
+      };
+    }
+
     function mergeConfigIntoState(base, rawOverride, opts = {}) {
       if (!rawOverride || typeof rawOverride !== 'object') return base;
       const override = stripDangerousKeys(rawOverride);
@@ -3451,6 +4080,7 @@
         sponsorLoop: mergedSponsor,
         customAlert: mergedAlert,
         playerSlideshow: normalizePlayerSlideshow(override.playerSlideshow, base.playerSlideshow, fromRemote),
+        pregameHype: normalizePregameHype(override.pregameHype, base.pregameHype, fromRemote),
         fullScreenSlates: Array.isArray(override.fullScreenSlates) && override.fullScreenSlates.length
           ? override.fullScreenSlates.map((s) => ({ ...s, id: sanitizeId(s.id, 'tk'), bgColor: sanitizeHexColor(s.bgColor, mergedHome.color) }))
           : base.fullScreenSlates,
@@ -3686,6 +4316,7 @@
         sponsorLoop: state.sponsorLoop,
         customAlert: { ...state.customAlert, visible: false },
         playerSlideshow: normalizePlayerSlideshow(state.playerSlideshow, fallbackDefaultState.playerSlideshow),
+        pregameHype: normalizePregameHype(state.pregameHype, fallbackDefaultState.pregameHype),
         fullScreenSlates: state.fullScreenSlates,
         youtubePads: state.youtubePads,
         customPads: state.customPads,
@@ -3752,6 +4383,9 @@
       }
       if (Array.isArray(state.playerSlideshow?.slides)) {
         state.playerSlideshow.slides.forEach((sl) => { if (sl && sl.photo) urls.push(sl.photo); });
+      }
+      if (Array.isArray(state.pregameHype?.hypeCards)) {
+        state.pregameHype.hypeCards.forEach((c) => { if (c && c.imagePath) urls.push(c.imagePath); });
       }
       if (Array.isArray(state.sponsorLoop?.items)) {
         state.sponsorLoop.items.forEach((it) => { if (it && it.logoPath) urls.push(it.logoPath); });
@@ -4814,6 +5448,9 @@
       if (state.activeTakeover?.type === 'playerSlideshow') {
         const ssClock = getEl('ss-score-clock');
         if (ssClock && ssClock.textContent !== formatted) ssClock.textContent = formatted;
+      } else if (state.activeTakeover?.type === 'pregameHype') {
+        const pgClock = getEl('pg-clock-val');
+        if (pgClock && pgClock.textContent !== formatted) pgClock.textContent = formatted;
       }
       if (!isOverlayMode) {
         const ctrlClock = getEl('ctrl-clock-time');
@@ -4996,13 +5633,25 @@
         subtitle: ssSub,
         durationSec: 0
       };
-      return [...baseBanners, lineupPad, slideshowPad, ...slatePads, ...ytPads, ...(state.customPads || [])];
+      const pgCfg = state.pregameHype || fallbackDefaultState.pregameHype;
+      const pgDeck = buildPregameHypeDeck();
+      const pgSub = `${pgDeck.length} Slide${pgDeck.length === 1 ? '' : 's'} (${state.home.shortName} vs ${state.away.shortName}) • ${pgCfg.autoPlay !== false ? `${clampNum(pgCfg.intervalSec, 3, 60, 7)}s Rotate` : 'Manual'}`;
+      const pregamePad = {
+        id: 'pregame-hype-show',
+        kind: 'takeover',
+        type: 'pregameHype',
+        title: pgCfg.title || 'Pregame Hype Show',
+        subtitle: pgSub,
+        durationSec: 0
+      };
+      return [...baseBanners, pregamePad, lineupPad, slideshowPad, ...slatePads, ...ytPads, ...(state.customPads || [])];
     }
 
     function activatePad(pad) {
       if (pad.kind === 'takeover') {
         if (state.activeTakeover && state.activeTakeover.id === pad.id) clearTakeover();
         else if (pad.type === 'playerSlideshow') triggerPlayerSlideshow(0);
+        else if (pad.type === 'pregameHype') triggerPregameHype(0);
         else triggerTakeover(pad);
       } else {
         if (state.activeBanner && state.activeBanner.id === pad.id) clearBanner();
@@ -5672,7 +6321,7 @@
         renderSlideshowLiveBar();
         return;
       }
-      if (tk.type !== 'playerSlideshow') {
+      if (tk.type !== 'playerSlideshow' && tk.type !== 'pregameHype') {
         stopSlideshowTimer();
         renderSlideshowLiveBar();
       }
@@ -5720,6 +6369,9 @@
         layer.innerHTML = `<div class="lineup-slate" style="--tk-color:${color};"><div class="lineup-header">${crestHtml}<div><div class="lineup-kicker">STARTING LINEUP</div><div class="lineup-title">${escapeHTML(state.home.fullName)}</div><div class="lineup-sub">${escapeHTML(state.home.shortName)} VS ${escapeHTML(state.away.shortName)}</div></div></div><div class="lineup-section-label">FORWARDS</div><div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div><div class="lineup-section-label">DEFENSE &amp; GOALIE</div><div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div></div>`;
       } else if (tk.type === 'playerSlideshow') {
         renderPlayerSlideshowTakeover(layer, tk);
+        return;
+      } else if (tk.type === 'pregameHype') {
+        renderPregameHypeTakeover(layer, tk);
         return;
       } else if (tk.type === 'playerGoal' && tk.scorer) {
         const scorer = tk.scorer;
@@ -5952,10 +6604,27 @@
       const chkSsSponsor = getEl('chk-slideshow-sponsor'); if (chkSsSponsor) chkSsSponsor.checked = ssCfg.showSponsor !== false;
       const chkSsProg = getEl('chk-slideshow-progress'); if (chkSsProg) chkSsProg.checked = ssCfg.showProgress !== false;
 
+      const pgCfg = state.pregameHype || fallbackDefaultState.pregameHype;
+      setInputIfNotFocused('set-pregame-title', pgCfg.title || 'Pregame Hype Show');
+      setInputIfNotFocused('set-pregame-kicker', pgCfg.kicker ?? 'PREGAME HYPE SHOW • LIVE FROM THE RINK');
+      setInputIfNotFocused('set-pregame-venue', pgCfg.venue ?? 'GAME DAY BROADCAST');
+      setInputIfNotFocused('set-pregame-subline', pgCfg.matchupSubline ?? '{HOME_FULL} VS {AWAY_FULL}');
+      setInputIfNotFocused('set-pregame-hometag', pgCfg.homeTag ?? 'HOME');
+      setInputIfNotFocused('set-pregame-awaytag', pgCfg.awayTag ?? 'VISITOR');
+      setInputIfNotFocused('set-pregame-interval', clampNum(pgCfg.intervalSec, 3, 60, 7));
+      const chkPgM = getEl('chk-pregame-matchup'); if (chkPgM) chkPgM.checked = pgCfg.includeMatchup !== false;
+      const chkPgL = getEl('chk-pregame-lineup'); if (chkPgL) chkPgL.checked = pgCfg.includeLineup !== false;
+      const chkPgP = getEl('chk-pregame-players'); if (chkPgP) chkPgP.checked = pgCfg.includePlayers !== false;
+      const chkPgA = getEl('chk-pregame-autoplay'); if (chkPgA) chkPgA.checked = pgCfg.autoPlay !== false;
+      const chkPgC = getEl('chk-pregame-clock'); if (chkPgC) chkPgC.checked = pgCfg.showClock !== false;
+      const chkPgS = getEl('chk-pregame-sponsor'); if (chkPgS) chkPgS.checked = pgCfg.showSponsor !== false;
+      const chkPgPr = getEl('chk-pregame-progress'); if (chkPgPr) chkPgPr.checked = pgCfg.showProgress !== false;
+
       updateCleanViewUrls();
       renderTeamPresetsList();
       renderSlatesList();
       renderSlideshowSlidesList();
+      renderPregameHypeEditor();
       renderYouTubePadsList();
       renderTickerList();
       renderSponsorList();
@@ -6352,6 +7021,7 @@
       if (field === 'logoPath' || field === 'color' || field === 'shortName') {
         renderTeamLogoInto(`prev-${side}-logo`, state[side], 38);
       }
+      renderPregameHypeEditor();
       if (field === 'shortName' || field === 'fullName') scheduleDebouncedStateSync(220);
       else { saveState(); publishState(); }
     }
@@ -6780,12 +7450,12 @@
       if (group === 'goalie') lu.goalie = playerId || '';
       else if (group === 'forwards' || group === 'defense') lu[group][idx] = playerId || '';
       state.home.startingLineup = normalizeStartingLineup(lu, players);
-      saveState(); renderActiveTakeover(); publishState();
+      saveState(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
     }
 
     function clearStartingLineup() {
       state.home.startingLineup = { forwards: ['', '', ''], defense: ['', ''], goalie: '' };
-      saveState(); renderStartingLineupSelects(); renderActiveTakeover(); publishState();
+      saveState(); renderStartingLineupSelects(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
       showStudioToast('Cleared Hounds starting lineup', 'success');
     }
 
@@ -6840,28 +7510,32 @@
     function syncSlideshowTimer() {
       if (isKeeperMode) { stopSlideshowTimer(); return; }
       const tk = state.activeTakeover;
-      if (!tk || tk.type !== 'playerSlideshow') { stopSlideshowTimer(); return; }
-      const { slides } = getEffectiveSlideshowSlides();
+      if (!tk || (tk.type !== 'playerSlideshow' && tk.type !== 'pregameHype')) { stopSlideshowTimer(); return; }
+      const isPregame = tk.type === 'pregameHype';
+      const totalSlides = isPregame ? buildPregameHypeDeck().length : getEffectiveSlideshowSlides().slides.length;
       const autoPlay = tk.autoPlay !== false;
-      if (!autoPlay || slides.length <= 1) { stopSlideshowTimer(); return; }
+      if (!autoPlay || totalSlides <= 1) { stopSlideshowTimer(); return; }
 
-      const intervalSec = clampNum(state.playerSlideshow?.intervalSec, 3, 60, 7);
+      const cfgInterval = isPregame ? state.pregameHype?.intervalSec : state.playerSlideshow?.intervalSec;
+      const intervalSec = clampNum(cfgInterval, 3, 60, 7);
       // Overlay runs a slightly longer fallback timer so Studio's SSE push keeps both locked in sync,
       // while Moblin still rotates smoothly if Studio disconnects or runs in static mode.
       const delayMs = isOverlayMode ? Math.round((intervalSec + 1.5) * 1000) : intervalSec * 1000;
-      const key = `${isOverlayMode ? 'ov' : 'st'}|${delayMs}|${tk.slideIndex || 0}|${tk.startedAt || 0}`;
+      const key = `${isOverlayMode ? 'ov' : 'st'}|${tk.type}|${delayMs}|${tk.slideIndex || 0}|${tk.startedAt || 0}`;
       if (slideshowTimer && slideshowTimerKey === key) return;
       stopSlideshowTimer();
       slideshowTimerKey = key;
       slideshowTimer = setInterval(() => {
         const curTk = state.activeTakeover;
-        if (!curTk || curTk.type !== 'playerSlideshow' || curTk.autoPlay === false) {
+        if (!curTk || (curTk.type !== 'playerSlideshow' && curTk.type !== 'pregameHype') || curTk.autoPlay === false) {
           stopSlideshowTimer();
           return;
         }
-        const curInfo = getEffectiveSlideshowSlides();
-        if (curInfo.slides.length <= 1) return;
-        const nextIdx = ((Number(curTk.slideIndex) || 0) + 1) % curInfo.slides.length;
+        const curTotal = curTk.type === 'pregameHype'
+          ? buildPregameHypeDeck().length
+          : getEffectiveSlideshowSlides().slides.length;
+        if (curTotal <= 1) return;
+        const nextIdx = ((Number(curTk.slideIndex) || 0) + 1) % curTotal;
         curTk.slideIndex = nextIdx;
         curTk.startedAt = Date.now();
         renderActiveTakeover();
@@ -6870,28 +7544,33 @@
       }, delayMs);
     }
 
-    function buildSlideshowSponsorChipHtml() {
+    function buildSlideshowSponsorChipHtml(showSponsorOverride = null, chipId = 'ss-sponsor-chip') {
       const ssCfg = state.playerSlideshow || fallbackDefaultState.playerSlideshow;
+      const allowSponsor = showSponsorOverride !== null ? !!showSponsorOverride : (ssCfg.showSponsor !== false);
       const spItems = state.sponsorLoop?.items || [];
-      if (ssCfg.showSponsor === false || !state.sponsorLoop?.enabled || !spItems.length) return '';
+      if (!allowSponsor || !state.sponsorLoop?.enabled || !spItems.length) return '';
       const sp = spItems[sponsorIndex % spItems.length];
       const spSrc = resolveAssetSrc(sp.logoPath, sp.mediaKey);
       const spTag = state.sponsorLoop.showTag !== false ? (state.sponsorLoop.tag || 'PRESENTED BY') : '';
       const mediaHtml = spSrc
         ? `<img src="${escapeHTML(spSrc)}" alt="${escapeHTML(sp.name || 'Sponsor')}" />`
         : `<span class="ss-sponsor-name">${escapeHTML(sp.name || 'SPONSOR')}</span>`;
-      return `<div class="ss-sponsor-chip" id="ss-sponsor-chip">${spTag ? `<span class="ss-sponsor-label">${escapeHTML(spTag)}</span>` : ''}${mediaHtml}</div>`;
+      return `<div class="ss-sponsor-chip" id="${escapeHTML(chipId)}">${spTag ? `<span class="ss-sponsor-label">${escapeHTML(spTag)}</span>` : ''}${mediaHtml}</div>`;
     }
 
     function updateSlideshowSponsorChipInPlace() {
       if (isKeeperMode) return;
       const tk = state.activeTakeover;
-      if (!tk || tk.type !== 'playerSlideshow') return;
+      if (!tk || (tk.type !== 'playerSlideshow' && tk.type !== 'pregameHype')) return;
       const layer = getEl('takeover-layer');
-      const host = layer ? layer.querySelector('.ss-branding-row') : null;
+      if (!layer) return;
+      const isPregame = tk.type === 'pregameHype';
+      const chipId = isPregame ? 'pg-sponsor-chip' : 'ss-sponsor-chip';
+      const host = layer.querySelector(isPregame ? '.pg-sponsor-host, .ss-branding-row' : '.ss-branding-row');
       if (!host) return;
-      const existing = host.querySelector('#ss-sponsor-chip');
-      const html = buildSlideshowSponsorChipHtml();
+      const existing = host.querySelector(`#${chipId}`);
+      const allow = isPregame ? (state.pregameHype?.showSponsor !== false) : (state.playerSlideshow?.showSponsor !== false);
+      const html = buildSlideshowSponsorChipHtml(allow, chipId);
       if (!html) {
         if (existing) existing.remove();
         return;
@@ -7064,18 +7743,29 @@
       const bar = getEl('slideshow-live-bar');
       if (!bar) return;
       const tk = state.activeTakeover;
-      const isLive = !!(tk && tk.type === 'playerSlideshow');
+      const isLive = !!(tk && (tk.type === 'playerSlideshow' || tk.type === 'pregameHype'));
       bar.classList.toggle('active', isLive);
       if (!isLive) return;
-      const { slides } = getEffectiveSlideshowSlides();
-      const total = slides.length;
-      const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
-      const cur = slides[idx];
+      const pill = getEl('slideshow-live-pill');
       const lbl = getEl('slideshow-live-label');
-      if (lbl) {
-        lbl.textContent = cur
-          ? `${cur.number ? '#' + cur.number + ' ' : ''}${cur.name} (${idx + 1}/${total})`
-          : 'No players configured';
+      if (tk.type === 'pregameHype') {
+        if (pill) pill.textContent = 'PREGAME LIVE';
+        const deck = buildPregameHypeDeck();
+        const total = deck.length;
+        const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
+        const cur = deck[idx];
+        if (lbl) lbl.textContent = cur ? `${cur.label} (${idx + 1}/${total})` : 'Pregame Hype Show';
+      } else {
+        if (pill) pill.textContent = 'SLIDESHOW LIVE';
+        const { slides } = getEffectiveSlideshowSlides();
+        const total = slides.length;
+        const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
+        const cur = slides[idx];
+        if (lbl) {
+          lbl.textContent = cur
+            ? `${cur.number ? '#' + cur.number + ' ' : ''}${cur.name} (${idx + 1}/${total})`
+            : 'No players configured';
+        }
       }
       const pauseBtn = getEl('btn-slideshow-pause');
       if (pauseBtn) {
@@ -7106,6 +7796,18 @@
 
     function stepPlayerSlideshow(delta) {
       const tk = state.activeTakeover;
+      if (tk && tk.type === 'pregameHype') {
+        const deck = buildPregameHypeDeck();
+        if (!deck.length) return;
+        const curIdx = Number(tk.slideIndex) || 0;
+        tk.slideIndex = (((curIdx + delta) % deck.length) + deck.length) % deck.length;
+        tk.startedAt = Date.now();
+        stopSlideshowTimer();
+        renderActiveTakeover();
+        renderSlideshowLiveBar();
+        publishState();
+        return;
+      }
       const { slides } = getEffectiveSlideshowSlides();
       if (!slides.length) return;
       if (!tk || tk.type !== 'playerSlideshow') {
@@ -7123,7 +7825,7 @@
 
     function togglePlayerSlideshowAutoPlay() {
       const tk = state.activeTakeover;
-      if (!tk || tk.type !== 'playerSlideshow') return;
+      if (!tk || (tk.type !== 'playerSlideshow' && tk.type !== 'pregameHype')) return;
       tk.autoPlay = tk.autoPlay === false;
       tk.startedAt = Date.now();
       stopSlideshowTimer();
@@ -7404,6 +8106,7 @@
           ? `No custom slides yet — automatically rotating through your ${eff.length} Home Roster players. Click "+ Load Home Roster" above to customize roles, notes, or order.`
           : 'No custom slides yet. Add players above or click "+ Load Home Roster".';
         listEl.appendChild(msg);
+        renderPregameHypeEditor();
         return;
       }
       const frag = document.createDocumentFragment();
@@ -7457,6 +8160,642 @@
         frag.appendChild(row);
       });
       listEl.appendChild(frag);
+      renderPregameHypeEditor();
+    }
+
+    /* =========================================================
+       DYNAMIC PREGAME HYPE & GAME PREVIEW SLIDESHOW ENGINE
+       ========================================================= */
+    function hasAnyStartingLineupAssigned() {
+      const players = normalizeHomePlayers(state.home?.players);
+      const lu = normalizeStartingLineup(state.home?.startingLineup, players);
+      return !!(lu.goalie || lu.forwards.some(Boolean) || lu.defense.some(Boolean));
+    }
+
+    function buildPregameHypeDeck() {
+      const pg = state.pregameHype || fallbackDefaultState.pregameHype;
+      const deck = [];
+      if (pg.includeMatchup !== false) {
+        deck.push({ kind: 'matchup', id: 'pg-matchup', tag: 'GAME PREVIEW', label: `${state.home.shortName} vs ${state.away.shortName}` });
+      }
+      const cards = normalizePregameHypeCards(pg.hypeCards);
+      cards.forEach((card, i) => {
+        deck.push({
+          kind: 'hypeCard',
+          id: card.id || `pg-card-${i}`,
+          card,
+          tag: card.kicker || 'PREGAME HYPE',
+          label: card.headline || card.kicker || `Hype Card ${i + 1}`
+        });
+      });
+      if (pg.includeLineup !== false && hasAnyStartingLineupAssigned()) {
+        deck.push({ kind: 'lineup', id: 'pg-lineup', tag: 'STARTING LINEUP', label: `${state.home.shortName} Starting Lineup` });
+      }
+      if (pg.includePlayers !== false) {
+        const { slides } = getEffectiveSlideshowSlides();
+        slides.forEach((sl) => {
+          deck.push({
+            kind: 'player',
+            id: `pg-pl-${sl.id}`,
+            slide: sl,
+            tag: 'PLAYER SPOTLIGHT',
+            label: `${sl.number ? '#' + sl.number + ' ' : ''}${sl.name}`
+          });
+        });
+      }
+      if (!deck.length) {
+        deck.push({ kind: 'matchup', id: 'pg-matchup', tag: 'GAME PREVIEW', label: `${state.home.shortName} vs ${state.away.shortName}` });
+      }
+      return deck;
+    }
+
+    function preloadPregameMedia() {
+      preloadSlideshowPhotos();
+      const urls = [state.home?.logoPath, state.away?.logoPath];
+      (state.pregameHype?.hypeCards || []).forEach((c) => { if (c && c.imagePath) urls.push(c.imagePath); });
+      urls.forEach((src) => {
+        if (!src || src.startsWith('data:') || !isSafeMediaUrl(src) || preloadedMediaUrls.has(src)) return;
+        preloadedMediaUrls.add(src);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    }
+
+    function buildPregameHeaderRightHtml() {
+      const pg = state.pregameHype || fallbackDefaultState.pregameHype;
+      const hLogo = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+      const aLogo = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const hImg = (state.showTeamLogos !== false && hLogo) ? `<img src="${escapeHTML(hLogo)}" alt="" />` : '';
+      const aImg = (state.showTeamLogos !== false && aLogo) ? `<img src="${escapeHTML(aLogo)}" alt="" />` : '';
+      const matchupPill = `<div class="pg-mini-matchup"><span class="pg-mini-team">${hImg}<span>${escapeHTML(state.home.shortName)}</span></span><span class="pg-mini-vs">VS</span><span class="pg-mini-team"><span>${escapeHTML(state.away.shortName)}</span>${aImg}</span></div>`;
+      let clockPill = '';
+      if (pg.showClock !== false) {
+        const hasCountdown = state.showClock && Number(state.clockRemainingSec) > 0;
+        clockPill = hasCountdown
+          ? `<div class="pg-clock-pill"><span class="pg-clock-label">PUCK DROP</span><span class="pg-clock-val" id="pg-clock-val">${escapeHTML(formatClock(state.clockRemainingSec))}</span></div>`
+          : `<div class="pg-clock-pill"><span class="pg-clock-label">LIVE</span><span class="pg-clock-val" style="font-size:22px;">PREGAME</span></div>`;
+      }
+      return `${matchupPill}${clockPill}`;
+    }
+
+    function renderPregameHypeTakeover(layer, tk) {
+      const pg = state.pregameHype || fallbackDefaultState.pregameHype;
+      const deck = buildPregameHypeDeck();
+      const total = deck.length;
+      const idx = total > 0 ? (((Number(tk.slideIndex) || 0) % total) + total) % total : 0;
+      tk.slideIndex = idx;
+      const item = deck[idx];
+      const intervalSec = clampNum(pg.intervalSec, 3, 60, 7);
+      const autoPlay = tk.autoPlay !== false && total > 1;
+      const homeColor = sanitizeHexColor(state.home.color, '#c8102e');
+      const awayColor = sanitizeHexColor(state.away.color, '#1d4ed8');
+      const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
+      const awaySrc = resolveAssetSrc(state.away.logoPath, state.away.logoKey);
+      const kickerText = resolveTokens(pg.kicker || 'PREGAME HYPE SHOW • LIVE FROM THE RINK');
+      const venueText = resolveTokens(pg.venue || 'GAME DAY BROADCAST');
+      const sublineText = resolveTokens(pg.matchupSubline || '{HOME_FULL} VS {AWAY_FULL}');
+
+      const itemDetailSig = item.kind === 'player'
+        ? `pl|${item.slide.id}|${item.slide.number}|${item.slide.name}|${item.slide.role}|${item.slide.note}|${item.slide.sponsor1 || ''}|${item.slide.sponsor2 || ''}|${resolveAssetSrc(item.slide.photo, item.slide.photoKey)}`
+        : (item.kind === 'hypeCard'
+          ? `hc|${item.card.id}|${item.card.kicker}|${item.card.headline}|${item.card.body}|${resolveAssetSrc(item.card.imagePath, item.card.imageKey)}|${item.card.showTeams !== false}`
+          : (item.kind === 'lineup'
+            ? `lu|${JSON.stringify(state.home.startingLineup)}|${(state.home.players || []).map((p) => `${p.id}:${p.number}:${p.name}:${p.photo}:${p.photoKey}`).join(',')}`
+            : `mu|${pg.homeTag}|${pg.awayTag}|${sublineText}|${venueText}`));
+
+      const shellSig = `pg-shell|${homeColor}|${awayColor}|${homeSrc}|${awaySrc}|${state.home.fullName}|${state.away.fullName}|${state.home.shortName}|${state.away.shortName}|${kickerText}|${venueText}|${pg.showClock !== false}|${state.showTeamLogos !== false}`;
+      const slideSig = `${idx}|${total}|${item.kind}|${itemDetailSig}|${autoPlay}|${intervalSec}|${pg.showProgress !== false}|${pg.showSponsor !== false}|${tk.startedAt || 0}`;
+      const fullSig = `${shellSig}|${slideSig}`;
+
+      const buildSlideStageInner = () => {
+        const sponsorChipHtml = buildSlideshowSponsorChipHtml(pg.showSponsor !== false, 'pg-sponsor-chip');
+
+        if (item.kind === 'matchup') {
+          const homeLong = state.home.fullName.length > 18 ? ' is-long' : '';
+          const awayLong = state.away.fullName.length > 18 ? ' is-long' : '';
+          const homeVisual = homeSrc
+            ? `<img src="${escapeHTML(homeSrc)}" alt="${escapeHTML(state.home.fullName)}" />`
+            : `<div class="pg-team-monogram">${escapeHTML(state.home.shortName)}</div>`;
+          const awayVisual = awaySrc
+            ? `<img src="${escapeHTML(awaySrc)}" alt="${escapeHTML(state.away.fullName)}" />`
+            : `<div class="pg-team-monogram">${escapeHTML(state.away.shortName)}</div>`;
+          const homeTagHtml = pg.homeTag ? `<div class="pg-team-tag">${escapeHTML(resolveTokens(pg.homeTag))}</div>` : '';
+          const awayTagHtml = pg.awayTag ? `<div class="pg-team-tag">${escapeHTML(resolveTokens(pg.awayTag))}</div>` : '';
+          return `
+            <div class="pg-matchup-stage">
+              <div class="pg-matchup-grid">
+                <div class="pg-team-card" style="--card-color:${homeColor};">
+                  <div class="pg-team-card-bar"></div>
+                  <div class="pg-team-card-aura"></div>
+                  ${homeTagHtml}
+                  <div class="pg-team-logo-wrap">${homeVisual}</div>
+                  <div class="pg-team-fullname${homeLong}">${escapeHTML(state.home.fullName)}</div>
+                  <div class="pg-team-shortname">${escapeHTML(state.home.shortName)}</div>
+                </div>
+                <div class="pg-vs-col">
+                  <div class="pg-vs-badge">VS</div>
+                </div>
+                <div class="pg-team-card" style="--card-color:${awayColor};">
+                  <div class="pg-team-card-bar"></div>
+                  <div class="pg-team-card-aura"></div>
+                  ${awayTagHtml}
+                  <div class="pg-team-logo-wrap">${awayVisual}</div>
+                  <div class="pg-team-fullname${awayLong}">${escapeHTML(state.away.fullName)}</div>
+                  <div class="pg-team-shortname">${escapeHTML(state.away.shortName)}</div>
+                </div>
+              </div>
+              <div class="pg-matchup-banner pg-sponsor-host">
+                ${sublineText ? `<span class="pg-matchup-subline">${escapeHTML(sublineText)}</span>` : ''}
+                ${venueText ? `<span class="pg-matchup-venue">${escapeHTML(venueText)}</span>` : ''}
+                ${sponsorChipHtml}
+              </div>
+            </div>`;
+        }
+
+        if (item.kind === 'hypeCard') {
+          const card = item.card;
+          const cardImg = resolveAssetSrc(card.imagePath, card.imageKey);
+          const kicker = resolveTokens(card.kicker || 'GAME PREVIEW');
+          const headline = resolveTokens(card.headline || 'PREGAME HYPE');
+          const bodyRaw = resolveTokens(card.body || '');
+          const lines = bodyRaw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const bulletsHtml = lines.length
+            ? `<div class="pg-hype-bullets">${lines.map((l) => `<div class="pg-hype-bullet"><span class="pg-hype-bullet-dot"></span><span>${escapeHTML(l)}</span></div>`).join('')}</div>`
+            : '';
+          const teamsRowHtml = (card.showTeams !== false && (homeSrc || awaySrc))
+            ? `<div class="pg-hype-teams-row">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="pg-mini-vs" style="font-size:26px;padding:4px 14px;">VS</span>${awaySrc ? `<img src="${escapeHTML(awaySrc)}" alt="" />` : ''}</div>`
+            : '';
+          const headlineCls = headline.length > 22 ? ' is-long' : '';
+          return `
+            <div class="pg-hype-stage">
+              ${cardImg ? `<div class="pg-hype-media-col"><img src="${escapeHTML(cardImg)}" alt="" /></div>` : ''}
+              <div class="pg-hype-text-col${cardImg ? '' : ' centered'}">
+                ${teamsRowHtml}
+                ${kicker ? `<div class="ss-role-pill" style="--tk-color:${homeColor};">${escapeHTML(kicker)}</div>` : ''}
+                <div class="pg-hype-headline${headlineCls}">${escapeHTML(headline)}</div>
+                <div class="ss-accent-rule" style="--tk-color:${homeColor};"></div>
+                ${bulletsHtml}
+                <div class="ss-branding-row pg-sponsor-host">${sponsorChipHtml}</div>
+              </div>
+            </div>`;
+        }
+
+        if (item.kind === 'lineup') {
+          const players = normalizeHomePlayers(state.home.players);
+          const byId = new Map(players.map((p) => [p.id, p]));
+          const lu = normalizeStartingLineup(state.home.startingLineup, players);
+          const cardData = [
+            ...lu.forwards.map((id, i) => ({ pos: ['LW', 'C', 'RW'][i], player: byId.get(id) || null, isGoalie: false })),
+            ...lu.defense.map((id, i) => ({ pos: ['LD', 'RD'][i], player: byId.get(id) || null, isGoalie: false })),
+            { pos: 'G', player: byId.get(lu.goalie) || null, isGoalie: true }
+          ];
+          const renderCard = ({ pos, player, isGoalie }) => {
+            const pPhoto = player ? resolveAssetSrc(player.photo, player.photoKey) : '';
+            const mediaHtml = pPhoto
+              ? `<img src="${escapeHTML(pPhoto)}" alt="${escapeHTML(player.name)}" />`
+              : `<div class="lineup-card-num-fallback">${player ? `#${escapeHTML(player.number)}` : escapeHTML(pos)}</div>`;
+            const numText = player ? `#${escapeHTML(player.number)}` : '--';
+            const nameText = player ? escapeHTML(player.name) : 'TBD';
+            return `<div class="lineup-card"><div class="lineup-card-top" style="background:${homeColor};"></div><div class="lineup-card-pos ${isGoalie ? 'goalie' : ''}">${escapeHTML(pos)}</div><div class="lineup-card-photo">${mediaHtml}</div><div class="lineup-card-footer"><span class="lineup-card-num">${numText}</span><span class="lineup-card-name">${nameText}</span></div></div>`;
+          };
+          return `
+            <div class="pg-lineup-stage">
+              <div class="lineup-section-label">STARTING FORWARDS &mdash; ${escapeHTML(state.home.fullName)}</div>
+              <div class="lineup-row">${cardData.slice(0, 3).map(renderCard).join('')}</div>
+              <div class="lineup-section-label">DEFENSE &amp; GOALIE</div>
+              <div class="lineup-row">${cardData.slice(3, 6).map(renderCard).join('')}</div>
+            </div>`;
+        }
+
+        // Player Spotlight Flip inside Pregame Hype Show (reuses large 920x930 cutout & 2 jersey sponsors!)
+        const slide = item.slide;
+        const playerPhoto = resolveAssetSrc(slide.photo, slide.photoKey);
+        const photoHtml = playerPhoto
+          ? `<img class="ss-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(slide.name)}" />`
+          : `<div class="ss-player-fallback">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<div class="ss-player-fallback-num">${slide.number ? '#' + escapeHTML(slide.number) : '★'}</div></div>`;
+        const roleText = slide.role ? resolveTokens(slide.role) : `${state.home.shortName} PLAYER TO WATCH`;
+        const noteText = slide.note ? resolveTokens(slide.note) : '';
+        const longNameCls = slide.name.length > 14 ? ' is-long' : '';
+        const numHtml = slide.number ? `<span class="ss-jersey-num">#${escapeHTML(slide.number)}</span>` : '';
+        const jerseySponsors = [slide.sponsor1, slide.sponsor2].map((s) => String(s || '').trim()).filter(Boolean);
+        const jerseySponsorsHtml = jerseySponsors.length
+          ? `<div class="ss-jersey-sponsors"><div class="ss-jersey-sponsors-label">${jerseySponsors.length === 1 ? 'JERSEY SPONSOR' : 'JERSEY SPONSORS'}</div><div class="ss-jersey-sponsors-grid${jerseySponsors.length === 1 ? ' single' : ''}">${jerseySponsors.map((sp) => `<div class="ss-jersey-sponsor-card"><span class="ss-jersey-sponsor-name">${escapeHTML(sp)}</span></div>`).join('')}</div></div>`
+          : '';
+        const teamChipHtml = `<div class="ss-team-chip">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="ss-team-chip-text">${escapeHTML(state.home.fullName)}</span></div>`;
+        return `
+          <div class="ss-stage" style="--tk-color:${homeColor};">
+            <div class="ss-photo-col">
+              <div class="ss-photo-halo"></div>
+              <div class="ss-photo-pedestal"></div>
+              ${photoHtml}
+            </div>
+            <div class="ss-info-col">
+              <div class="ss-role-pill">${escapeHTML(roleText)}</div>
+              <div class="ss-identity-row">${numHtml}<div class="ss-player-name${longNameCls}">${escapeHTML(slide.name)}</div></div>
+              <div class="ss-accent-rule"></div>
+              ${noteText ? `<div class="ss-note">${escapeHTML(noteText)}</div>` : ''}
+              ${jerseySponsorsHtml}
+              <div class="ss-branding-row pg-sponsor-host">${teamChipHtml}${sponsorChipHtml}</div>
+            </div>
+          </div>`;
+      };
+
+      const buildFooterInner = () => {
+        const dotsHtml = total <= 24
+          ? `<div class="ss-dots">${deck.map((_, i) => `<span class="ss-dot ${i === idx ? 'active' : ''}"></span>`).join('')}</div>`
+          : `<div class="ss-dots"><span class="ss-dot active"></span></div>`;
+        const pausedHtml = (total > 1 && !autoPlay) ? '<span class="ss-paused-tag">PAUSED</span>' : '';
+        const kindTag = `<span class="pg-slide-kind-tag">${escapeHTML(resolveTokens(item.tag || 'PREGAME'))}</span>`;
+        return `${dotsHtml}<div class="ss-counter">${kindTag}${pausedHtml}<span>SLIDE ${idx + 1} OF ${total}</span></div>`;
+      };
+
+      const buildProgressHtml = () => {
+        if (pg.showProgress === false || total <= 1) return '';
+        return `<div class="ss-progress-track"><div class="ss-progress-fill${autoPlay ? '' : ' paused'}" style="--slide-dur:${intervalSec}s;--tk-color:${homeColor};"></div></div>`;
+      };
+
+      // In-place smooth update when the pregame shell is already mounted (zero background flicker!)
+      if (lastTakeoverType === 'pregameHype' && lastTakeoverId === tk.id && layer.dataset.structSig === shellSig) {
+        const hdrRight = layer.querySelector('#pg-header-right');
+        if (hdrRight) {
+          hdrRight.innerHTML = buildPregameHeaderRightHtml();
+          attachLogoFallbacks(hdrRight);
+        }
+        if (layer.dataset.slideSig !== slideSig) {
+          layer.dataset.slideSig = slideSig;
+          const stageEl = layer.querySelector('.pg-stage');
+          const footerEl = layer.querySelector('.ss-footer');
+          const bgNumEl = layer.querySelector('.ss-bg-num');
+          const oldProg = layer.querySelector('.ss-progress-track');
+          if (bgNumEl) bgNumEl.textContent = (item.kind === 'player' && item.slide?.number) ? `#${item.slide.number}` : '';
+          if (stageEl) {
+            stageEl.innerHTML = buildSlideStageInner();
+            attachLogoFallbacks(stageEl);
+          }
+          if (footerEl) footerEl.innerHTML = buildFooterInner();
+          if (oldProg) oldProg.remove();
+          const progHtml = buildProgressHtml();
+          if (progHtml) layer.querySelector('.pg-slate')?.insertAdjacentHTML('beforeend', progHtml);
+        }
+        lastTakeoverSig = fullSig;
+        layer.classList.add('active');
+        requestAnimationFrame(() => layer.classList.add('visible'));
+        syncSlideshowTimer();
+        renderSlideshowLiveBar();
+        return;
+      }
+
+      lastTakeoverSig = fullSig;
+      lastTakeoverType = 'pregameHype';
+      lastTakeoverId = tk.id;
+      layer.dataset.structSig = shellSig;
+      layer.dataset.slideSig = slideSig;
+
+      const bgCrestHtml = homeSrc ? `<img class="ss-bg-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
+      const headerCrestHtml = homeSrc ? `<img class="ss-header-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '';
+      const bgNumText = (item.kind === 'player' && item.slide?.number) ? `#${item.slide.number}` : '';
+
+      layer.innerHTML = `
+        <div class="pg-slate" style="--home-color:${homeColor};--away-color:${awayColor};--tk-color:${homeColor};">
+          ${bgCrestHtml}
+          <div class="ss-bg-num">${escapeHTML(bgNumText)}</div>
+          <div class="pg-header">
+            <div class="ss-brand">
+              ${headerCrestHtml}
+              <div>
+                ${kickerText ? `<div class="ss-kicker-pill">${escapeHTML(kickerText)}</div>` : ''}
+                <div class="ss-team-title">${escapeHTML(venueText || `${state.home.shortName} VS ${state.away.shortName}`)}</div>
+              </div>
+            </div>
+            <div class="pg-header-right" id="pg-header-right">${buildPregameHeaderRightHtml()}</div>
+          </div>
+          <div class="pg-stage">${buildSlideStageInner()}</div>
+          <div class="ss-footer">${buildFooterInner()}</div>
+          ${buildProgressHtml()}
+        </div>`;
+      attachLogoFallbacks(layer);
+      layer.classList.add('active');
+      requestAnimationFrame(() => layer.classList.add('visible'));
+      syncSlideshowTimer();
+      renderSlideshowLiveBar();
+    }
+
+    function triggerPregameHype(startIdx = 0) {
+      preloadPregameMedia();
+      const deck = buildPregameHypeDeck();
+      const safeIdx = deck.length ? (((Number(startIdx) || 0) % deck.length) + deck.length) % deck.length : 0;
+      triggerTakeover({
+        id: 'pregame-hype-show',
+        type: 'pregameHype',
+        slideIndex: safeIdx,
+        autoPlay: state.pregameHype?.autoPlay !== false,
+        startedAt: Date.now(),
+        durationSec: 0
+      });
+      renderSlideshowLiveBar();
+    }
+
+    function updatePregameHypeConfig(key, val) {
+      if (!state.pregameHype) state.pregameHype = cloneSimple(fallbackDefaultState.pregameHype);
+      const boolKeys = new Set(['autoPlay', 'includeMatchup', 'includeLineup', 'includePlayers', 'showSponsor', 'showClock', 'showProgress']);
+      if (key === 'intervalSec') {
+        state.pregameHype.intervalSec = clampNum(val, 3, 60, 7);
+      } else if (boolKeys.has(key)) {
+        state.pregameHype[key] = !!val;
+        if (key === 'autoPlay' && state.activeTakeover?.type === 'pregameHype') {
+          state.activeTakeover.autoPlay = !!val;
+          state.activeTakeover.startedAt = Date.now();
+        }
+      } else {
+        const maxLen = key === 'title' ? 48 : (key === 'homeTag' || key === 'awayTag' ? 32 : 80);
+        state.pregameHype[key] = String(val || '').slice(0, maxLen);
+      }
+      stopSlideshowTimer();
+      renderPregameHypeEditor();
+      renderTriggerPads();
+      renderActiveTakeover();
+      renderSlideshowLiveBar();
+      if (!boolKeys.has(key) && key !== 'intervalSec') scheduleDebouncedStateSync(220);
+      else { saveState(); publishState(); }
+    }
+
+    function renderNewPregameImgPreview() {
+      const box = getEl('new-pg-img-preview');
+      if (!box) return;
+      box.textContent = '';
+      const src = resolveAssetSrc(pendingNewPregameImg.imagePath, pendingNewPregameImg.imageKey);
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src; img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+        box.appendChild(img);
+      }
+    }
+
+    async function handleNewPregameCardImageSelect(event) {
+      const input = event.target;
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+        input.value = '';
+        return showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        if (!isSafeMediaUrl(reader.result)) return showStudioToast('Unsupported image format.', 'error');
+        const key = `pregame_${Date.now()}`;
+        await saveMediaAsset(key, reader.result);
+        const uploaded = await uploadFileToAssetsApi(file.name, reader.result);
+        pendingNewPregameImg = { imagePath: uploaded ? uploaded.url : '', imageKey: key };
+        renderNewPregameImgPreview();
+        showStudioToast(uploaded ? `Saved ${uploaded.name} for pregame card` : 'Image saved locally', 'success');
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function addPregameHypeCard() {
+      if (!state.pregameHype) state.pregameHype = cloneSimple(fallbackDefaultState.pregameHype);
+      if (!Array.isArray(state.pregameHype.hypeCards)) state.pregameHype.hypeCards = [];
+      if (state.pregameHype.hypeCards.length >= 20) return showStudioToast('Pregame show supports up to 20 custom hype cards.', 'error');
+      const kickerInp = getEl('new-pg-kicker');
+      const headInp = getEl('new-pg-headline');
+      const bodyInp = getEl('new-pg-body');
+      const showTeamsChk = getEl('new-pg-showteams');
+      const kicker = String(kickerInp?.value || '').trim().slice(0, 50);
+      const headline = String(headInp?.value || '').trim().slice(0, 80);
+      const body = String(bodyInp?.value || '').trim().slice(0, 360);
+      if (!headline && !kicker && !body && !pendingNewPregameImg.imagePath && !pendingNewPregameImg.imageKey) {
+        return showStudioToast('Enter a headline, talking points, or select an image.', 'warn');
+      }
+      state.pregameHype.hypeCards.push({
+        id: `pgcard-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+        kicker: kicker || 'GAME PREVIEW',
+        headline: headline || kicker || 'PREGAME HYPE',
+        body,
+        imagePath: pendingNewPregameImg.imagePath || '',
+        imageKey: pendingNewPregameImg.imageKey || '',
+        showTeams: showTeamsChk ? !!showTeamsChk.checked : true
+      });
+      if (kickerInp) kickerInp.value = '';
+      if (headInp) headInp.value = '';
+      if (bodyInp) bodyInp.value = '';
+      if (showTeamsChk) showTeamsChk.checked = true;
+      pendingNewPregameImg = { imagePath: '', imageKey: '' };
+      renderNewPregameImgPreview();
+      saveState(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast('Added pregame hype card', 'success');
+    }
+
+    function addSamplePregameHypeCard() {
+      if (!state.pregameHype) state.pregameHype = cloneSimple(fallbackDefaultState.pregameHype);
+      if (!Array.isArray(state.pregameHype.hypeCards)) state.pregameHype.hypeCards = [];
+      if (state.pregameHype.hypeCards.length >= 20) return showStudioToast('Pregame show supports up to 20 custom hype cards.', 'error');
+      state.pregameHype.hypeCards.push({
+        id: `pgcard-${Date.now().toString(36)}`,
+        kicker: 'KEYS TO THE GAME',
+        headline: '{HOME} VS {AWAY}',
+        body: 'Win the opening five minutes with heavy forecheck pressure\nGet pucks and traffic to the net early\nStay disciplined and win the special teams battle',
+        imagePath: '',
+        imageKey: '',
+        showTeams: true
+      });
+      saveState(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast('Added sample "Keys to the Game" card — edit anytime!', 'success');
+    }
+
+    function movePregameHypeCard(idx, dir) {
+      const list = state.pregameHype?.hypeCards;
+      if (!Array.isArray(list)) return;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      closePregameHypeCardEdit();
+      saveState(); renderPregameHypeEditor(); renderActiveTakeover(); publishState();
+    }
+
+    function removePregameHypeCard(idx) {
+      const list = state.pregameHype?.hypeCards;
+      if (!Array.isArray(list) || !list[idx]) return;
+      const removed = list[idx];
+      if (removed.imageKey) deleteMediaAsset(removed.imageKey);
+      list.splice(idx, 1);
+      closePregameHypeCardEdit();
+      saveState(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
+    }
+
+    function openPregameHypeCardEdit(idx) {
+      const card = state.pregameHype?.hypeCards?.[idx];
+      const wrap = getEl('pregame-edit-wrap');
+      if (!card || !wrap) return;
+      editingPregameCardIdx = idx;
+      pendingEditPregameImg = { imagePath: card.imagePath || '', imageKey: card.imageKey || '' };
+      wrap.innerHTML = `
+        <div class="inline-edit-box">
+          <div style="font-size:11px;font-weight:800;color:#60a5fa;">Edit Pregame Hype Card</div>
+          <div class="form-grid-2">
+            <input type="text" id="ed-pg-kicker" value="${escapeHTML(card.kicker || '')}" placeholder="Kicker" maxlength="50" />
+            <input type="text" id="ed-pg-headline" value="${escapeHTML(card.headline || '')}" placeholder="Headline" maxlength="80" />
+          </div>
+          <textarea id="ed-pg-body" rows="3" maxlength="360" placeholder="Talking points (one bullet per line)" style="width:100%;resize:vertical;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:var(--font-ui);font-size:12px;">${escapeHTML(card.body || '')}</textarea>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="text" id="ed-pg-img" value="${escapeHTML(card.imagePath || '')}" placeholder="./assets/graphic.png (optional)" style="flex:1;" />
+            <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'pregame-edit', idx: ${idx}, accept: 'image', title: 'Select Image for Pregame Card' })">Browse</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label class="btn btn-xs" style="cursor:pointer;">Upload Image<input type="file" accept="image/*" style="display:none;" onchange="replacePregameCardImage(event, ${idx})" /></label>
+              <label style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;cursor:pointer;"><input type="checkbox" id="ed-pg-showteams" ${card.showTeams !== false ? 'checked' : ''} /> Both Logos</label>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-green btn-xs" onclick="savePregameHypeCardEdit(${idx})">Save</button>
+              <button class="btn btn-xs" onclick="closePregameHypeCardEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function closePregameHypeCardEdit() {
+      editingPregameCardIdx = -1;
+      pendingEditPregameImg = { imagePath: '', imageKey: '' };
+      const wrap = getEl('pregame-edit-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    function replacePregameCardImage(event, idx) {
+      const input = event.target;
+      const file = input.files?.[0];
+      const card = state.pregameHype?.hypeCards?.[idx];
+      if (!file || !card) return;
+      if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+        input.value = '';
+        return showStudioToast(`${file.name} exceeds 8 MB upload limit.`, 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        if (!isSafeMediaUrl(reader.result)) return showStudioToast('Unsupported image format.', 'error');
+        const key = card.imageKey || `pregame_${Date.now()}`;
+        await saveMediaAsset(key, reader.result);
+        const uploaded = await uploadFileToAssetsApi(file.name, reader.result);
+        pendingEditPregameImg = { imagePath: uploaded ? uploaded.url : '', imageKey: key };
+        const inp = getEl('ed-pg-img');
+        if (inp && uploaded) inp.value = uploaded.url;
+        showStudioToast(uploaded ? `Saved ${uploaded.name} (click Save)` : 'Image saved locally (click Save)', 'success');
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function savePregameHypeCardEdit(idx) {
+      const card = state.pregameHype?.hypeCards?.[idx];
+      if (!card) return;
+      const kicker = String(getEl('ed-pg-kicker')?.value || '').trim().slice(0, 50);
+      const headline = String(getEl('ed-pg-headline')?.value || '').trim().slice(0, 80);
+      const body = String(getEl('ed-pg-body')?.value || '').trim().slice(0, 360);
+      const imagePath = String(getEl('ed-pg-img')?.value || '').trim();
+      const showTeams = getEl('ed-pg-showteams') ? !!getEl('ed-pg-showteams').checked : true;
+      if (imagePath && !isSafeMediaUrl(imagePath)) return showStudioToast('Invalid image path or URL.', 'error');
+      card.kicker = kicker;
+      card.headline = headline || kicker || 'GAME PREVIEW';
+      card.body = body;
+      card.imagePath = imagePath;
+      card.imageKey = imagePath ? (pendingEditPregameImg.imagePath === imagePath ? pendingEditPregameImg.imageKey : '') : pendingEditPregameImg.imageKey;
+      card.showTeams = showTeams;
+      closePregameHypeCardEdit();
+      saveState(); renderPregameHypeEditor(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast('Updated pregame hype card', 'success');
+    }
+
+    function renderPregameHypeEditor() {
+      const badgeEl = getEl('pregame-count-badge');
+      const cardsListEl = getEl('pregame-cards-list');
+      const seqEl = getEl('pregame-sequence-preview');
+      const matchLbl = getEl('prev-pg-matchup-label');
+      if (matchLbl) matchLbl.textContent = `${state.home.shortName} vs ${state.away.shortName}`;
+      renderTeamLogoInto('prev-pg-home-logo', state.home, 28);
+      renderTeamLogoInto('prev-pg-away-logo', state.away, 28);
+
+      const deck = buildPregameHypeDeck();
+      if (badgeEl) badgeEl.textContent = `(${deck.length} slide${deck.length === 1 ? '' : 's'})`;
+
+      if (cardsListEl) {
+        const cards = normalizePregameHypeCards(state.pregameHype?.hypeCards);
+        cardsListEl.textContent = '';
+        if (!cards.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'font-size:11px;color:var(--text-dim);padding:4px 2px;';
+          empty.textContent = 'No custom hype cards yet — optional! Your Matchup Preview, Starting Lineup, and Players still rotate dynamically.';
+          cardsListEl.appendChild(empty);
+        } else {
+          const frag = document.createDocumentFragment();
+          cards.forEach((c, idx) => {
+            const row = document.createElement('div');
+            row.className = 'list-item-row';
+            const left = document.createElement('span');
+            left.style.cssText = 'display:flex;align-items:center;gap:7px;min-width:0;';
+            const thumb = resolveAssetSrc(c.imagePath, c.imageKey);
+            if (thumb) {
+              const img = document.createElement('img');
+              img.src = thumb; img.alt = ''; img.loading = 'lazy';
+              img.style.cssText = 'width:32px;height:32px;object-fit:contain;border-radius:5px;border:1px solid var(--border);flex-shrink:0;';
+              left.appendChild(img);
+            }
+            const txtWrap = document.createElement('span');
+            txtWrap.style.cssText = 'min-width:0;display:flex;flex-direction:column;';
+            const main = document.createElement('span');
+            main.style.cssText = 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+            main.textContent = c.headline || c.kicker;
+            txtWrap.appendChild(main);
+            if (c.kicker || c.body) {
+              const sub = document.createElement('span');
+              sub.style.cssText = 'font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+              sub.textContent = [c.kicker, c.body.replace(/\s+/g, ' ')].filter(Boolean).join(' • ');
+              txtWrap.appendChild(sub);
+            }
+            left.appendChild(txtWrap);
+
+            const deckIdx = deck.findIndex((d) => d.kind === 'hypeCard' && d.card?.id === c.id);
+            const acts = document.createElement('div');
+            acts.style.cssText = 'display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;';
+            const mk = (lbl, cls, fn, title) => {
+              const b = document.createElement('button');
+              b.className = `btn btn-xs ${cls}`;
+              b.textContent = lbl;
+              if (title) b.title = title;
+              b.addEventListener('click', fn);
+              return b;
+            };
+            acts.append(
+              mk('Show', 'btn-green', () => triggerPregameHype(deckIdx >= 0 ? deckIdx : 0), 'Jump live to this hype card'),
+              mk('↑', '', () => movePregameHypeCard(idx, -1), 'Move up'),
+              mk('↓', '', () => movePregameHypeCard(idx, 1), 'Move down'),
+              mk('Edit', 'btn-blue', () => openPregameHypeCardEdit(idx), 'Edit card'),
+              mk('Del', 'btn-red', () => removePregameHypeCard(idx), 'Delete card')
+            );
+            row.append(left, acts);
+            frag.appendChild(row);
+          });
+          cardsListEl.appendChild(frag);
+        }
+      }
+
+      if (seqEl) {
+        seqEl.textContent = '';
+        const frag = document.createDocumentFragment();
+        deck.forEach((d, i) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `pg-seq-chip${d.kind === 'matchup' ? ' is-matchup' : (d.kind === 'lineup' ? ' is-lineup' : (d.kind === 'hypeCard' ? ' is-hype' : ''))}`;
+          chip.textContent = `${i + 1}. ${d.label}`;
+          chip.title = `Click to jump live to slide ${i + 1}`;
+          chip.addEventListener('click', () => triggerPregameHype(i));
+          frag.appendChild(chip);
+        });
+        seqEl.appendChild(frag);
+      }
     }
 
     function updateSetting(key, val) {
@@ -7592,6 +8931,13 @@
         if (sl.photoKey) add(sl.photoKey, 'SLIDE', lbl);
       });
 
+      (state.pregameHype?.hypeCards || []).forEach((c) => {
+        if (!c) return;
+        const lbl = `Pregame: ${c.headline || c.kicker || 'Card'}`;
+        if (c.imagePath) add(c.imagePath, 'PREGAME', lbl);
+        if (c.imageKey) add(c.imageKey, 'PREGAME', lbl);
+      });
+
       (state.sponsorLoop?.items || []).forEach((sp) => {
         if (!sp) return;
         const lbl = `Sponsor: ${sp.name || 'Item'}`;
@@ -7636,7 +8982,7 @@
       const locals = [];
       for (const [key, dataUrl] of mediaBlobCache.entries()) {
         if (!isSafeMediaUrl(dataUrl)) continue;
-        if (!key.startsWith('asset_local_') && !key.startsWith('player_') && !key.startsWith('sponsor_') && !key.startsWith('custom_') && key !== 'home_logo' && key !== 'away_logo') continue;
+        if (!key.startsWith('asset_local_') && !key.startsWith('player_') && !key.startsWith('sponsor_') && !key.startsWith('custom_') && !key.startsWith('pregame_') && key !== 'home_logo' && key !== 'away_logo') continue;
         const name = key.startsWith('asset_local_') ? key.slice('asset_local_'.length) : key;
         const isVideo = dataUrl.startsWith('data:video/');
         locals.push({
@@ -7822,6 +9168,9 @@
       });
       (state.playerSlideshow?.slides || []).forEach((sl) => {
         if (sl && matchesOld(sl.photo)) { sl.photo = newAsset.url; stateChanged = true; }
+      });
+      (state.pregameHype?.hypeCards || []).forEach((c) => {
+        if (c && matchesOld(c.imagePath)) { c.imagePath = newAsset.url; stateChanged = true; }
       });
       (state.sponsorLoop?.items || []).forEach((sp) => {
         if (sp && matchesOld(sp.logoPath)) { sp.logoPath = newAsset.url; stateChanged = true; }
@@ -8161,6 +9510,15 @@
         const edInp = getEl('ed-slide-photo');
         if (edInp) edInp.value = pathVal;
         showStudioToast(`Selected ${asset.name} for player slide`, 'success');
+      } else if (target === 'pregame-new') {
+        pendingNewPregameImg = { imagePath: pathVal, imageKey: keyVal };
+        renderNewPregameImgPreview();
+        showStudioToast(`Selected ${asset.name} for pregame card`, 'success');
+      } else if (target === 'pregame-edit') {
+        pendingEditPregameImg = { imagePath: pathVal, imageKey: keyVal };
+        const edInp = getEl('ed-pg-img');
+        if (edInp) edInp.value = pathVal;
+        showStudioToast(`Selected ${asset.name} for pregame card`, 'success');
       } else if (target === 'sponsor-new') {
         if (isLocal) {
           state.sponsorLoop.items.push({ id: `sp-${Date.now()}`, name: asset.name.replace(/\.[^.]+$/, ''), logoPath: '', mediaKey: keyVal });

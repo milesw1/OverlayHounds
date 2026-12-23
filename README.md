@@ -1,4 +1,7 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11k)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11l)
+
+## V11l Update
+1. **Dynamic Pregame Hype & Game Preview Slideshow**: Full-screen 1080p pregame broadcast show that dynamically blends Home & Away team colors and logos (`Matchup Preview` battle slate, optional custom `Hype / Keys to the Game` preview cards, embedded `Starting Lineup`, and automatic flip-through of your `Players` with ~50% larger photos and jersey sponsors), complete with live pregame countdown clock, broadcast sponsor rotation, and Prev/Pause/Next Studio controls.
 
 ## V11k Update
 1. **Intermission Player Spotlight Slideshow**: Full-screen 1080p rotating player spotlight with larger player cutout staging (~50% bigger), jersey #, name, position/talking points, team crest, live score pill, broadcast sponsor badge, and live Prev/Pause/Next studio controls.
@@ -23,7 +26,7 @@
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11k · UPDATED 2026-12-22` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11l · UPDATED 2026-12-23` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.

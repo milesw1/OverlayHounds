@@ -125,6 +125,23 @@
     "showProgress": true,
     "slides": []
   },
+  "pregameHype": {
+    "title": "Pregame Hype Show",
+    "kicker": "PREGAME HYPE SHOW • LIVE FROM THE RINK",
+    "venue": "GAME DAY BROADCAST",
+    "matchupSubline": "{HOME_FULL} VS {AWAY_FULL}",
+    "homeTag": "HOME",
+    "awayTag": "VISITOR",
+    "intervalSec": 7,
+    "autoPlay": true,
+    "includeMatchup": true,
+    "includeLineup": true,
+    "includePlayers": true,
+    "showSponsor": true,
+    "showClock": true,
+    "showProgress": true,
+    "hypeCards": []
+  },
   "fullScreenSlates": [
     {
       "id": "tk-goal-hype",
