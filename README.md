@@ -1,4 +1,8 @@
-# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11j)
+# 1080p Hockey Broadcast Scorebug & Live Producer Studio (V11k)
+
+## V11k Update
+1. **Intermission Player Spotlight Slideshow**: Full-screen 1080p rotating player spotlight with larger player cutout staging (~50% bigger), jersey #, name, position/talking points, team crest, live score pill, broadcast sponsor badge, and live Prev/Pause/Next studio controls.
+2. **Per-Player Jersey Sponsors (2 per Player)**: Added `Jersey Sponsor 1` and `Jersey Sponsor 2` fields on both Home Roster players (including inline Edit and CSV import/template) and custom Slideshow slides, automatically synced and displayed on the Player Spotlight Slideshow and Full-Screen Player Goal Takeover.
 
 ## V11j Update
 1. **Top / Bottom Full Bar Scoreboard Segmented Toggle**: Added dedicated one-tap `Full Bar: Top | Bottom` segmented toggle controls in both the Game Mode toolbar and Setup & Layout (with top-bar-aware default position reset and updated Broadcast Bar labels).
@@ -19,7 +23,7 @@
 
 ## V10 Update
 1. **Home Roster & Player Goal Graphics**: Import the Home roster from CSV (`number,name,photo`), select the scorer after a Home goal, and show their photo, jersey number, and name in the goal strip.
-2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11j · UPDATED 2026-12-19` so you can confirm which build is open.
+2. **Visible Version Stamp**: The Producer Studio and Phone Scorekeeper show `V11k · UPDATED 2026-12-22` so you can confirm which build is open.
 
 ## Existing Features
 1. **Built-In Live Sync & Flat-File JSON Store (`/data/`)**: Zero external database setup required — room state, team presets, and `/assets/` uploads persist locally in `/data/` and stream live to Moblin (`?overlay=true`) and Rinkside Scorekeepers (`?mode=keeper`) over HTTPS Port 443 SSE + REST.

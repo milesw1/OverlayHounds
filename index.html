@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11j</title>
+  <title>1080p Hockey Broadcast Scorebug &amp; Live Producer Studio V11k</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='16' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -700,6 +700,8 @@
     .takeover-player-stage { position: relative; z-index: 2; width: 780px; height: 670px; display: flex; align-items: center; justify-content: center; margin-top: 0; margin-bottom: -115px; pointer-events: none; }
     .takeover-player-photo { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: center center; filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.9)); animation: tsnCutoutRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .takeover-player-text { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: 14px 48px 10px; background: radial-gradient(ellipse at 50% 55%, rgba(9, 13, 22, 0.86) 0%, rgba(9, 13, 22, 0.52) 60%, transparent 100%); border-radius: 24px; }
+    .takeover-player-sponsors { margin-top: 10px; display: inline-flex; align-items: center; gap: 12px; padding: 6px 20px; border-radius: 999px; background: rgba(9, 13, 22, 0.84); border: 1px solid rgba(250, 204, 21, 0.4); font-family: var(--font-ui); font-size: 20px; font-weight: 800; letter-spacing: 0.06em; color: #f8fafc; text-transform: uppercase; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); }
+    .takeover-player-sponsors-tag { color: #facc15; font-weight: 900; letter-spacing: 0.12em; font-size: 16px; }
     .lineup-slate { width: 1920px; height: 1080px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(circle at 50% 35%, var(--tk-color, #b91c1c) 0%, #090d16 76%); overflow: hidden; font-family: var(--font-tv); padding: 28px 60px; }
     .lineup-slate::before { content: ''; position: absolute; inset: -40%; background: repeating-linear-gradient(-35deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 24px, transparent 24px, transparent 56px); animation: bgDrift 18s linear infinite; }
     .lineup-header { position: relative; z-index: 2; display: flex; align-items: center; gap: 20px; text-align: left; }
@@ -735,7 +737,7 @@
         radial-gradient(circle at 28% 55%, var(--tk-color, #c8102e) 0%, rgba(18, 25, 42, 0.94) 48%, #060911 82%);
       overflow: hidden;
       font-family: var(--font-tv);
-      padding: 44px 76px 52px;
+      padding: 28px 56px 32px;
       box-sizing: border-box;
     }
     .slideshow-slate::before {
@@ -786,23 +788,23 @@
     }
     .ss-header {
       position: relative;
-      z-index: 4;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 28px;
-      padding-bottom: 18px;
+      padding-bottom: 12px;
       border-bottom: 2px solid rgba(255, 255, 255, 0.14);
     }
     .ss-brand {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       min-width: 0;
     }
     .ss-header-crest {
-      width: 84px;
-      height: 84px;
+      width: 70px;
+      height: 70px;
       object-fit: contain;
       filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.72));
       flex-shrink: 0;
@@ -811,25 +813,25 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 18px;
+      padding: 3px 16px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.12);
       border-left: 5px solid var(--tk-color, #c8102e);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.14em;
       color: #facc15;
       text-transform: uppercase;
     }
     .ss-team-title {
-      font-size: 46px;
+      font-size: 40px;
       font-weight: 900;
       font-style: italic;
       line-height: 0.98;
       letter-spacing: 0.03em;
       color: #ffffff;
       text-transform: uppercase;
-      margin-top: 4px;
+      margin-top: 3px;
       text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
     }
     .ss-score-pill {
@@ -890,34 +892,36 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 700px minmax(0, 1fr);
+      grid-template-columns: 920px minmax(0, 1fr);
       align-items: center;
-      gap: 56px;
-      padding: 12px 0;
+      gap: 40px;
+      padding: 4px 0;
     }
     .ss-photo-col {
       position: relative;
-      width: 700px;
-      height: 730px;
+      width: 920px;
+      height: 930px;
+      margin: -12px 0 -24px -16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: visible;
     }
     .ss-photo-halo {
       position: absolute;
-      width: 600px;
-      height: 600px;
+      width: 780px;
+      height: 780px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--tk-color, #c8102e) 0%, rgba(250, 204, 21, 0.14) 44%, transparent 72%);
       opacity: 0.52;
-      filter: blur(10px);
+      filter: blur(12px);
       pointer-events: none;
     }
     .ss-photo-pedestal {
       position: absolute;
-      left: 70px;
-      right: 70px;
-      bottom: 24px;
+      left: 44px;
+      right: 44px;
+      bottom: 18px;
       height: 5px;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent 0%, var(--tk-color, #c8102e) 25%, #facc15 50%, var(--tk-color, #c8102e) 75%, transparent 100%);
@@ -927,10 +931,10 @@
     .ss-player-photo {
       position: relative;
       z-index: 2;
+      width: 100%;
+      height: 100%;
       max-width: 100%;
-      max-height: 700px;
-      width: auto;
-      height: auto;
+      max-height: 100%;
       object-fit: contain;
       object-position: center bottom;
       filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.92));
@@ -939,9 +943,9 @@
     .ss-player-fallback {
       position: relative;
       z-index: 2;
-      width: 440px;
-      height: 440px;
-      border-radius: 36px;
+      width: 520px;
+      height: 520px;
+      border-radius: 40px;
       background: linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(12, 18, 32, 0.92) 70%);
       border: 3px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72), inset 0 0 60px rgba(255, 255, 255, 0.06);
@@ -949,18 +953,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       animation: ssPhotoIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .ss-player-fallback img {
-      width: 120px;
-      height: 120px;
+      width: 144px;
+      height: 144px;
       object-fit: contain;
       opacity: 0.9;
       filter: drop-shadow(0 6px 16px rgba(0,0,0,0.7));
     }
     .ss-player-fallback-num {
-      font-size: 176px;
+      font-size: 204px;
       font-weight: 900;
       font-style: italic;
       line-height: 0.88;
@@ -983,23 +987,23 @@
       border-radius: 6px;
       background: var(--tk-color, #c8102e);
       color: #ffffff;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       clip-path: polygon(4% 0, 100% 0, 96% 100%, 0% 100%);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .ss-identity-row {
       display: flex;
       align-items: baseline;
-      gap: 24px;
+      gap: 20px;
       max-width: 100%;
     }
     .ss-jersey-num {
-      font-size: 146px;
+      font-size: 128px;
       font-weight: 900;
       font-style: italic;
       line-height: 0.88;
@@ -1009,7 +1013,7 @@
       flex-shrink: 0;
     }
     .ss-player-name {
-      font-size: 118px;
+      font-size: 104px;
       font-weight: 900;
       font-style: italic;
       line-height: 0.92;
@@ -1020,25 +1024,75 @@
       overflow-wrap: break-word;
       word-break: break-word;
     }
-    .ss-player-name.is-long { font-size: 90px; }
+    .ss-player-name.is-long { font-size: 78px; }
     .ss-accent-rule {
       width: 100%;
       max-width: 820px;
       height: 6px;
       border-radius: 999px;
-      margin: 26px 0 22px;
+      margin: 20px 0 18px;
       background: linear-gradient(90deg, var(--tk-color, #c8102e) 0%, #facc15 48%, rgba(255,255,255,0.08) 100%);
     }
     .ss-note {
       font-family: var(--font-ui);
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 800;
       line-height: 1.3;
       color: #e2e8f0;
       letter-spacing: 0.02em;
-      max-width: 920px;
-      margin-bottom: 28px;
+      max-width: 840px;
+      margin-bottom: 20px;
       text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+    .ss-jersey-sponsors {
+      width: 100%;
+      max-width: 840px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ss-jersey-sponsors-label {
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #facc15;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .ss-jersey-sponsors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .ss-jersey-sponsors-grid.single {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 520px;
+    }
+    .ss-jersey-sponsor-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 5px solid #facc15;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      min-width: 0;
+    }
+    .ss-jersey-sponsor-name {
+      font-size: 30px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.08;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-transform: uppercase;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
     }
     .ss-branding-row {
       display: flex;
@@ -1102,18 +1156,21 @@
     }
     .ss-footer {
       position: relative;
-      z-index: 4;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
-      padding-top: 14px;
+      padding-top: 6px;
     }
     .ss-dots {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(6, 9, 16, 0.65);
     }
     .ss-dot {
       width: 14px;
@@ -1643,7 +1700,7 @@
       <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;">
         <span class="brand-dot" style="flex-shrink:0;"></span>
         <div style="min-width:0;">
-          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11j · 2026-12-19</span></div>
+          <div class="keeper-title-row"><span>RINKSIDE SCOREKEEPER</span><span class="version-stamp">V11k · 2026-12-22</span></div>
           <div id="keeper-sync-badge" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-amber);">Connecting...</div>
         </div>
       </div>
@@ -1741,7 +1798,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span>HOCKEY BROADCAST STUDIO</span>
-        <span class="version-stamp">V11j · UPDATED 2026-12-19</span>
+        <span class="version-stamp">V11k · UPDATED 2026-12-22</span>
       </div>
 
       <nav class="nav-tabs">
@@ -2153,15 +2210,22 @@
             <input type="checkbox" id="chk-hounds-player-takeover" onchange="toggleHoundsPlayerTakeover(this.checked)" />
             <span>Full-Screen Player Goal Takeover when photo exists <span style="color:var(--text-dim);font-weight:600;">(Optional · Hounds Only)</span></span>
           </label>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding:7px;background:var(--bg-card);border:1px solid var(--border);border-radius:7px;">
-            <div id="new-player-photo-preview" class="logo-preview-box player-photo-checker" style="width:40px;height:40px;" title="Transparent PNG cutout preview"></div>
-            <input type="text" id="new-player-number" placeholder="#" maxlength="4" style="width:56px;flex:0 0 56px;" />
-            <input type="text" id="new-player-name" placeholder="Hounds Player Name" maxlength="50" style="flex:1 1 120px;min-width:100px;" />
-            <label class="btn btn-xs" style="cursor:pointer;" title="Upload transparent PNG/WebP cutout">Upload PNG<input type="file" accept="image/png,image/webp,image/*" style="display:none;" onchange="handleNewPlayerPhotoSelect(event)" /></label>
-            <button class="btn btn-xs" onclick="openAssetsModal({ target: 'player-new', accept: 'image', title: 'Select Hounds Player Cutout' })">Browse</button>
-            <button class="btn btn-green btn-xs" onclick="addHomeRosterPlayer()">+ Add</button>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding:7px;background:var(--bg-card);border:1px solid var(--border);border-radius:7px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <div id="new-player-photo-preview" class="logo-preview-box player-photo-checker" style="width:40px;height:40px;" title="Transparent PNG cutout preview"></div>
+              <input type="text" id="new-player-number" placeholder="#" maxlength="4" style="width:56px;flex:0 0 56px;" />
+              <input type="text" id="new-player-name" placeholder="Hounds Player Name" maxlength="50" style="flex:1 1 120px;min-width:100px;" />
+              <label class="btn btn-xs" style="cursor:pointer;" title="Upload transparent PNG/WebP cutout">Upload PNG<input type="file" accept="image/png,image/webp,image/*" style="display:none;" onchange="handleNewPlayerPhotoSelect(event)" /></label>
+              <button class="btn btn-xs" onclick="openAssetsModal({ target: 'player-new', accept: 'image', title: 'Select Hounds Player Cutout' })">Browse</button>
+              <button class="btn btn-green btn-xs" onclick="addHomeRosterPlayer()">+ Add</button>
+            </div>
+            <div class="form-grid-2">
+              <input type="text" id="new-player-sponsor1" placeholder="Jersey Sponsor 1 (optional)" maxlength="80" />
+              <input type="text" id="new-player-sponsor2" placeholder="Jersey Sponsor 2 (optional)" maxlength="80" />
+            </div>
           </div>
-          <div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Upload transparent PNG cutouts per player (saved to /assets/player/) or import CSV (number, name, photo).</div>
+          <div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Upload transparent PNG cutouts per player (saved to /assets/player/) or import CSV (number, name, photo, sponsor1, sponsor2).</div>
+          <div id="home-roster-edit-wrap"></div>
           <div id="home-roster-list" style="max-height:220px;overflow-y:auto;"></div>
           <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
             <div class="panel-title" style="margin-bottom:6px;">
@@ -2264,6 +2328,10 @@
           <div class="form-grid-2">
             <input type="text" id="new-slide-role" placeholder="Position / Tag (e.g. LW • CAPTAIN)" maxlength="40" />
             <input type="text" id="new-slide-note" placeholder="Talking Point / Stat Note (optional)" maxlength="140" />
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="new-slide-sponsor1" placeholder="Jersey Sponsor 1 (optional)" maxlength="80" />
+            <input type="text" id="new-slide-sponsor2" placeholder="Jersey Sponsor 2 (optional)" maxlength="80" />
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -2983,6 +3051,8 @@
     let editingSlideIdx = -1;
     let pendingNewSlidePhoto = { photo: '', photoKey: '' };
     let pendingEditSlidePhoto = { photo: '', photoKey: '' };
+    let editingHomePlayerIdx = -1;
+    let pendingEditPlayerPhoto = { photo: '', photoKey: '' };
 
     // Render diff signatures & hot DOM cache (prevents iframe/video restarts, marquee resets, and redundant DOM work)
     const domElCache = new Map();
@@ -3213,8 +3283,10 @@
         const number = String(player.number ?? '').trim().replace(/[^a-zA-Z0-9-]/g, '').slice(0, 4);
         const photo = typeof player.photo === 'string' && isSafeMediaUrl(player.photo) ? player.photo.trim().slice(0, 500) : '';
         const photoKey = typeof player.photoKey === 'string' ? player.photoKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '';
+        const sponsor1 = String(player.sponsor1 || '').trim().slice(0, 80);
+        const sponsor2 = String(player.sponsor2 || '').trim().slice(0, 80);
         if (!name || !number) return null;
-        return { id: sanitizeId(player.id, `player-${index + 1}`), name, number, photo, photoKey };
+        return { id: sanitizeId(player.id, `player-${index + 1}`), name, number, photo, photoKey, sponsor1, sponsor2 };
       }).filter(Boolean);
     }
 
@@ -3226,6 +3298,8 @@
         const number = String(slide.number ?? '').trim().replace(/[^a-zA-Z0-9-]/g, '').slice(0, 4);
         const role = String(slide.role || '').trim().slice(0, 40);
         const note = String(slide.note || '').trim().slice(0, 140);
+        const sponsor1 = String(slide.sponsor1 || '').trim().slice(0, 80);
+        const sponsor2 = String(slide.sponsor2 || '').trim().slice(0, 80);
         const photo = typeof slide.photo === 'string' && isSafeMediaUrl(slide.photo) ? slide.photo.trim().slice(0, 500) : '';
         const photoKey = typeof slide.photoKey === 'string' ? slide.photoKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) : '';
         if (!name && !number) return null;
@@ -3235,6 +3309,8 @@
           name: name || `PLAYER #${number}`,
           role,
           note,
+          sponsor1,
+          sponsor2,
           photo,
           photoKey
         };
@@ -5651,14 +5727,18 @@
         const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
         const color = sanitizeHexColor(state.home.color, '#c8102e');
         const clockPart = state.showClock ? ` (${formatClock(state.clockRemainingSec)})` : '';
-        const sig = `pg|${tk._nonce || ''}|${scorer.id}|${playerPhoto}|${state.home.score}|${state.away.score}|${state.period}|${color}`;
+        const sig = `pg|${tk._nonce || ''}|${scorer.id}|${playerPhoto}|${scorer.sponsor1 || ''}|${scorer.sponsor2 || ''}|${state.home.score}|${state.away.score}|${state.period}|${color}`;
         if (sig === lastTakeoverSig) { layer.classList.add('active'); requestAnimationFrame(() => layer.classList.add('visible')); return; }
         lastTakeoverSig = sig; lastTakeoverType = 'playerGoal'; lastTakeoverId = tk.id;
         const photoHtml = playerPhoto
           ? `<div class="takeover-player-stage"><img class="takeover-player-photo" src="${escapeHTML(playerPhoto)}" alt="${escapeHTML(scorer.name)}" /></div>`
           : (homeSrc ? `<img class="takeover-crest" src="${escapeHTML(homeSrc)}" alt="" />` : '');
         const crestInline = homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px;" />` : '';
-        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};"><div class="takeover-goal-top">JR. GREYHOUNDS RED GOAL</div>${photoHtml}<div class="takeover-player-text"><div class="takeover-kicker" style="margin-top:0;">${crestInline}${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div></div></div>`;
+        const goalSponsors = [scorer.sponsor1, scorer.sponsor2].map((s) => String(s || '').trim()).filter(Boolean);
+        const goalSponsorsHtml = goalSponsors.length
+          ? `<div class="takeover-player-sponsors"><span class="takeover-player-sponsors-tag">${goalSponsors.length === 1 ? 'JERSEY SPONSOR' : 'JERSEY SPONSORS'}</span><span>${goalSponsors.map((s) => escapeHTML(s)).join(' &bull; ')}</span></div>`
+          : '';
+        layer.innerHTML = `<div class="takeover-slate" style="--tk-color:${color};"><div class="takeover-goal-top">JR. GREYHOUNDS RED GOAL</div>${photoHtml}<div class="takeover-player-text"><div class="takeover-kicker" style="margin-top:0;">${crestInline}${escapeHTML(state.home.fullName)}</div><div class="takeover-headline"><span style="color:#facc15;">#${escapeHTML(scorer.number)}</span> ${escapeHTML(scorer.name)}</div><div class="takeover-subline">${escapeHTML(state.home.shortName)} ${state.home.score} &mdash; ${escapeHTML(state.away.shortName)} ${state.away.score} &bull; ${escapeHTML(state.period)}${clockPart}</div>${goalSponsorsHtml}</div></div>`;
       } else {
         const s = tk.slateData || (state.fullScreenSlates || []).find((x) => x.id === tk.id) || DEFAULT_FULLSCREEN_SLATES[0];
         const homeSrc = resolveAssetSrc(state.home.logoPath, state.home.logoKey);
@@ -6312,6 +6392,8 @@
         const numberCol = headers.findIndex((h) => ['number', 'jersey', 'jerseynumber', 'no'].includes(h));
         const nameCol = headers.findIndex((h) => ['name', 'player', 'playername'].includes(h));
         const photoCol = headers.findIndex((h) => ['photo', 'image', 'photopath', 'imagepath'].includes(h));
+        const sponsor1Col = headers.findIndex((h) => ['sponsor1', 'jerseysponsor1', 'sponsora'].includes(h));
+        const sponsor2Col = headers.findIndex((h) => ['sponsor2', 'jerseysponsor2', 'sponsorb'].includes(h));
         if (numberCol < 0 || nameCol < 0) throw new Error('CSV headers must include number and name.');
         if (rows.length - 1 > 100) throw new Error('Roster is limited to 100 players.');
         const players = [];
@@ -6321,12 +6403,14 @@
           const number = String(row[numberCol] || '').trim().replace(/^#/, '');
           const name = String(row[nameCol] || '').trim();
           const photo = photoCol >= 0 ? String(row[photoCol] || '').trim() : '';
+          const sponsor1 = sponsor1Col >= 0 ? String(row[sponsor1Col] || '').trim().slice(0, 80) : '';
+          const sponsor2 = sponsor2Col >= 0 ? String(row[sponsor2Col] || '').trim().slice(0, 80) : '';
           if (!number || !name) throw new Error(`Row ${i + 1} needs both a number and a name.`);
           if (!/^[a-zA-Z0-9-]{1,4}$/.test(number)) throw new Error(`Row ${i + 1} has an invalid jersey number.`);
           if (seenNumbers.has(number.toLowerCase())) throw new Error(`Jersey number ${number} appears more than once.`);
           if (photo && (!isSafeMediaUrl(photo) || /\.(mp4|webm)(\?|$)/i.test(photo))) throw new Error(`Row ${i + 1} has an invalid photo URL/path.`);
           seenNumbers.add(number.toLowerCase());
-          players.push({ id: `home-${number.toLowerCase()}`, number, name: name.slice(0, 50), photo: photo.slice(0, 500) });
+          players.push({ id: `home-${number.toLowerCase()}`, number, name: name.slice(0, 50), photo: photo.slice(0, 500), sponsor1, sponsor2 });
         }
         state.home.players = normalizeHomePlayers(players);
         state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
@@ -6340,7 +6424,7 @@
     }
 
     function downloadRosterTemplate() {
-      const csv = 'number,name,photo\n"9","Alex Example","./assets/player/9.jpg"\n"21","Jordan Example",""\n';
+      const csv = 'number,name,photo,sponsor1,sponsor2\n"9","Alex Example","./assets/player/9.jpg","Northern Tire","Lakeview Coffee"\n"21","Jordan Example","","Soo Auto Group","Superior Sports"\n';
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'home-roster-template.csv'; a.click();
@@ -6382,7 +6466,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const ratio = Math.min(1, 720 / Math.max(img.width, img.height));
+            const ratio = Math.min(1, 1080 / Math.max(img.width, img.height));
             const w = Math.max(1, Math.round(img.width * ratio));
             const h = Math.max(1, Math.round(img.height * ratio));
             const c = document.createElement('canvas');
@@ -6424,8 +6508,12 @@
     async function addHomeRosterPlayer() {
       const numInp = document.getElementById('new-player-number');
       const nameInp = document.getElementById('new-player-name');
+      const sp1Inp = document.getElementById('new-player-sponsor1');
+      const sp2Inp = document.getElementById('new-player-sponsor2');
       const number = String(numInp?.value || '').trim().replace(/^#/, '');
       const name = String(nameInp?.value || '').trim();
+      const sponsor1 = String(sp1Inp?.value || '').trim().slice(0, 80);
+      const sponsor2 = String(sp2Inp?.value || '').trim().slice(0, 80);
       if (!number || !name) return showStudioToast('Enter both jersey # and player name.', 'warn');
       if (!/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
       if (!Array.isArray(state.home.players)) state.home.players = [];
@@ -6436,12 +6524,16 @@
         id: `home-${number.toLowerCase()}-${Date.now().toString(36).slice(-3)}`,
         number,
         name: name.slice(0, 50),
+        sponsor1,
+        sponsor2,
         photo: pendingNewPlayerPhoto.photo || '',
         photoKey: pendingNewPlayerPhoto.photoKey || ''
       });
       state.home.players = normalizeHomePlayers(state.home.players);
       if (numInp) numInp.value = '';
       if (nameInp) nameInp.value = '';
+      if (sp1Inp) sp1Inp.value = '';
+      if (sp2Inp) sp2Inp.value = '';
       pendingNewPlayerPhoto = { photo: '', photoKey: '' };
       renderNewPlayerPhotoPreview();
       saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
@@ -6480,12 +6572,96 @@
       showStudioToast(`Previewing goal overlay for #${player.number} ${player.name}`, 'success');
     }
 
+    function openHomeRosterPlayerEdit(index) {
+      const player = state.home.players?.[index];
+      const wrap = document.getElementById('home-roster-edit-wrap');
+      if (!player || !wrap) return;
+      editingHomePlayerIdx = index;
+      pendingEditPlayerPhoto = { photo: player.photo || '', photoKey: player.photoKey || '' };
+      wrap.innerHTML = `
+        <div class="inline-edit-box">
+          <div style="font-size:11px;font-weight:800;color:#60a5fa;">Edit Hounds Player</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="ed-player-num" value="${escapeHTML(player.number || '')}" placeholder="#" maxlength="4" style="width:62px;flex:0 0 62px;" />
+            <input type="text" id="ed-player-name" value="${escapeHTML(player.name || '')}" placeholder="Player Name" maxlength="50" style="flex:1;" />
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="ed-player-sponsor1" value="${escapeHTML(player.sponsor1 || '')}" placeholder="Jersey Sponsor 1" maxlength="80" />
+            <input type="text" id="ed-player-sponsor2" value="${escapeHTML(player.sponsor2 || '')}" placeholder="Jersey Sponsor 2" maxlength="80" />
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="text" id="ed-player-photo" value="${escapeHTML(player.photo || '')}" placeholder="./assets/player/9.png (optional)" style="flex:1;" />
+            <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'player-edit', idx: ${index}, accept: 'image', title: 'Select Player Photo' })">Browse</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <label class="btn btn-xs" style="cursor:pointer;">Upload PNG<input type="file" accept="image/png,image/webp,image/*" style="display:none;" onchange="replaceHomePlayerEditPhoto(event, ${index})" /></label>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-green btn-xs" onclick="saveHomeRosterPlayerEdit(${index})">Save</button>
+              <button class="btn btn-xs" onclick="closeHomeRosterPlayerEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function closeHomeRosterPlayerEdit() {
+      editingHomePlayerIdx = -1;
+      pendingEditPlayerPhoto = { photo: '', photoKey: '' };
+      const wrap = document.getElementById('home-roster-edit-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    async function replaceHomePlayerEditPhoto(event, index) {
+      const input = event.target;
+      const file = input.files?.[0];
+      const player = state.home.players?.[index];
+      if (!file || !player) return;
+      try {
+        const cleanPng = await processTransparentPlayerImage(file);
+        const key = player.photoKey || `player_${player.number}_${Date.now()}`;
+        await saveMediaAsset(key, cleanPng);
+        const uploaded = await uploadFileToAssetsApi(`player-${player.number}.png`, cleanPng, 'player');
+        pendingEditPlayerPhoto = { photo: uploaded ? uploaded.url : '', photoKey: key };
+        const edInp = document.getElementById('ed-player-photo');
+        if (edInp && uploaded) edInp.value = uploaded.url;
+        showStudioToast(uploaded ? `Saved ${uploaded.name} (click Save)` : 'Cutout saved locally (click Save)', 'success');
+      } catch (err) {
+        showStudioToast(err.message || 'Could not upload player photo.', 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function saveHomeRosterPlayerEdit(index) {
+      const player = state.home.players?.[index];
+      if (!player) return;
+      const number = String(document.getElementById('ed-player-num')?.value || '').trim().replace(/^#/, '');
+      const name = String(document.getElementById('ed-player-name')?.value || '').trim();
+      const sponsor1 = String(document.getElementById('ed-player-sponsor1')?.value || '').trim().slice(0, 80);
+      const sponsor2 = String(document.getElementById('ed-player-sponsor2')?.value || '').trim().slice(0, 80);
+      const photoPath = String(document.getElementById('ed-player-photo')?.value || '').trim();
+      if (!number || !name) return showStudioToast('Enter both jersey # and player name.', 'warn');
+      if (!/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
+      if (photoPath && !isSafeMediaUrl(photoPath)) return showStudioToast('Invalid photo path or URL.', 'error');
+      const duplicate = state.home.players.some((p, i) => i !== index && String(p.number).toLowerCase() === number.toLowerCase());
+      if (duplicate) return showStudioToast(`Jersey #${number} is already on the Hounds roster.`, 'error');
+      player.number = number;
+      player.name = name.slice(0, 50);
+      player.sponsor1 = sponsor1;
+      player.sponsor2 = sponsor2;
+      player.photo = photoPath;
+      player.photoKey = photoPath ? (pendingEditPlayerPhoto.photo === photoPath ? pendingEditPlayerPhoto.photoKey : '') : pendingEditPlayerPhoto.photoKey;
+      closeHomeRosterPlayerEdit();
+      saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
+      showStudioToast(`Updated #${player.number} ${player.name}`, 'success');
+    }
+
     function removeHomeRosterPlayer(index) {
       if (!Array.isArray(state.home.players)) return;
       const removed = state.home.players[index];
       if (removed?.photoKey) deleteMediaAsset(removed.photoKey);
       state.home.players.splice(index, 1);
       state.home.startingLineup = normalizeStartingLineup(state.home.startingLineup, state.home.players);
+      closeHomeRosterPlayerEdit();
       saveState(); renderHomeRosterList(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
     }
 
@@ -6516,10 +6692,29 @@
           img.style.cssText = 'width:34px;height:34px;object-fit:contain;object-position:center center;border-radius:6px;border:1px solid var(--border);flex-shrink:0;';
           label.appendChild(img);
         }
-        const text = document.createElement('span'); text.textContent = `#${player.number} ${player.name}`; label.appendChild(text);
+        const txtWrap = document.createElement('span');
+        txtWrap.style.cssText = 'min-width:0;display:flex;flex-direction:column;';
+        const text = document.createElement('span');
+        text.style.cssText = 'font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+        text.textContent = `#${player.number} ${player.name}`;
+        txtWrap.appendChild(text);
+        const sponsors = [player.sponsor1, player.sponsor2].filter(Boolean);
+        if (sponsors.length) {
+          const spLine = document.createElement('span');
+          spLine.style.cssText = 'font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          spLine.textContent = `Sponsors: ${sponsors.join(' • ')}`;
+          txtWrap.appendChild(spLine);
+        }
+        label.appendChild(txtWrap);
 
         const actions = document.createElement('div');
         actions.style.cssText = 'display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-xs';
+        editBtn.textContent = 'Edit';
+        editBtn.title = 'Edit player name, #, photo & jersey sponsors';
+        editBtn.addEventListener('click', () => openHomeRosterPlayerEdit(index));
 
         const uploadLbl = document.createElement('label');
         uploadLbl.className = 'btn btn-xs';
@@ -6542,7 +6737,7 @@
         del.textContent = 'Remove';
         del.addEventListener('click', () => removeHomeRosterPlayer(index));
 
-        actions.append(uploadLbl, testBtn, del);
+        actions.append(editBtn, uploadLbl, testBtn, del);
         row.append(label, actions);
         frag.appendChild(row);
       });
@@ -6614,6 +6809,8 @@
             name: p.name,
             role: '',
             note: '',
+            sponsor1: p.sponsor1 || '',
+            sponsor2: p.sponsor2 || '',
             photo: p.photo || '',
             photoKey: p.photoKey || ''
           })),
@@ -6734,7 +6931,7 @@
       const kickerText = resolveTokens(ssCfg.kicker || 'INTERMISSION PLAYER SPOTLIGHT');
       const playerPhoto = slide ? resolveAssetSrc(slide.photo, slide.photoKey) : '';
       const slideContentSig = slide
-        ? `${idx}|${total}|${slide.id}|${slide.number}|${slide.name}|${slide.role}|${slide.note}|${playerPhoto}|${autoPlay}|${intervalSec}|${ssCfg.showProgress !== false}|${ssCfg.showSponsor !== false}|${tk.startedAt || 0}`
+        ? `${idx}|${total}|${slide.id}|${slide.number}|${slide.name}|${slide.role}|${slide.note}|${slide.sponsor1 || ''}|${slide.sponsor2 || ''}|${playerPhoto}|${autoPlay}|${intervalSec}|${ssCfg.showProgress !== false}|${ssCfg.showSponsor !== false}|${tk.startedAt || 0}`
         : `empty|${color}`;
       const shellSig = `ss-shell|${color}|${homeSrc}|${state.home.fullName}|${kickerText}|${ssCfg.showScoreBar !== false}`;
       const fullSig = `${shellSig}|${slideContentSig}|${state.home.shortName}|${state.home.score}|${state.away.shortName}|${state.away.score}|${state.period}`;
@@ -6760,6 +6957,10 @@
         const noteText = slide.note ? resolveTokens(slide.note) : '';
         const longNameCls = slide.name.length > 14 ? ' is-long' : '';
         const numHtml = slide.number ? `<span class="ss-jersey-num">#${escapeHTML(slide.number)}</span>` : '';
+        const jerseySponsors = [slide.sponsor1, slide.sponsor2].map((s) => String(s || '').trim()).filter(Boolean);
+        const jerseySponsorsHtml = jerseySponsors.length
+          ? `<div class="ss-jersey-sponsors"><div class="ss-jersey-sponsors-label">${jerseySponsors.length === 1 ? 'JERSEY SPONSOR' : 'JERSEY SPONSORS'}</div><div class="ss-jersey-sponsors-grid${jerseySponsors.length === 1 ? ' single' : ''}">${jerseySponsors.map((sp) => `<div class="ss-jersey-sponsor-card"><span class="ss-jersey-sponsor-name">${escapeHTML(sp)}</span></div>`).join('')}</div></div>`
+          : '';
         const teamChipHtml = `<div class="ss-team-chip">${homeSrc ? `<img src="${escapeHTML(homeSrc)}" alt="" />` : ''}<span class="ss-team-chip-text">${escapeHTML(state.home.fullName)}</span></div>`;
         const sponsorChipHtml = buildSlideshowSponsorChipHtml();
         return `
@@ -6773,6 +6974,7 @@
             <div class="ss-identity-row">${numHtml}<div class="ss-player-name${longNameCls}">${escapeHTML(slide.name)}</div></div>
             <div class="ss-accent-rule"></div>
             ${noteText ? `<div class="ss-note">${escapeHTML(noteText)}</div>` : ''}
+            ${jerseySponsorsHtml}
             <div class="ss-branding-row">${teamChipHtml}${sponsorChipHtml}</div>
           </div>`;
       };
@@ -6990,10 +7192,14 @@
       const nameInp = getEl('new-slide-name');
       const roleInp = getEl('new-slide-role');
       const noteInp = getEl('new-slide-note');
+      const sp1Inp = getEl('new-slide-sponsor1');
+      const sp2Inp = getEl('new-slide-sponsor2');
       const number = String(numInp?.value || '').trim().replace(/^#/, '');
       const name = String(nameInp?.value || '').trim();
       const role = String(roleInp?.value || '').trim().slice(0, 40);
       const note = String(noteInp?.value || '').trim().slice(0, 140);
+      const sponsor1 = String(sp1Inp?.value || '').trim().slice(0, 80);
+      const sponsor2 = String(sp2Inp?.value || '').trim().slice(0, 80);
       if (!name && !number) return showStudioToast('Enter a player name or jersey #.', 'warn');
       if (number && !/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
       if (!Array.isArray(state.playerSlideshow.slides)) state.playerSlideshow.slides = [];
@@ -7004,6 +7210,8 @@
         name: (name || `PLAYER #${number}`).slice(0, 50),
         role,
         note,
+        sponsor1,
+        sponsor2,
         photo: pendingNewSlidePhoto.photo || '',
         photoKey: pendingNewSlidePhoto.photoKey || ''
       });
@@ -7011,6 +7219,8 @@
       if (nameInp) nameInp.value = '';
       if (roleInp) roleInp.value = '';
       if (noteInp) noteInp.value = '';
+      if (sp1Inp) sp1Inp.value = '';
+      if (sp2Inp) sp2Inp.value = '';
       pendingNewSlidePhoto = { photo: '', photoKey: '' };
       renderNewSlidePhotoPreview();
       saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
@@ -7031,6 +7241,8 @@
         if (existing) {
           if (!existing.photo && p.photo) { existing.photo = p.photo; updated += 1; }
           if (!existing.photoKey && p.photoKey) { existing.photoKey = p.photoKey; updated += 1; }
+          if (!existing.sponsor1 && p.sponsor1) { existing.sponsor1 = p.sponsor1; updated += 1; }
+          if (!existing.sponsor2 && p.sponsor2) { existing.sponsor2 = p.sponsor2; updated += 1; }
           continue;
         }
         state.playerSlideshow.slides.push({
@@ -7039,6 +7251,8 @@
           name: p.name,
           role: '',
           note: '',
+          sponsor1: p.sponsor1 || '',
+          sponsor2: p.sponsor2 || '',
           photo: p.photo || '',
           photoKey: p.photoKey || ''
         });
@@ -7046,7 +7260,7 @@
       }
       saveState(); renderSlideshowSlidesList(); renderTriggerPads(); renderActiveTakeover(); publishState();
       if (added > 0) showStudioToast(`Loaded ${added} roster player${added === 1 ? '' : 's'} into slideshow`, 'success');
-      else if (updated > 0) showStudioToast('Synced missing player photos from Home Roster', 'info');
+      else if (updated > 0) showStudioToast('Synced missing photos & jersey sponsors from Home Roster', 'info');
       else showStudioToast('All Home Roster players are already in the slideshow', 'info');
     }
 
@@ -7098,6 +7312,10 @@
             <input type="text" id="ed-slide-role" value="${escapeHTML(sl.role || '')}" placeholder="Position / Tag" maxlength="40" />
             <input type="text" id="ed-slide-note" value="${escapeHTML(sl.note || '')}" placeholder="Talking Point / Note" maxlength="140" />
           </div>
+          <div class="form-grid-2">
+            <input type="text" id="ed-slide-sponsor1" value="${escapeHTML(sl.sponsor1 || '')}" placeholder="Jersey Sponsor 1" maxlength="80" />
+            <input type="text" id="ed-slide-sponsor2" value="${escapeHTML(sl.sponsor2 || '')}" placeholder="Jersey Sponsor 2" maxlength="80" />
+          </div>
           <div style="display:flex;gap:5px;align-items:center;">
             <input type="text" id="ed-slide-photo" value="${escapeHTML(sl.photo || '')}" placeholder="./assets/player/9.png (optional)" style="flex:1;" />
             <button class="btn btn-blue btn-xs" onclick="openAssetsModal({ target: 'slideshow-edit', idx: ${idx}, accept: 'image', title: 'Select Slide Player Photo' })">Browse</button>
@@ -7148,6 +7366,8 @@
       const name = String(getEl('ed-slide-name')?.value || '').trim();
       const role = String(getEl('ed-slide-role')?.value || '').trim().slice(0, 40);
       const note = String(getEl('ed-slide-note')?.value || '').trim().slice(0, 140);
+      const sponsor1 = String(getEl('ed-slide-sponsor1')?.value || '').trim().slice(0, 80);
+      const sponsor2 = String(getEl('ed-slide-sponsor2')?.value || '').trim().slice(0, 80);
       const photoPath = String(getEl('ed-slide-photo')?.value || '').trim();
       if (!name && !number) return showStudioToast('Enter a player name or jersey #.', 'warn');
       if (number && !/^[a-zA-Z0-9-]{1,4}$/.test(number)) return showStudioToast('Jersey # must be 1-4 letters/numbers.', 'error');
@@ -7156,6 +7376,8 @@
       sl.name = (name || `PLAYER #${number}`).slice(0, 50);
       sl.role = role;
       sl.note = note;
+      sl.sponsor1 = sponsor1;
+      sl.sponsor2 = sponsor2;
       sl.photo = photoPath;
       sl.photoKey = photoPath ? (pendingEditSlidePhoto.photo === photoPath ? pendingEditSlidePhoto.photoKey : '') : pendingEditSlidePhoto.photoKey;
       closeSlideshowSlideEdit();
@@ -7205,10 +7427,11 @@
         mainLine.style.cssText = 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
         mainLine.textContent = `${sl.number ? '#' + sl.number + ' ' : ''}${sl.name}`;
         txtWrap.appendChild(mainLine);
-        if (sl.role || sl.note) {
+        const slideMeta = [sl.role, sl.note, [sl.sponsor1, sl.sponsor2].filter(Boolean).join(' / ')].filter(Boolean);
+        if (slideMeta.length) {
           const subLine = document.createElement('span');
           subLine.style.cssText = 'font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-          subLine.textContent = [sl.role, sl.note].filter(Boolean).join(' • ');
+          subLine.textContent = slideMeta.join(' • ');
           txtWrap.appendChild(subLine);
         }
         left.appendChild(txtWrap);
@@ -7919,7 +8142,11 @@
         showStudioToast(`Selected ${asset.name} for new Hounds player`, 'success');
       } else if (target === 'player-edit') {
         const idx = ctx?.idx;
-        if (typeof idx === 'number' && state.home.players[idx]) {
+        if (editingHomePlayerIdx === idx && document.getElementById('ed-player-photo')) {
+          pendingEditPlayerPhoto = { photo: pathVal, photoKey: keyVal };
+          document.getElementById('ed-player-photo').value = pathVal;
+          showStudioToast(`Selected ${asset.name} for player (click Save)`, 'success');
+        } else if (typeof idx === 'number' && state.home.players[idx]) {
           state.home.players[idx].photo = pathVal;
           state.home.players[idx].photoKey = keyVal;
           saveState(); renderHomeRosterList(); publishState();
